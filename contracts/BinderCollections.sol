@@ -8,6 +8,7 @@ import "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.0.2/contr
 import "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.0.2/contracts/access/Ownable2Step.sol";
 import "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.0.2/contracts/utils/cryptography/MerkleProof.sol";
 import "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.0.2/contracts/utils/Strings.sol";
+import "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.0.2/contracts/proxy/Clones.sol";
 
 interface IRegistry6551 {
     function createAccount(address impl, bytes32 salt, uint256 chainId, address tokenContract, uint256 tokenId) external returns (address);
@@ -18,6 +19,7 @@ interface IBal { function balanceOf(address) external view returns (uint256); }
 contract BinderFactory is Ownable2Step {
     address public constant REGISTRY = 0x000000006551c19487814612e58FE06813775758;
     address public immutable implementation;
+    address public immutable template;    // BinderCollection logic; each launch is a cheap clone of it
     string public host;               // e.g. https://momowallet.app/m/
     address public treasury;          // platform cut goes here
     uint16 public platformBps;        // starts at 0, capped at 5%
@@ -31,6 +33,7 @@ contract BinderFactory is Ownable2Step {
         implementation = implementation_;
         host = host_;
         treasury = msg.sender;
+        template = address(new BinderCollection());
     }
 
     struct Rule { address token; uint96 min; }   // "at least min NFTs of token inside each Binder"
@@ -48,7 +51,8 @@ contract BinderFactory is Ownable2Step {
     }
 
     function launch(Params calldata p, Rule[] calldata rules) external returns (address c) {
-        c = address(new BinderCollection(p, rules, msg.sender));
+        c = Clones.clone(template);
+        BinderCollection(c).initialize(p, rules, msg.sender);
         collections.push(c);
         isCollection[c] = true;
         emit Launched(c, msg.sender, p.name);
@@ -68,29 +72,37 @@ contract BinderCollection is ERC721, ERC2981, Ownable2Step {
     using Strings for uint256;
     using Strings for address;
 
-    BinderFactory public immutable factory;
+    BinderFactory public factory;
+    bool private _inited;
+    string private _nm;
+    string private _sy;
     string public description;
     uint256 public price;
-    uint32 public immutable maxSupply;
+    uint32 public maxSupply;
     uint32 public maxPerWallet;
     uint8 public mintMode;
     address public gate;
     bytes32 public merkleRoot;
-    bool public immutable enforceRules;
-    bool public mintOpen = true;
+    bool public enforceRules;
+    bool public mintOpen;
     uint256 public totalSupply;
     BinderFactory.Rule[] private _rules;
     mapping(address => uint32) public minted;
 
     event MetadataUpdate(uint256 _tokenId);
 
-    constructor(BinderFactory.Params memory p, BinderFactory.Rule[] memory rules, address creator)
-        ERC721(p.name, p.symbol) Ownable(creator)
-    {
+    // The template locks itself; clones are set up once by the factory.
+    constructor() ERC721("", "") Ownable(msg.sender) { _inited = true; }
+
+    function initialize(BinderFactory.Params calldata p, BinderFactory.Rule[] calldata rules_, address creator) external {
+        require(!_inited, "already set up");
+        _inited = true;
         require(p.royaltyBps <= 1000, "royalty max 10%");
-        require(rules.length <= 5, "max 5 rules");
+        require(rules_.length <= 5, "max 5 rules");
         require(p.mintMode <= 2, "mode");
         factory = BinderFactory(msg.sender);
+        _nm = p.name;
+        _sy = p.symbol;
         description = p.description;
         price = p.price;
         maxSupply = p.maxSupply;
@@ -99,9 +111,14 @@ contract BinderCollection is ERC721, ERC2981, Ownable2Step {
         gate = p.gate;
         merkleRoot = p.merkleRoot;
         enforceRules = p.enforceRules;
-        for (uint i; i < rules.length; i++) { require(rules[i].token != address(0) && rules[i].min > 0, "rule"); _rules.push(rules[i]); }
+        mintOpen = true;
+        for (uint i; i < rules_.length; i++) { require(rules_[i].token != address(0) && rules_[i].min > 0, "rule"); _rules.push(rules_[i]); }
+        _transferOwnership(creator);
         _setDefaultRoyalty(creator, p.royaltyBps);
     }
+
+    function name() public view override returns (string memory) { return _nm; }
+    function symbol() public view override returns (string memory) { return _sy; }
 
     // ---- minting ----
     function mint(uint256 qty, bytes32[] calldata proof) external payable {

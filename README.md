@@ -39,7 +39,7 @@ More detail: [docs/how-it-works.md](docs/how-it-works.md)
 | Contract | Purpose | Address (Robinhood Chain) |
 | --- | --- | --- |
 | [`BinderV2`](contracts/BinderV2.sol) | The shared Binder collection | [`0x69ca0f1af0958eb2126ce43d42da2c6fc1db7577`](https://robinhoodchain.blockscout.com/address/0x69ca0f1af0958eb2126ce43d42da2c6fc1db7577) (verified) |
-| [`BinderFactory`](contracts/BinderCollections.sol) | Launches creator Binder collections | Deploying |
+| [`BinderFactory`](contracts/BinderCollections.sol) | Launches creator Binder collections | [`0x6c3360556013b6550f255a1f5fa6cc048b123b07`](https://robinhoodchain.blockscout.com/address/0x6c3360556013b6550f255a1f5fa6cc048b123b07) |
 | ERC-6551 Registry | Canonical registry | `0x000000006551c19487814612e58FE06813775758` |
 | Tokenbound v3 account | Account implementation | `0x41c8f39463a868d3a88af00cd0fe7102f30e44ec` |
 
