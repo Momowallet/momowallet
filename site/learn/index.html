@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Learn about Binder · Momo</title>
-<meta name="description" content="How Binders work on Momo: make one, bind it, sell it, buy it, add to it, unbind it and take things out.">
+<title>Learn Momo and Binder · Momo</title>
+<meta name="description" content="Everything about Momo: every NFT is a wallet. Switch on a Stash, fill it, send, take out, and make, sell, buy and unbind Binders.">
 <meta name="theme-color" content="#F6F6F3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
@@ -69,16 +69,25 @@ dd{margin:2px 0 0;color:var(--mute);max-width:64ch}
   <a class="open" href="/">Open Momo</a>
 </header>
 
-<p class="kick">Learn about Binder</p>
-<h1>Many NFTs. One Binder. Sold as one.</h1>
-<p class="lede">A Binder is an NFT with its own vault. Fill it with NFTs and tokens, bind it, and sell the whole bundle as one item. Whoever buys it gets exactly what was listed.</p>
+<p class="kick">Learn Momo</p>
+<h1>Every NFT is a wallet.</h1>
+<p class="lede">Every NFT you own already has its own wallet, called its Stash. Momo lets you see it, fill it and use it. Binders take it further: many NFTs and tokens in one NFT, sold as one.</p>
 
 <div class="video"><video id="vid" controls playsinline preload="metadata" poster="/learn/binder-poster.jpg"><source src="/learn/binder.mp4" type="video/mp4"></video></div>
 <p class="vcap">The whole Binder workflow in 60 seconds.</p>
 
-<nav class="toc" aria-label="On this page"><b>On this page</b><ol>
+<nav class="toc" aria-label="On this page"><b>Momo basics</b><ol>
+<li><a href="#stash">What is a Stash</a></li>
+<li><a href="#start">Get started</a></li>
+<li><a href="#on">Switching on a Stash</a></li>
+<li><a href="#use">Fill, send, receive</a></li>
+<li><a href="#tray">Move tray</a></li>
+<li><a href="#tokens">Tokens and labels</a></li>
+</ol><b style="margin-top:10px">Binders</b><ol start="7">
 <li><a href="#what">What is a Binder</a></li>
 <li><a href="#make">Make a Binder</a></li>
+<li><a href="#approvals">Why so many approvals</a></li>
+<li><a href="#pass">Momo pass and fee</a></li>
 <li><a href="#bound">Bound and unbound</a></li>
 <li><a href="#date">The Bind date</a></li>
 <li><a href="#sell">Selling a Binder</a></li>
@@ -90,22 +99,82 @@ dd{margin:2px 0 0;color:var(--mute);max-width:64ch}
 <li><a href="#faq">Questions</a></li>
 </ol></nav>
 
+<h2 id="stash">What is a Stash</h2>
+<ul>
+  <li><b>Every NFT has its own wallet address.</b> It is called its Stash. It comes from a standard called ERC-6551 and exists from the moment the NFT was made.</li>
+  <li><b>A Stash can hold anything a wallet can:</b> ETH, tokens and other NFTs.</li>
+  <li><b>Whoever owns the NFT controls its Stash.</b> Sell or send the NFT and everything inside goes with it.</li>
+  <li><b>Momo never holds anything.</b> Your NFTs and tokens move straight between your wallet and the Stash.</li>
+</ul>
+<div class="note"><b>Before you sell or send any NFT, open it in Momo and check its Stash.</b> The new owner gets everything inside.</div>
+
+<h2 id="start">Get started</h2>
+<ol class="steps">
+  <li><b>Open Momo and connect</b><span>Use the wallet you already have, like MetaMask. No new wallet, no seed phrase, no sign-up.</span></li>
+  <li><b>See your NFTs</b><span>My NFTs shows every NFT in your wallet on Robinhood Chain. Filter by collection, or by Active and Not active.</span></li>
+  <li><b>Tap any NFT</b><span>Its Stash opens: its address, the tokens inside and the NFTs inside.</span></li>
+  <li><b>Look up any NFT</b><span>Use Look up to see what is inside an NFT you don’t own. Handy before you buy.</span></li>
+</ol>
+
+<h2 id="on">Switching on a Stash</h2>
+<ul>
+  <li><b>Nothing to set up.</b> A Stash can receive things from day one, even before it is switched on. Anyone can send to it.</li>
+  <li><b>It switches on the first time you send something out.</b> Momo does it for you as part of that send. The first send takes 2 approvals in your wallet. Every send after that takes 1.</li>
+  <li><b>Or switch it on now.</b> Tap “Switch on its Stash now” on the NFT’s page, or pick several NFTs in My NFTs and switch them on together, up to 25 per approval.</li>
+  <li><b>“Active”</b> means the Stash is switched on. <b>“Not active”</b> means it can still receive, it just has not sent anything yet.</li>
+  <li><b>It is free.</b> You only pay the network fee, a fraction of a cent on Robinhood Chain.</li>
+</ul>
+
+<h2 id="use">Fill, send, receive</h2>
+<h3>Fill</h3>
+<p>Pick NFTs from your wallet to put inside, or add ETH or a token with an amount. Each NFT or token is one approval in your wallet.</p>
+<h3>Send</h3>
+<p>Pick what to send (ETH, a token or an NFT), then where to. The holder of the NFT is the only one who can send things out.</p>
+<h3>Take out</h3>
+<p>Every NFT and token inside has a <b>Take out</b> button. It goes straight back to your wallet, with no address to type.</p>
+<h3>Receive</h3>
+<p>Copy the Stash address and send to it from any wallet or app on Robinhood Chain. It lands inside that NFT.</p>
+
+<h2 id="tray">Move tray</h2>
+<p>On a computer, drag NFTs onto the Move tray at the bottom of the screen, then drop them into another NFT’s Stash or a Binder, or send them back to your wallet. Momo checks every move before it happens.</p>
+
+<h2 id="tokens">Tokens and labels</h2>
+<ul>
+  <li><b>✓ Verified:</b> ETH, WETH, USDG and every Robinhood stock token. Momo reads the stock token list straight from Robinhood, so it is always current.</li>
+  <li><b>Unverified:</b> any other token. It still shows, with its contract address, but it is clearly marked. Anyone can make a token called “USDG”, so check before you trust a name.</li>
+  <li><b>Spam is hidden</b> from Binder pictures and details on OpenSea.</li>
+</ul>
+
 <h2 id="what">What is a Binder</h2>
 <ul>
-  <li><b>A Binder is an NFT.</b> It shows up in your wallet and on OpenSea like any other NFT.</li>
-  <li><b>It has its own vault.</b> NFTs and tokens go inside it. Its picture and details on OpenSea show what is inside.</li>
-  <li><b>Whoever owns the Binder owns everything inside.</b> Sell or send the Binder and the contents go with it.</li>
+  <li><b>A Binder is an NFT made to be filled.</b> It shows up in your wallet and on OpenSea like any other NFT.</li>
+  <li><b>Its vault holds NFTs, tokens and ETH.</b> Its picture and details on OpenSea show what is inside.</li>
+  <li><b>Whoever owns the Binder owns everything inside.</b></li>
 </ul>
 <p>Use it to sell a set as one item, give someone a bundle, or keep a collection together.</p>
 
 <h2 id="make">Make a Binder</h2>
 <ol class="steps">
-  <li><b>Pick your NFTs</b><span>Open Momo, tap Bind and pick up to 25 NFTs from your wallet.</span></li>
-  <li><b>Choose a picture (optional)</b><span>Use your own image, or let Momo make one from the NFTs inside.</span></li>
-  <li><b>Pick a Bind date</b><span>The earliest day anything can come out. Pick “None” to keep it bound with no minimum.</span></li>
-  <li><b>Approve in your wallet</b><span>1 to make the Binder, 1 for each NFT you move in, 1 to set the picture and 1 to bind it.</span></li>
+  <li><b>Tap Bind and pick your NFTs</b><span>Up to 25 NFTs from your wallet.</span></li>
+  <li><b>Add ETH or tokens (optional)</b><span>Type an amount or tap Max.</span></li>
+  <li><b>Choose a picture</b><span>Use your own image (square, 1000×1000 or bigger; JPG, PNG, GIF, WebP or MP4 up to 15 MB) or let Momo make one from the NFTs inside. You can change it later.</span></li>
+  <li><b>Pick the earliest unbind date</b><span>None, 1 day, 7 days, 30 days, 90 days or custom. Nothing can come out before this date, not even by you.</span></li>
+  <li><b>Approve in your wallet</b><span>1 to make the Binder, 1 for each NFT, 1 for each token, 1 to set the picture and 1 to bind it. If you chose your own picture, there is also 1 free signature to save it.</span></li>
 </ol>
-<div class="note"><b>Why so many approvals?</b> Momo never asks for permission over all your NFTs. You approve every move yourself, so nothing leaves your wallet without your OK. Making a Binder is free. You only pay the network fee.</div>
+<p>Every Binder made in Momo comes out bound and ready to sell.</p>
+
+<h2 id="approvals">Why so many approvals</h2>
+<p>Momo never asks for permission over all your NFTs. Many apps do, and that permission is how many wallets get drained. Instead you approve each move yourself, one at a time, so nothing leaves your wallet without your OK.</p>
+<p>The first approval can take a few seconds longer while your wallet checks the new contract. The rest are quick.</p>
+
+<h2 id="pass">The Momo pass and the small fee</h2>
+<p>Binders can only be made through Momo. When you tap Bind, Momo gives your wallet a one-time pass. The Binder contract refuses to make a Binder without one.</p>
+<ul>
+  <li><b>Why:</b> bots constantly scan for free mints and grab them by the thousand. Within minutes of our first test contract going live, bots made 70 empty Binders.</li>
+  <li><b>The pass</b> works once, only for your wallet, and expires after 15 minutes. It can’t be copied or reused.</li>
+  <li><b>The small fee</b>, a tiny amount of ETH per Binder (well under a dollar), makes bulk minting cost bots money. Real users barely notice it.</li>
+  <li><b>Everything else stays free:</b> binding, extending, unbinding, filling and taking out only cost the network fee.</li>
+</ul>
 
 <h2 id="bound">Bound and unbound</h2>
 <div class="two">
@@ -114,7 +183,6 @@ dd{margin:2px 0 0;color:var(--mute);max-width:64ch}
   <div class="box"><h3><span class="chip u">Unbound</span> Open</h3>
     <ul><li>The owner can take things out.</li><li>It cannot be sold on any marketplace.</li><li>The owner can still send it straight to a friend.</li></ul></div>
 </div>
-<p>Every Binder made in Momo starts out bound. It stays bound until its owner chooses to unbind it.</p>
 
 <h2 id="date">The Bind date</h2>
 <ul>
@@ -122,6 +190,7 @@ dd{margin:2px 0 0;color:var(--mute);max-width:64ch}
   <li><b>Nothing expires by itself.</b> A listing never stops working because a date passed.</li>
   <li><b>Extend any time.</b> You can push the date later. You can never make it earlier.</li>
   <li><b>The date stays with the Binder.</b> If you sell it, the buyer gets the same date.</li>
+  <li><b>The longest is 5 years.</b></li>
 </ul>
 
 <h2 id="sell">Selling a Binder</h2>
@@ -134,9 +203,9 @@ dd{margin:2px 0 0;color:var(--mute);max-width:64ch}
 
 <h2 id="buy">Buying a Binder</h2>
 <ol class="steps">
-  <li><b>Check what is inside</b><span>Open the Binder in Momo. “Verified contents” is read live from the blockchain, so it is always current.</span></li>
+  <li><b>Check what is inside</b><span>Open the Binder in Momo. Its contents are read live from the blockchain. On OpenSea, read the description and traits: tokens are marked verified or unverified, and anything sent in by someone other than a holder is listed separately.</span></li>
   <li><b>Buy it on OpenSea</b><span>It arrives in your wallet still bound, with the same contents and the same Bind date.</span></li>
-  <li><b>Keep it, add to it or sell it again</b><span>It is ready to re-list straight away. Nothing to set up.</span></li>
+  <li><b>Keep it, add to it or sell it again</b><span>It is ready to re-list straight away.</span></li>
   <li><b>Open it when you want</b><span>After the Bind date, unbind it and take the contents out to your wallet.</span></li>
 </ol>
 
@@ -144,54 +213,56 @@ dd{margin:2px 0 0;color:var(--mute);max-width:64ch}
 <ul>
   <li><b>Anyone can send things in</b> from any wallet or app, at any time. It does not have to go through Momo.</li>
   <li><b>Anything sent in while bound is locked too.</b> It comes out only when the owner unbinds.</li>
-  <li><b>OpenSea updates on its own.</b> Momo watches every Binder and tells OpenSea to refresh when something arrives.</li>
-  <li><b>Spam is hidden.</b> Known spam NFTs are left out of the picture and the details.</li>
-  <li><b>“Sent by others” is labelled.</b> Things the owner did not put in are listed separately, so nobody can fake what a bundle is worth.</li>
+  <li><b>OpenSea updates on its own.</b> Momo checks bound Binders every 15 minutes and asks OpenSea to refresh when something arrives. You can also press “Refresh metadata” on OpenSea.</li>
+  <li><b>“Sent by others”</b> marks anything a holder did not put in, so nobody can fake what a bundle is worth.</li>
 </ul>
 
 <h2 id="unbind">Unbind and take out</h2>
 <ol class="steps">
   <li><b>Wait for the Bind date</b><span>Until then the Unbind button stays locked.</span></li>
-  <li><b>Tap Unbind in Momo</b><span>If the Binder is listed for sale, Momo cancels that one listing first. Your other listings stay up.</span></li>
-  <li><b>Take things out</b><span>Tap “Take out” on any item, or “Take out everything”. It goes straight back to your wallet. No address to type.</span></li>
-  <li><b>Bind it again any time</b><span>Reuse the same Binder. Bind it again before you list it.</span></li>
+  <li><b>Tap Unbind in Momo</b><span>If the Binder is listed on OpenSea, Momo cancels that one listing first (1 approval, you pay the network fee). Your other listings stay up. Then 1 approval to unbind.</span></li>
+  <li><b>Take things out</b><span>Tap Take out on any item, or Take out everything to get all NFTs, tokens and ETH back in one approval (up to 25 items each).</span></li>
+  <li><b>Bind it again any time</b><span>Reuse the same Binder. It must be bound again before it can be sold.</span></li>
 </ol>
 <div class="note"><b>Unbinding is your call.</b> Momo never unbinds anything for you, and nobody else can unbind your Binder.</div>
 
 <h2 id="mine">My Binders</h2>
-<p>Connect your wallet in Momo and open <b>My Binders</b> to see every Binder you own in one place:</p>
+<p>Open <b>My Binders</b> in Momo to see every Binder you own:</p>
 <ul>
-  <li>Bound or unbound, and the Bind date</li>
+  <li>Bound or unbound, listed or not, and the Bind date</li>
   <li>How many items are inside, and any sent by others</li>
-  <li>Buttons for what you can do right now: Open, Add, Extend, Unbind, Take out, View on OpenSea</li>
+  <li>Buttons for what you can do right now: Open, Extend, Unbind, Take out, Bind again, Add, and OpenSea</li>
 </ul>
 
 <h2 id="safe">Is it safe?</h2>
 <ul>
+  <li><b>Momo never holds your NFTs or tokens</b> and never asks for blanket approval over them.</li>
   <li><b>A Binder’s vault can only receive things and send them out.</b> It cannot approve, sign or trade, so nobody can pull anything out of it behind your back.</li>
-  <li><b>Momo never holds your NFTs.</b> They move straight between your wallet and your Binder.</li>
   <li><b>The rules live on the blockchain.</b> Bound means bound, for everyone, including Momo.</li>
   <li><b>A Binder cannot go inside itself</b>, directly or through other Binders, so it can never get stuck.</li>
+  <li><b>Practice runs:</b> before an NFT goes into a Stash or Binder, Momo checks it can come back out. Some collections restrict transfers. If one would get stuck, Momo refuses. <a href="/help">Read more in Help</a>.</li>
 </ul>
 
 <h2 id="faq">Questions</h2>
 <dl>
+  <dt>Which chain does Momo work on?</dt>
+  <dd>Robinhood Chain for now. More chains are planned.</dd>
+  <dt>What does it cost?</dt>
+  <dd>Switching on a Stash, filling, sending, binding, extending and unbinding are free apart from the network fee, a fraction of a cent. Making a Binder has a tiny fee in ETH, well under a dollar, to keep bots out.</dd>
   <dt>What happens to my listing when the Bind date passes?</dt>
   <dd>Nothing. The Binder stays bound and the listing keeps working.</dd>
   <dt>Can I unbind before the Bind date?</dt>
   <dd>No. Not you, not Momo, not anyone. You can only extend the date.</dd>
-  <dt>What if someone unbinds without using Momo while their Binder is listed?</dt>
+  <dt>What if someone unbinds without Momo while their Binder is listed?</dt>
   <dd>The sale is blocked by the contract, so nobody can buy an emptied Binder. OpenSea and your wallet check a purchase before it is sent and warn you if it would fail.</dd>
   <dt>If I buy a Binder, is it bound?</dt>
   <dd>Yes. It stays bound with the same Bind date until you choose to unbind it.</dd>
-  <dt>Do I have to use Momo to add things?</dt>
-  <dd>No. Send to the Binder’s address from any wallet. Momo shows the address on the Binder’s page.</dd>
   <dt>Can someone send junk into my Binder?</dt>
-  <dd>They can send it, but known spam is hidden, and anything you did not add is labelled “Sent by others”.</dd>
-  <dt>What does it cost?</dt>
-  <dd>Making, binding, extending and unbinding are free. You pay only the network fee, which is a fraction of a cent on Robinhood Chain.</dd>
+  <dd>They can send it, but known spam is hidden, unknown tokens are marked unverified, and anything you did not add is labelled “Sent by others”.</dd>
+  <dt>Why does Momo want a signature sometimes?</dt>
+  <dd>Signatures are free and move nothing. Momo asks for one to save your custom Binder picture, so only the owner can change it.</dd>
   <dt>What about Binders made before December 15?</dt>
-  <dd>They use the first version of Binder. They keep working, but they do not have the sale protection on this page. Check one in Momo before you buy it.</dd>
+  <dd>They use earlier test versions. They don’t have the sale protection on this page. Check one in Momo before you buy it.</dd>
 </dl>
 
 <p class="foot">Still stuck? <a href="/help">Read Help</a> or <a href="/">open Momo</a>.<br>© 2026 Momo. Momo™ and the Momo logo are trademarks of Momo.</p>
