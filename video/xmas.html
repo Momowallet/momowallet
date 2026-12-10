@@ -7,8 +7,8 @@
 @font-face{font-family:Inter;font-weight:600;src:url(node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2)}
 @font-face{font-family:Inter;font-weight:700;src:url(node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:1920px;height:1080px;overflow:hidden;background:#0C0B09;font-family:Inter,sans-serif;color:#F5F1E8}
-#bg{position:absolute;inset:0;background:radial-gradient(1200px 800px at 50% 40%,#1D1A14 0%,#0C0B09 70%)}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#050D0B;font-family:Inter,sans-serif;color:#F5F1E8}
+#bg{position:absolute;inset:0;background:radial-gradient(1400px 900px at 50% 35%,#123329 0%,#0A1C17 55%,#050D0B 100%)}#bk{position:absolute;inset:0;filter:blur(18px)}#vg{position:absolute;inset:0;background:radial-gradient(1300px 800px at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
 #st{position:absolute;inset:0}
 .abs{position:absolute}
 .logo{position:absolute;left:72px;top:56px;display:flex;align-items:center;gap:16px;font:700 30px Unbounded;letter-spacing:.04em;color:#F5F1E8}
@@ -16,7 +16,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#0C0B09;font-fam
 .cap{position:absolute;left:0;right:0;bottom:90px;text-align:center}
 .cap h1{font:700 62px/1.1 Unbounded;letter-spacing:-.01em;color:#F5F1E8}
 .cap h1 em{font-style:normal;color:#E9B949}
-.cap p{font:500 30px/1.35 Inter;color:#B9B0A0;margin-top:16px}
+.cap p{font:500 30px/1.35 Inter;color:#C9D4CC;margin-top:16px}
 .card{position:absolute;width:460px;height:540px;border-radius:36px;background:#F6F6F3;color:#111;padding:26px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06)}
 .card .t{font:700 26px Unbounded;display:flex;justify-content:space-between;align-items:center}
 .chip{font:700 15px Inter;letter-spacing:.1em;border-radius:999px;padding:8px 14px;background:#111;color:#fff;white-space:nowrap}
@@ -32,86 +32,84 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#0C0B09;font-fam
 .note{position:absolute;background:#FFF8E7;color:#3A2E14;border-radius:18px;padding:20px 24px;font:600 26px Inter;box-shadow:0 20px 40px -20px rgba(0,0,0,.6);transform-origin:left top}
 .wal{position:absolute;width:420px;height:300px;border-radius:30px;background:#16130E;border:2px solid #2A2318;padding:28px}
 .wal .k{font:600 18px Inter;color:#8F8676;letter-spacing:.1em}.wal .v{font:700 26px Unbounded;margin-top:8px;color:#F5F1E8}
-.pill{position:absolute;font:600 24px Inter;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#F5F1E8;border-radius:999px;padding:12px 22px;white-space:nowrap}
+.pill{position:absolute;font:600 24px Inter;background:rgba(255,255,255,.07);border:1px solid rgba(233,185,73,.35);backdrop-filter:blur(6px);color:#F5F1E8;border-radius:999px;padding:12px 22px;white-space:nowrap}
 .flake{position:absolute;border-radius:50%;background:#fff}
 </style></head>
-<body><div id="bg"></div><div id="snow" style="position:absolute;inset:0"></div><div id="st"></div>
+<body><div id="bg"></div><div id="bk"></div><div id="vg"></div><div id="snow" style="position:absolute;inset:0"></div><div id="st"></div>
 <script>
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
 const eo=t=>1-Math.pow(1-cl(t),3),eio=t=>{t=cl(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
-const back=t=>{t=cl(t);const c=1.5;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
-const seg=(t,a,b)=>cl((t-a)/(b-a)),fade=(t,a,d=.5)=>eo(seg(t,a,a+d)),outA=(t,d)=>1-seg(t,d-.45,d);
+const back=t=>{t=cl(t);const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const seg=(t,a,b)=>cl((t-a)/(b-a)),fade=(t,a,d=.45)=>eo(seg(t,a,a+d)),outA=(t,d)=>1-seg(t,d-.35,d);
 const LOGO=`<svg viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7DC8A"/><stop offset=".45" stop-color="#E9B949"/><stop offset="1" stop-color="#B8862B"/></linearGradient></defs><rect x="6" y="6" width="88" height="88" rx="22" fill="#0B0907" stroke="url(#g)" stroke-width="8"/><path d="M33 68V38l17 16 17-16v30" stroke="url(#g)" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-// snow
-let SN=[];(function(){let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<140;i++)SN.push([r()*1920,r()*1080,1.5+r()*4,20+r()*55,r()*6.28,.25+r()*.6])})();
-function snow(T,a=1){document.getElementById('snow').innerHTML=SN.map(f=>{const y=(f[1]+T*f[3])%1140-30,x=f[0]+Math.sin(T*.6+f[4])*24;return '<i class="flake" style="left:'+x+'px;top:'+y+'px;width:'+f[2]+'px;height:'+f[2]+'px;opacity:'+(f[5]*a)+'"></i>'}).join('')}
-const ART=[['#111','<i style="left:25%;top:25%;width:50%;height:50%;border-radius:50%;background:#E9B949"></i>'],['#E9B949','<i style="left:22%;top:22%;width:56%;height:56%;border-radius:18%;background:#111"></i>'],['#C8E6F0','<i style="left:18%;top:52%;width:64%;height:30%;border-radius:40px;background:#111"></i><i style="left:34%;top:18%;width:32%;height:32%;border-radius:50%;background:#E9B949"></i>']];
-const tileH=(i,x,y,s,o=1,sc=1)=>'<div class="tile" style="left:'+x+'px;top:'+y+'px;width:'+s+'px;height:'+s+'px;background:'+ART[i][0]+';opacity:'+o+';transform:scale('+sc+')">'+ART[i][1]+'</div>';
+// bokeh (static, blurred layer)
+(function(){let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;let h='';const C=['rgba(233,185,73,','rgba(226,90,60,','rgba(255,240,200,'];for(let i=0;i<26;i++){const z=30+r()*110;h+='<i style="position:absolute;left:'+(r()*1920)+'px;top:'+(r()*1080)+'px;width:'+z+'px;height:'+z+'px;border-radius:50%;background:'+C[i%3]+(.05+r()*.12)+')"></i>'}document.getElementById('bk').innerHTML=h})();
+let SN=[];(function(){let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<110;i++)SN.push([r()*1920,r()*1080,1.5+r()*3.5,25+r()*50,r()*6.28,.25+r()*.55])})();
+function snow(T,a=1){document.getElementById('snow').innerHTML=SN.map(f=>{const y=(f[1]+T*f[3])%1140-30,x=f[0]+Math.sin(T*.6+f[4])*24;return '<i class="flake" style="left:'+x+'px;top:'+y+'px;width:'+f[2]+'px;height:'+f[2]+'px;opacity:'+(f[5]*a)+';box-shadow:0 0 6px rgba(255,255,255,.6)"></i>'}).join('')}
+const ART=[['#111','<i style="left:25%;top:25%;width:50%;height:50%;border-radius:50%;background:#E9B949"></i>'],['#E9B949','<i style="left:22%;top:22%;width:56%;height:56%;border-radius:18%;background:#111"></i>']];
+const tileH=(i,x,y,s,o=1,sc=1)=>'<div class="tile" style="left:'+x+'px;top:'+y+'px;width:'+s+'px;height:'+s+'px;background:'+ART[i][0]+';opacity:'+o+';transform:scale('+sc+');box-shadow:0 14px 30px -14px rgba(0,0,0,.5)">'+ART[i][1]+'</div>';
 const TK=[['$','#111','250','USDG ✓'],['T','#C2412D','2','TSLA ✓']];
-const tokH=(i,x,y,o=1,sc=1,w=196)=>'<div class="tok" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;opacity:'+o+';transform:scale('+sc+')"><span class="lg" style="background:'+TK[i][1]+'">'+TK[i][0]+'</span><div><b>'+TK[i][2]+'</b><span>'+TK[i][3]+'</span></div></div>';
-// slot positions inside card (card at cx,cy): 2 NFT tiles top, 2 token rows bottom
-function inCard(cx,cy){return {n:[[cx+26+16,cy+90+16,180],[cx+26+212,cy+90+16,180]],t:[[cx+26+12,cy+90+212],[cx+26+212,cy+90+212]],tl:[[cx+26+12,cy+90+300],[cx+26+212,cy+90+300]]}}
-function lock(x,y,size,open){const lift=open*26;return '<svg class="abs" style="left:'+x+'px;top:'+y+'px;width:'+size+'px;height:'+size+'px;overflow:visible" viewBox="0 0 100 100"><path d="M30 48V34a20 20 0 0 1 40 0'+(open>.5?'v2':'v14')+'" transform="translate(0,'+(-lift)+')" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"/><rect x="18" y="46" width="64" height="46" rx="12" fill="#111"/><circle cx="50" cy="66" r="7" fill="#E9B949"/></svg>'}
-function card(cx,cy,{chip='',title='BINDER #24',items=true,lk=0,lockOpen=0,ribbon=0,bow=0,glow=0,op=1,rot=0,sc=1}={}){
- let h='<div class="card" style="left:'+cx+'px;top:'+cy+'px;opacity:'+op+';transform:rotate('+rot+'deg) scale('+sc+');'+(glow?'box-shadow:0 0 '+(80*glow)+'px '+(20*glow)+'px rgba(233,185,73,'+(.45*glow)+'),0 40px 80px -30px rgba(0,0,0,.7)':'')+'"><div class="t"><span>'+title+'</span>'+(chip?'<span class="chip">'+chip+'</span>':'')+'</div><div class="slot"></div>';
- if(items){h+=tileH(0,42,106,180)+tileH(1,238,106,180)+tokH(0,38,302,1,1,182)+tokH(1,234,302,1,1,182)+'<div class="tok" style="left:38px;top:392px;width:378px;justify-content:center;font:700 18px Inter;color:#55554F">+ 1 more NFT</div>'}
- if(ribbon>0){const r=ribbon;h+='<div class="abs" style="left:205px;top:0;width:50px;height:'+(540*eio(r))+'px;background:#C2412D"></div><div class="abs" style="left:0;top:245px;height:50px;width:'+(460*eio(seg(r,.3,1)))+'px;background:#C2412D"></div>'}
- if(bow>0){const b=back(bow);h+='<div class="abs" style="left:230px;top:270px;transform:translate(-50%,-50%) scale('+b+')"><svg width="200" height="130" viewBox="-100 -65 200 130" style="overflow:visible"><ellipse cx="-48" cy="-6" rx="52" ry="30" fill="#C2412D" transform="rotate(-22 -48 -6)"/><ellipse cx="48" cy="-6" rx="52" ry="30" fill="#C2412D" transform="rotate(22 48 -6)"/><path d="M-12 10 L-42 60 L-22 56 L-10 66 Z M12 10 L42 60 L22 56 L10 66 Z" fill="#A8331F"/><circle r="20" fill="#9E2F1F"/></svg></div>'}
- if(lk>0)h+=lock(370,450,96,lockOpen).replace('style="','style="opacity:'+lk+';');
+const tokH=(i,x,y,o=1,sc=1,w=182)=>'<div class="tok" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;opacity:'+o+';transform:scale('+sc+')"><span class="lg" style="background:'+TK[i][1]+'">'+TK[i][0]+'</span><div><b>'+TK[i][2]+'</b><span>'+TK[i][3]+'</span></div></div>';
+function inCard(cx,cy){return {n:[[cx+42,cy+106],[cx+238,cy+106]],t:[[cx+38,cy+302],[cx+234,cy+302]]}}
+function lock(x,y,size,open){const lift=open*26;return '<svg class="abs" style="left:'+x+'px;top:'+y+'px;width:'+size+'px;height:'+size+'px;overflow:visible;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))" viewBox="0 0 100 100"><path d="M30 48V34a20 20 0 0 1 40 0'+(open>.5?'v2':'v14')+'" transform="translate(0,'+(-lift)+')" fill="none" stroke="#1A1A1A" stroke-width="10" stroke-linecap="round"/><rect x="18" y="46" width="64" height="46" rx="12" fill="#1A1A1A"/><circle cx="50" cy="66" r="7" fill="#E9B949"/></svg>'}
+// ---- the bow ----
+const BOWDEF='<defs><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0654A"/><stop offset=".55" stop-color="#C9321F"/><stop offset="1" stop-color="#8E1F13"/></linearGradient><linearGradient id="rbd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A3291A"/><stop offset="1" stop-color="#6E150C"/></linearGradient><radialGradient id="kn" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#F57A5E"/><stop offset=".6" stop-color="#C9321F"/><stop offset="1" stop-color="#7E1A10"/></radialGradient><linearGradient id="gd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B8862B"/><stop offset=".5" stop-color="#F7DC8A"/><stop offset="1" stop-color="#B8862B"/></linearGradient></defs>';
+function bowSVG(w,wob){const half='<path d="M-6 2 C-30 -64,-122 -78,-118 -20 C-115 26,-46 24,-6 2Z" fill="url(#rb)" stroke="#E9B949" stroke-width="2.5"/><path d="M-10 0 C-34 -36,-86 -44,-92 -18 C-66 -24,-34 -14,-10 0Z" fill="url(#rbd)"/><path d="M-24 -30 C-50 -52,-92 -54,-104 -28" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-linecap="round"/>';
+ const tail='<path d="M-8 10 L-54 98 L-38 88 L-26 104 L10 16Z" fill="url(#rb)" stroke="#E9B949" stroke-width="2"/>';
+ return '<svg width="'+w+'" height="'+(w*.8)+'" viewBox="-130 -90 260 208" style="overflow:visible;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))">'+BOWDEF+'<g transform="rotate('+wob+')">'+tail+'<g transform="scale(-1,1)">'+tail+'</g>'+half+'<g transform="scale(-1,1)">'+half+'</g><rect x="-20" y="-22" width="40" height="44" rx="13" fill="url(#kn)" stroke="#E9B949" stroke-width="2.5"/><path d="M-10 -12 Q0 -16 10 -12" stroke="rgba(255,255,255,.5)" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>'}
+function ribbonH(r,W=460,H=540){const band='background:linear-gradient(90deg,#8E1F13,#E0533B 40%,#F27A60 50%,#E0533B 60%,#8E1F13);box-shadow:inset 0 0 0 3px rgba(233,185,73,.85)';const bandH='background:linear-gradient(180deg,#8E1F13,#E0533B 40%,#F27A60 50%,#E0533B 60%,#8E1F13);box-shadow:inset 0 0 0 3px rgba(233,185,73,.85)';
+ return '<div class="abs" style="inset:0;border-radius:36px;overflow:hidden"><div class="abs" style="left:'+(W/2-28)+'px;top:0;width:56px;height:'+(H*eio(r))+'px;'+band+'"></div><div class="abs" style="left:0;top:'+(H/2-28)+'px;height:56px;width:'+(W*eio(seg(r,.3,1)))+'px;'+bandH+'"></div></div>'}
+function card(cx,cy,{chip='',title='BINDER #24',items=true,lk=0,lockOpen=0,ribbon=0,bow=0,wob=0,glow=0,op=1,rot=0,sc=1,chipC='#111'}={}){
+ let h='<div class="card" style="left:'+cx+'px;top:'+cy+'px;opacity:'+op+';transform:rotate('+rot+'deg) scale('+sc+');box-shadow:0 0 '+(90*glow)+'px '+(24*glow)+'px rgba(233,185,73,'+(.5*glow)+'),0 50px 90px -30px rgba(0,0,0,.8)"><div class="t"><span>'+title+'</span>'+(chip?'<span class="chip" style="background:'+chipC+'">'+chip+'</span>':'')+'</div><div class="slot"></div>';
+ if(items){h+=tileH(0,42,106,180)+tileH(1,238,106,180)+tokH(0,38,302)+tokH(1,234,302)+'<div class="tok" style="left:38px;top:392px;width:378px;justify-content:center;font:700 18px Inter;color:#55554F">+ 1 more NFT</div>'}
+ if(ribbon>0)h+=ribbonH(ribbon);
+ if(bow>0){const b=back(bow);h+='<div class="abs" style="left:230px;top:262px;transform:translate(-50%,-50%) scale('+b+')">'+bowSVG(340,wob)+'</div>'}
+ if(lk>0)h+=lock(370,446,96,lockOpen).replace('style="','style="opacity:'+lk+';');
  return h+'</div>'}
-function cap(t,h1,p,t0=.3,o=1){const a=fade(t,t0,.6)*o;return '<div class="cap" style="opacity:'+a+';transform:translateY('+((1-a)*24)+'px)"><h1>'+h1+'</h1>'+(p?'<p>'+p+'</p>':'')+'</div>'}
+function cal(x,y,day,o,{flip=0,glow=0,red=false}={}){return '<div class="cal" style="left:'+x+'px;top:'+y+'px;opacity:'+o+';box-shadow:0 0 '+(70*glow)+'px rgba(233,185,73,.7),0 30px 60px -30px rgba(0,0,0,.7)"><div class="m">DEC</div><div class="d" style="transform:scaleY('+(1-Math.sin(flip*Math.PI)*.9)+');'+(red?'color:#C2412D':'')+'">'+day+'</div></div>'}
+function cap(t,h1,p,t0=.2,o=1){const a=fade(t,t0,.5)*o;return '<div class="cap" style="opacity:'+a+';transform:translateY('+((1-a)*20)+'px)"><h1>'+h1+'</h1>'+(p?'<p>'+p+'</p>':'')+'</div>'}
+function sparks(cx,cy,t,t0,n=22){let h='';const C=['#E9B949','#F27A60','#FFF4D6'];for(let s=0;s<n;s++){const a=s/n*6.283+(s%2)*.15,r=lerp(30,300+(s%3)*40,eo(seg(t,t0,t0+1.1))),p=fade(t,t0,.15)*(1-seg(t,t0+.6,t0+1.3)),z=6+(s%3)*4;h+='<i class="abs" style="left:'+(cx+Math.cos(a)*r)+'px;top:'+(cy+Math.sin(a)*r+seg(t,t0,t0+1.3)*60)+'px;width:'+z+'px;height:'+z+'px;border-radius:'+(s%2?'2px':'50%')+';background:'+C[s%3]+';opacity:'+p+';transform:rotate('+(t*300+s*40)+'deg)"></i>'}return h}
 const chrome='<div class="logo">'+LOGO+'MOMO</div>';
-const S=[];let TT=0;
-// 0 title
-S.push({d:4.5,f:t=>{const o=outA(t,4.5);return '<div class="abs" style="left:50%;top:300px;width:200px;height:200px;transform:translateX(-50%) scale('+(.7+.3*back(seg(t,.1,.9)))+');opacity:'+fade(t,.1)*o+'">'+LOGO+'</div><div class="abs" style="left:0;right:0;top:560px;text-align:center;opacity:'+fade(t,.6)*o+'"><div style="font:700 96px Unbounded">Give a <span style="color:#E9B949">Binder</span>.</div><div style="font:500 34px Inter;color:#B9B0A0;margin-top:20px;opacity:'+fade(t,1.2)+'">See it now. Open it on Christmas.</div></div>'}});
+const wobble=(t,t0)=>Math.sin((t-t0)*14)*9*Math.exp(-(t-t0)*3.2)*(t>t0?1:0);
+const S=[];
+// 0 title: bow drops in
+S.push({d:3,f:t=>{const o=outA(t,3);return chrome.replace('class="logo"','class="logo" style="opacity:'+fade(t,.2)*o+'"')+'<div class="abs" style="left:50%;top:330px;transform:translate(-50%,-50%) scale('+(.2+.8*back(seg(t,.05,.6)))+');opacity:'+fade(t,.05,.2)*o+'">'+bowSVG(360,wobble(t,.6))+'</div><div class="abs" style="left:0;right:0;top:540px;text-align:center;opacity:'+fade(t,.5)*o+';transform:translateY('+(1-fade(t,.5))*20+'px)"><div style="font:700 100px Unbounded">Give a <span style="color:#E9B949">Binder</span>.</div><div style="font:500 36px Inter;color:#C9D4CC;margin-top:22px;opacity:'+fade(t,1)+'">They see it now. They open it on Christmas.</div></div>'+sparks(960,330,t,.55,18)}});
 // 1 fill
-S.push({d:7,f:t=>{const o=outA(t,7);const cx=1230,cy=150;let h=chrome;
- h+=card(cx,cy,{items:false,chip:'NEW',op:fade(t,.2)*o});
- const src=[[260,260],[480,300],[300,520],[520,560]];const P=inCard(cx,cy);
- const dst=[[P.n[0][0],P.n[0][1]],[P.n[1][0],P.n[1][1]],[P.t[0][0],P.t[0][1]],[P.t[1][0],P.t[1][1]]];
- for(let k=0;k<4;k++){const f=eio(seg(t,2+k*.45,3.1+k*.45));const x=lerp(src[k][0],dst[k][0],f),y=lerp(src[k][1],dst[k][1],f)-Math.sin(f*Math.PI)*130;const a=fade(t,.5+k*.15)*o;
-  h+=k<2?tileH(k,x,y,180,a):tokH(k-2,x,y,a,1,182)}
- if(t>4.4)h+='<div class="tok" style="left:'+(cx+38)+'px;top:'+(cy+392)+'px;width:378px;justify-content:center;font:700 18px Inter;color:#55554F;opacity:'+fade(t,4.4)*o+'">+ 1 more NFT</div>';
- return h+cap(t,'Fill it with <em>NFTs and tokens</em>.','MoneyMomos, partner NFTs, USDG, stock tokens, memecoins.',.3,o)}});
-// 2 lock until
-S.push({d:6.5,f:t=>{const o=outA(t,6.5);const cx=1150,cy=150;let h=chrome;const shut=eio(seg(t,2,2.7));
- h+=card(cx,cy,{chip:t>2.7?'OPENS DEC 25':'NEW',lk:1,lockOpen:1-shut,op:o,glow:t>2.7?.6*(1-seg(t,2.7,4)):0});
- h+='<div class="cal" style="left:520px;top:'+(260+(1-back(seg(t,.4,1.2)))*60)+'px;opacity:'+fade(t,.4)*o+'"><div class="m">DEC</div><div class="d">25</div></div>';
- h+='<div class="pill" style="left:420px;top:600px;opacity:'+fade(t,3)*o+'">🔒 Nothing comes out before Dec 25</div>';
- return h+cap(t,'Lock it until <em>Christmas</em>.','A time vault: nobody can open it early, not even you.',.3,o)}});
-// 3 wrap
-S.push({d:7,f:t=>{const o=outA(t,7);const cx=1150,cy=150;let h=chrome;
- h+=card(cx,cy,{chip:'OPENS DEC 25',lk:1,lockOpen:0,ribbon:seg(t,.6,2.2),bow:seg(t,2.2,2.9),op:o});
- const n=fade(t,3.2);h+='<div class="note" style="left:470px;top:330px;opacity:'+n*o+';transform:rotate(-4deg) scale('+(.8+.2*back(seg(t,3.2,3.9)))+')">Merry Christmas, Mo 🎄<br><span style="font:500 20px Inter;color:#8A6110">Don’t open till the 25th.</span></div>';
- return h+cap(t,'Wrap it with a <em>note</em>.','It shows on OpenSea with a gift ribbon.',.3,o)}});
-// 4 send
-S.push({d:6.5,f:t=>{const o=outA(t,6.5);let h=chrome;const m=eio(seg(t,1.4,3));
- const cx=lerp(700,1260,m),cy=lerp(150,250,m),sc=lerp(1,.62,m);
- h+='<div class="wal" style="left:1290px;top:200px;opacity:'+fade(t,.3)*o+'"><div class="k">FRIEND’S WALLET</div><div class="v">0x8F11…416b</div></div>';
- h+=card(cx,cy,{chip:'OPENS DEC 25',lk:1,ribbon:1,bow:1,op:o,sc,rot:lerp(0,-3,m)});
- h+='<div class="pill" style="left:620px;top:720px;opacity:'+fade(t,3.4)*o+'">✓ Theirs right away. One tap to send.</div>';
- return h+cap(t,'Send it.','It lands in their wallet today.',.3,o)}});
-// 5 countdown
-S.push({d:6.5,f:t=>{const o=outA(t,6.5);let h=chrome;const day=t<1.8?22:t<3.3?23:24;const fl=t<1.8?seg(t,1.5,1.8):t<3.3?seg(t,3,3.3):0;
- h+=card(1150,150,{chip:'OPENS DEC 25',lk:1,ribbon:1,bow:1,op:o,glow:.25+.15*Math.sin(t*3)});
- h+='<div class="cal" style="left:520px;top:260px;opacity:'+fade(t,.2)*o+'"><div class="m">DEC</div><div class="d" style="transform:scaleY('+(1-Math.sin(fl*Math.PI)*.9)+')">'+day+'</div></div>';
- h+='<div class="pill" style="left:440px;top:600px;opacity:'+fade(t,2)*o+'">👀 They can see what’s inside</div>';
- return h+cap(t,'They can look. <em>They can’t open it.</em>','Not until the date you picked.',.3,o)}});
-// 6 christmas morning
-S.push({d:8,f:t=>{const o=outA(t,8);let h=chrome;const cx=1150,cy=150;const un=seg(t,1.4,2.6),op=eio(seg(t,2.8,3.4));
- h+='<div class="cal" style="left:520px;top:260px;opacity:'+fade(t,.1)*o+';box-shadow:0 0 '+(60*fade(t,.4))+'px rgba(233,185,73,.6)"><div class="m">DEC</div><div class="d" style="color:#C2412D">25</div></div>';
- const c=card(cx,cy,{chip:op>.5?'OPEN':'OPENS DEC 25',items:false,lk:1-seg(t,3.6,4.2),lockOpen:op,ribbon:1-un,bow:1-un,op:o,glow:fade(t,.4)*.7});h+=c;
- const P=inCard(cx,cy);const tgt=[[300,640],[500,640],[700,660],[920,660]];
- for(let k=0;k<4;k++){const f=eio(seg(t,3.6+k*.3,4.6+k*.3));const s0=k<2?P.n[k]:P.t[k-2];const x=lerp(s0[0],tgt[k][0],f),y=lerp(s0[1],tgt[k][1]-(k<2?60:0),f)-Math.sin(f*Math.PI)*160;h+=k<2?tileH(k,x,y,k<2?lerp(180,150,f):0,o):tokH(k-2,x,y,o,1,182)}
- for(let s=0;s<18;s++){const a=s/18*6.283,r=lerp(40,260,seg(t,3.4,4.6)),p=fade(t,3.4,.3)*(1-seg(t,4.4,5));h+='<i class="abs" style="left:'+(cx+230+Math.cos(a)*r)+'px;top:'+(cy+270+Math.sin(a)*r)+'px;width:10px;height:10px;border-radius:50%;background:#E9B949;opacity:'+p*o+'"></i>'}
- return h+cap(t,'Christmas morning: <em>it opens</em>.','Everything goes straight to their wallet.',.3,o)}});
-// 7 self vault
-S.push({d:7,f:t=>{const o=outA(t,7);let h=chrome;
- h+=card(1180,150,{title:'VAULT #31',chip:'OPENS JUN 1, 2027',lk:1,op:fade(t,.2)*o,glow:.3});
- h+='<div class="pill" style="left:380px;top:330px;opacity:'+fade(t,1.2)*o+'">🔒 Locked until Jun 1, 2027</div><div class="pill" style="left:380px;top:410px;opacity:'+fade(t,1.8)*o+'">💎 Can’t panic-sell the bag inside</div><div class="pill" style="left:380px;top:490px;opacity:'+fade(t,2.4)*o+'">⏳ Extend any time. Never earlier.</div>';
- return h+cap(t,'Or lock <em>your own bag</em>.','A time vault that makes you hold.',.3,o)}});
-// 8 end
-S.push({d:5,f:t=>'<div class="abs" style="left:50%;top:270px;width:190px;height:190px;transform:translateX(-50%) scale('+(.8+.2*back(seg(t,.1,.8)))+');opacity:'+fade(t,.1)+'">'+LOGO+'</div><div class="abs" style="left:0;right:0;top:520px;text-align:center;opacity:'+fade(t,.5)+'"><div style="font:700 76px Unbounded">Binders by <span style="color:#E9B949">Momo</span></div><div style="font:600 34px Inter;color:#B9B0A0;margin-top:24px;opacity:'+fade(t,1)+'">Every NFT is a wallet · momowallet.app · Dec 15</div></div>'});
+S.push({d:4,f:t=>{const o=outA(t,4);const cx=1180,cy=150;let h=chrome;
+ h+=card(cx,cy,{items:false,op:fade(t,.1)*o});
+ const src=[[260,240],[500,300],[300,520],[540,560]];const P=inCard(cx,cy);const dst=[P.n[0],P.n[1],P.t[0],P.t[1]];
+ for(let k=0;k<4;k++){const f=eio(seg(t,.7+k*.28,1.5+k*.28));const x=lerp(src[k][0],dst[k][0],f),y=lerp(src[k][1],dst[k][1],f)-Math.sin(f*Math.PI)*120;const a=fade(t,.2+k*.08)*o;h+=k<2?tileH(k,x,y,180,a):tokH(k-2,x,y,a)}
+ if(t>2.4)h+='<div class="tok" style="left:'+(cx+38)+'px;top:'+(cy+392)+'px;width:378px;justify-content:center;font:700 18px Inter;color:#55554F;opacity:'+fade(t,2.4)*o+'">+ 1 more NFT</div>';
+ return h+cap(t,'Fill it with <em>NFTs and tokens</em>.','',.2,o)}});
+// 2 lock + wrap
+S.push({d:5,f:t=>{const o=outA(t,5);const cx=1180,cy=150;let h=chrome;const shut=eio(seg(t,.9,1.3));
+ h+=cal(560,250+(1-back(seg(t,.2,.8)))*50,25,fade(t,.2)*o,{red:true});
+ h+=card(cx,cy,{chip:t>1.3?'OPENS DEC 25':'',chipC:'#C2412D',lk:1,lockOpen:1-shut,ribbon:seg(t,1.6,2.5),bow:seg(t,2.5,3.1),wob:wobble(t,3.1),op:o,glow:t>1.3?.5*(1-seg(t,1.3,2.4)):0});
+ h+=sparks(cx+230,cy+262,t,2.9,20);
+ const n=fade(t,3.3);h+='<div class="note" style="left:520px;top:560px;opacity:'+n*o+';transform:rotate(-4deg) scale('+(.8+.2*back(seg(t,3.3,3.8)))+')">Merry Christmas, Mo 🎄</div>';
+ return h+cap(t,'Lock it till <em>Christmas</em>. Wrap it.','',.2,o)}});
+// 3 send
+S.push({d:4,f:t=>{const o=outA(t,4);let h=chrome;const m=eio(seg(t,.6,1.9));
+ const cx=lerp(720,1250,m),cy=lerp(150,230,m),sc=lerp(1,.62,m);
+ h+='<div class="wal" style="left:1290px;top:200px;opacity:'+fade(t,.1)*o+';border-color:'+(t>1.9?'rgba(233,185,73,'+(.9*(1-seg(t,1.9,3)))+')':'#2A2318')+'"><div class="k">FRIEND’S WALLET</div><div class="v">0x8F11…416b</div></div>';
+ h+=card(cx,cy,{chip:'OPENS DEC 25',chipC:'#C2412D',lk:1,ribbon:1,bow:1,op:o,sc,rot:lerp(0,-3,m)});
+ h+='<div class="pill" style="left:560px;top:720px;opacity:'+fade(t,2.1)*o+'">👀 They can look inside. They can’t open it.</div>';
+ return h+cap(t,'Send it today.','',.2,o)}});
+// 4 christmas morning
+S.push({d:5,f:t=>{const o=outA(t,5);let h=chrome;const cx=1180,cy=150;const fl=seg(t,.5,.8),day=t<.65?24:25,un=seg(t,1.1,1.9),op=eio(seg(t,1.9,2.3));
+ h+=cal(560,250,day,fade(t,.05)*o,{flip:fl,glow:fade(t,.8),red:day===25});
+ h+=card(cx,cy,{chip:op>.5?'OPEN':'OPENS DEC 25',chipC:op>.5?'#2E7D4F':'#C2412D',items:false,lk:1-seg(t,2.3,2.7),lockOpen:op,ribbon:1-un,bow:1-un,op:o,glow:fade(t,.8)*.7});
+ const P=inCard(cx,cy);const tgt=[[300,640],[510,640],[730,680],[950,680]];
+ for(let k=0;k<4;k++){const f=eio(seg(t,2.3+k*.2,3.1+k*.2));const s0=k<2?P.n[k]:P.t[k-2];const x=lerp(s0[0],tgt[k][0],f),y=lerp(s0[1],tgt[k][1]-(k<2?60:0),f)-Math.sin(f*Math.PI)*150;h+=k<2?tileH(k,x,y,lerp(180,150,f),o):tokH(k-2,x,y,o)}
+ h+=sparks(cx+230,cy+262,t,2.2,26);
+ return h+cap(t,'Christmas morning: <em>it opens</em>.','',.2,o)}});
+// 5 HODL vault
+S.push({d:3.6,f:t=>{const o=outA(t,3.6);let h=chrome;
+ h+=card(1180,150,{title:'HODL #31',chip:'OPENS JUN 1, 2027',lk:1,op:fade(t,.1)*o,glow:.35+.1*Math.sin(t*3)});
+ h+='<div class="pill" style="left:400px;top:340px;opacity:'+fade(t,.6)*o+'">🔒 No unbinding, sending or selling</div><div class="pill" style="left:400px;top:420px;opacity:'+fade(t,1)*o+'">💎 Diamond hands, enforced on-chain</div>';
+ return h+cap(t,'Or lock your own bag: <em>Momo HODL Vault</em>.','',.2,o)}});
+// 6 end
+S.push({d:3.2,f:t=>'<div class="abs" style="left:50%;top:300px;transform:translate(-50%,-50%) scale('+(.5+.5*back(seg(t,.05,.6)))+');opacity:'+fade(t,.05)+'">'+bowSVG(220,wobble(t,.6))+'</div><div class="abs" style="left:0;right:0;top:470px;text-align:center;opacity:'+fade(t,.35)+'"><div style="font:700 80px Unbounded">Binders by <span style="color:#E9B949">Momo</span></div><div style="font:600 34px Inter;color:#C9D4CC;margin-top:24px;opacity:'+fade(t,.8)+'">Every NFT is a wallet · momowallet.app</div></div>'});
 window.SCENES=S.map(s=>s.d);const OFF=[];S.reduce((a,s)=>{OFF.push(a);return a+s.d},0);
-window.renderScene=(i,t)=>{snow(OFF[i]+t,i===8?.5:1);document.getElementById('st').innerHTML=S[i].f(t)};
+window.renderScene=(i,t)=>{snow(OFF[i]+t,1);document.getElementById('st').innerHTML=S[i].f(t)};
 </script></body></html>
