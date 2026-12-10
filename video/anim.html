@@ -1,0 +1,191 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Unbounded;font-weight:600;src:url(node_modules/@fontsource/unbounded/files/unbounded-latin-600-normal.woff2)}
+@font-face{font-family:Unbounded;font-weight:700;src:url(node_modules/@fontsource/unbounded/files/unbounded-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:400;src:url(node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:500;src:url(node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#F6F6F3;font-family:Inter,sans-serif;color:#111}
+#st{position:absolute;inset:0}
+.abs{position:absolute}
+.logo{position:absolute;left:72px;top:56px;display:flex;align-items:center;gap:16px;font:700 30px Unbounded;letter-spacing:.04em}
+.logo svg{width:64px;height:64px}
+.step{position:absolute;right:72px;top:70px;font:600 20px Inter;letter-spacing:.14em;text-transform:uppercase;color:#8A6110}
+.cap{position:absolute;left:0;right:0;bottom:84px;text-align:center}
+.cap h1{font:700 64px/1.1 Unbounded;letter-spacing:-.01em}
+.cap p{font:500 32px/1.35 Inter;color:#55554F;margin-top:16px}
+.card{position:absolute;background:#fff;border:2px solid #E8E8E2;border-radius:36px;box-shadow:0 30px 60px -30px rgba(0,0,0,.18)}
+.binder{width:440px;height:520px;padding:28px}
+.binder .t{font:700 28px Unbounded;display:flex;justify-content:space-between;align-items:center}
+.chip{font:700 16px Inter;letter-spacing:.1em;border-radius:999px;padding:8px 16px}
+.chip.b{background:#111;color:#fff}.chip.u{background:#F2EEE2;color:#8A6110}
+.slots{position:absolute;left:28px;top:96px;width:384px;height:384px;border-radius:24px;background:#F6F6F3;border:2px dashed #DCDCD5}
+.tile{position:absolute;width:160px;height:160px;border-radius:24px;overflow:hidden}
+.tile i{position:absolute;display:block}
+.wallet{width:560px;height:520px;padding:28px}
+.wallet .t{font:700 26px Unbounded}
+.wallet .s{font:500 20px Inter;color:#6B6B64;margin-top:4px}
+.chk{position:absolute;width:44px;height:44px;border-radius:50%;background:#111;color:#fff;font:700 24px/44px Inter;text-align:center}
+.lock{position:absolute}
+.pill{position:absolute;font:600 22px Inter;background:#fff;border:2px solid #E8E8E2;border-radius:999px;padding:12px 22px;white-space:nowrap}
+.list{width:420px;padding:26px 28px}
+.list .k{font:600 18px Inter;color:#6B6B64;letter-spacing:.08em;text-transform:uppercase}
+.list .v{font:700 34px Unbounded;margin-top:8px}
+.btn{display:inline-block;margin-top:18px;background:#111;color:#fff;font:700 22px Inter;border-radius:16px;padding:14px 26px}
+.cursor{position:absolute;width:40px;height:40px}
+.tag{position:absolute;font:700 16px Inter;letter-spacing:.06em;border-radius:10px;padding:6px 10px;white-space:nowrap}
+.cal{position:absolute;width:240px;height:260px;border-radius:30px;background:#fff;border:2px solid #E8E8E2;overflow:hidden;text-align:center}
+.cal .m{background:#111;color:#fff;font:700 26px Unbounded;padding:18px 0}
+.cal .d{font:700 110px/150px Unbounded}
+.strike{position:absolute;height:6px;background:#C2412D;border-radius:3px}
+.dot{position:absolute;border-radius:50%}
+</style></head>
+<body><div id="st"></div>
+<script>
+const W=1920,H=1080;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const eo=t=>1-Math.pow(1-cl(t),3);              // ease out
+const eio=t=>{t=cl(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
+const back=t=>{t=cl(t);const c=1.4;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const fade=(t,a,d=.5)=>eo(seg(t,a,a+d));
+const LOGO=`<svg viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7DC8A"/><stop offset=".45" stop-color="#E9B949"/><stop offset="1" stop-color="#B8862B"/></linearGradient></defs><rect x="6" y="6" width="88" height="88" rx="22" fill="#0B0907" stroke="url(#g)" stroke-width="8"/><path d="M33 68V38l17 16 17-16v30" stroke="url(#g)" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// NFT art: minimal abstract tiles
+const ART=[
+ ['#111','<i style="left:40px;top:40px;width:80px;height:80px;border-radius:50%;background:#E9B949"></i>'],
+ ['#E9B949','<i style="left:30px;top:30px;width:100px;height:100px;border-radius:22px;background:#111"></i><i style="left:62px;top:62px;width:36px;height:36px;border-radius:50%;background:#F7DC8A"></i>'],
+ ['#F2EEE2','<i style="left:24px;top:88px;width:112px;height:48px;border-radius:24px;background:#111"></i><i style="left:52px;top:28px;width:56px;height:56px;border-radius:50%;background:#E9B949"></i>'],
+ ['#2A2A2A','<i style="left:28px;top:28px;width:104px;height:104px;border-radius:50%;border:14px solid #E9B949"></i>'],
+ ['#DCDCD5','<i style="left:36px;top:36px;width:88px;height:88px;transform:rotate(45deg);border-radius:16px;background:#8A6110"></i>'],
+ ['#fff','<i style="left:30px;top:30px;width:100px;height:100px;border-radius:50%;background:#111"></i><i style="left:56px;top:56px;width:48px;height:48px;border-radius:50%;background:#fff"></i>'],
+ ['#F7DC8A','<i style="left:40px;top:24px;width:80px;height:112px;border-radius:40px;background:#111"></i>'],
+];
+function tile(i,x,y,s=1,o=1,extra=''){const a=ART[i%ART.length];return `<div class="tile" style="left:${x}px;top:${y}px;background:${a[0]};transform:scale(${s});opacity:${o};border:2px solid rgba(0,0,0,.06);${extra}">${a[1]}</div>`}
+// lock icon (open: 0..1 shackle up)
+function lock(x,y,size,open,col='#111'){const lift=open*26;return `<svg class="lock" style="overflow:visible;left:${x}px;top:${y}px;width:${size}px;height:${size}px" viewBox="0 0 100 100"><path d="M30 48V34a20 20 0 0 1 40 0${open>0.5?'v2':'v14'}" transform="translate(0,${-lift})" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round"/><rect x="18" y="46" width="64" height="46" rx="12" fill="${col}"/><circle cx="50" cy="66" r="7" fill="#E9B949"/></svg>`}
+const CUR=`<svg viewBox="0 0 40 40"><path d="M6 4l26 14-11 3-5 12z" fill="#111" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+// slot positions inside binder slots (2x2 grid)
+const SL=[[0,0],[1,0],[0,1],[1,1]];
+function slotXY(bx,by,k){const c=SL[k];return [bx+28+24+c[0]*176,by+96+24+c[1]*176]}
+function p3(bx,by,k){return [bx+28+16+(k%3)*120-24,by+96+16+Math.floor(k/3)*120-24]}
+const SM=.7;
+function binder(x,y,{chip='',title='Binder #12',items=[],lockOpen=1,lockA=0,scale=1,op=1,extra=''}={}){
+ let h=`<div class="card binder" style="left:${x}px;top:${y}px;opacity:${op};transform:scale(${scale});transform-origin:center">`
+ +`<div class="t"><span>${title}</span>${chip?`<span class="chip ${chip==='BOUND'?'b':'u'}">${chip}</span>`:''}</div><div class="slots"></div></div>`;
+ items.forEach(it=>{h+=tile(it.i,it.x,it.y,it.s??1,(it.o??1)*op,it.st||'')});
+ if(lockA>0)h+=lock(x+440-70,y+520-70,96,lockOpen).replace('style="','style="opacity:'+lockA*op+';');
+ return h+extra}
+function cap(h1,p,t,t0=.2){const a=fade(t,t0,.6),y=(1-a)*24;return `<div class="cap" style="opacity:${a};transform:translateY(${y}px)"><h1>${h1}</h1>${p?`<p>${p}</p>`:''}</div>`}
+function chrome(step){return `<div class="logo">${LOGO}MOMO</div>`+(step?`<div class="step">${step}</div>`:'')}
+function outA(t,d){return 1-seg(t,d-.45,d)}
+
+const S=[];
+// 1 intro
+S.push({d:5,f:t=>{const a=back(seg(t,.1,.9)),o=fade(t,.1,.5)*outA(t,5);
+ let h=`<div style="position:absolute;left:50%;top:330px;transform:translateX(-50%) scale(${.6+.4*a});opacity:${o};width:220px;height:220px">${LOGO}</div>`;
+ h+=`<div class="abs" style="left:0;right:0;top:600px;text-align:center;opacity:${fade(t,.7)*outA(t,5)}"><div style="font:700 96px Unbounded;letter-spacing:.02em">Binder</div><div style="font:500 36px Inter;color:#55554F;margin-top:18px;opacity:${fade(t,1.3)}">Many NFTs. One Binder. Sold as one.</div></div>`;
+ return h}});
+// 2 pick and fill
+S.push({d:8,f:t=>{const o=outA(t,8);let h=chrome('Step 1');
+ const wx=260,wy=210,bx=1220,by=210;
+ h+=`<div class="card wallet" style="left:${wx}px;top:${wy}px;opacity:${fade(t,0)*o}"><div class="t">Your wallet</div><div class="s">Pick the NFTs to bundle</div></div>`;
+ h+=binder(bx,by,{title:'New Binder',op:fade(t,.3)*o,chip:''});
+ const picks=[0,1,2,3];
+ for(let i=0;i<6;i++){const gx=wx+28+(i%3)*170,gy=wy+120+Math.floor(i/3)*178;
+   const isP=i<4,pt=1.0+i*.45,fly=isP?eio(seg(t,3.6+i*.35,4.6+i*.35)):0;
+   let x=gx,y=gy,s=.9;if(isP){const [tx,ty]=slotXY(bx,by,i);x=lerp(gx,tx,fly);y=lerp(gy,ty,fly)-Math.sin(fly*Math.PI)*120;s=lerp(.9,1,fly)}
+   h+=tile(i,x,y,s,fade(t,.2+i*.08)*o);
+   if(isP&&fly<.05)h+=`<div class="chk" style="left:${gx+120}px;top:${gy-8}px;opacity:${fade(t,pt,.25)*o};transform:scale(${back(seg(t,pt,pt+.35))})">✓</div>`}
+ h+=cap('Pick your NFTs','Put up to 25 NFTs into one Binder.',t,.4).replace('class="cap"','class="cap" style="opacity:'+o+'"');
+ return h}});
+// 3 bind
+S.push({d:7,f:t=>{const o=outA(t,7);let h=chrome('Step 2');const bx=740,by=170;
+ const shut=eio(seg(t,1.2,2));const bound=t>2;
+ const items=[0,1,2,3].map(k=>{const [x,y]=slotXY(bx,by,k);return {i:k,x,y}});
+ h+=binder(bx,by,{title:'Binder #12',items,chip:bound?'BOUND':'UNBOUND',lockA:1,lockOpen:1-shut,op:o});
+ if(bound)h+=`<div class="abs" style="left:${bx-8}px;top:${by-8}px;width:456px;height:536px;border-radius:42px;border:4px solid #E9B949;opacity:${(1-seg(t,2,3))*o};transform:scale(${1+.08*seg(t,2,3)})"></div>`;
+ h+=`<div class="pill" style="left:${bx+440+50}px;top:${by+200}px;opacity:${fade(t,2.6)*o};transform:translateX(${(1-eo(seg(t,2.6,3.2)))*30}px)">🗓 Can unbind from <b>Jan 15</b></div>`;
+ h+=`<div class="pill" style="left:${bx-440}px;top:${by+200}px;opacity:${fade(t,3.4)*o};transform:translateX(${-(1-eo(seg(t,3.4,4)))*30}px)">Nothing comes out. Not even by you.</div>`;
+ h+=cap('Bind it','Sealed. Pick the earliest day it can be opened.',t,.3).replace('class="cap"','class="cap" style="opacity:'+o+'"');
+ return h}});
+// 4 sell
+S.push({d:8,f:t=>{const o=outA(t,8);let h=chrome('Step 3');
+ const lx=200,ly=230,move=eio(seg(t,4.6,5.8));
+ const bx0=360,by=150,bx1=1180,bx=lerp(bx0,bx1,move),byy=by-Math.sin(move*Math.PI)*60;
+ const items=[0,1,2,3].map(k=>{const [x,y]=slotXY(bx,byy,k);return {i:k,x,y}});
+ h+=`<div class="abs" style="left:1180px;top:110px;width:440px;text-align:center;font:600 22px Inter;color:#6B6B64;opacity:${fade(t,.4)*o}">BUYER</div>`;
+ h+=`<div class="abs" style="left:360px;top:110px;width:440px;text-align:center;font:600 22px Inter;color:#6B6B64;opacity:${fade(t,.4)*o*(1-move)}">SELLER</div>`;
+ h+=`<div class="abs" style="left:1180px;top:150px;width:440px;height:520px;border-radius:36px;border:3px dashed #DCDCD5;opacity:${fade(t,.4)*o*(1-move)}"></div>`;
+ h+=binder(bx,byy,{title:'Binder #12',items,chip:'BOUND',lockA:1,lockOpen:0,op:o});
+ // listing card
+ const la=fade(t,.8)*(1-seg(t,4.4,4.9))*o;
+ h+=`<div class="card list" style="left:${860}px;top:${250}px;opacity:${la};transform:translateY(${(1-eo(seg(t,.8,1.4)))*30}px)"><div class="k">For sale</div><div class="v">0.5 ETH</div><div style="font:600 20px Inter;color:#1E8A4C;margin-top:10px;opacity:${fade(t,1.6)}">✓ Bound: can be sold</div><div class="btn" style="transform:scale(${t>3.4&&t<3.7?.94:1})">Buy now</div></div>`;
+ const cx=lerp(1500,1010,eio(seg(t,2.2,3.3))),cy=lerp(900,470,eio(seg(t,2.2,3.3)));
+ h+=`<div class="cursor" style="left:${cx}px;top:${cy}px;opacity:${fade(t,2.1,.3)*(1-seg(t,4.2,4.5))*o}">${CUR}</div>`;
+ h+=`<div class="pill" style="left:680px;top:700px;opacity:${fade(t,6)*o};font-weight:700;color:#1E8A4C">✓ Sold. Buyer gets exactly what was listed.</div>`;
+ h+=cap('Sell it','Only bound Binders can be sold on marketplaces.',t,.3).replace('class="cap"','class="cap" style="opacity:'+o+'"');
+ return h}});
+// 5 carries over
+S.push({d:6,f:t=>{const o=outA(t,6);let h=chrome('');const bx=740,by=150;
+ const items=[0,1,2,3].map(k=>{const [x,y]=slotXY(bx,by,k);return {i:k,x,y}});
+ h+=binder(bx,by,{title:'Binder #12',items,chip:'BOUND',lockA:1,lockOpen:0,op:o});
+ h+=`<div class="pill" style="left:${bx+490}px;top:${by+120}px;opacity:${fade(t,.6)*o}">Owner: <b>Buyer</b></div>`;
+ h+=`<div class="pill" style="left:${bx+490}px;top:${by+210}px;opacity:${fade(t,1.2)*o}">🗓 Can unbind from <b>Jan 15</b></div>`;
+ h+=`<div class="pill" style="left:${bx+490}px;top:${by+300}px;opacity:${fade(t,1.8)*o}">Ready to re-list <b>right away</b></div>`;
+ h+=cap('Still bound','The Bind carries over to every new owner.',t,.3).replace('class="cap"','class="cap" style="opacity:'+o+'"');
+ return h}});
+// 6 add any time
+S.push({d:7,f:t=>{const o=outA(t,7);let h=chrome('Anyone can add');const bx=740,by=150;
+ const items=[0,1,2,3].map(k=>{const [x,y]=slotXY(bx,by,k);return {i:k,x,y,s:lerp(1,.62,eio(seg(t,.4,1.1)))}}).map((it,k)=>{const c=SL[k];it.x=bx+28+14+c[0]*118;it.y=by+96+14+c[1]*118;it.s=1;return it});
+ // shrink grid to 3x3 feel: re-place to smaller tiles via scale
+ let html='';
+ const pos=k=>[bx+28+16+(k%3)*120,by+96+16+Math.floor(k/3)*120];
+ const sc=lerp(1,.7,eio(seg(t,.4,1.1)));
+ h+=binder(bx,by,{title:'Binder #12',items:[],chip:'BOUND',lockA:1,lockOpen:0,op:o});
+ for(let k=0;k<4;k++){const [sx,sy]=slotXY(bx,by,k),[ex,ey]=pos(k),e=eio(seg(t,.4,1.1));h+=tile(k,lerp(sx,ex-24,e),lerp(sy,ey-24,e),sc,o)}
+ // new item drops in
+ const d1=eio(seg(t,1.6,2.5)),[nx,ny]=pos(4);h+=tile(4,lerp(nx-24,nx-24,d1),lerp(-200,ny-24,d1),.7,fade(t,1.6,.2)*o);
+ h+=`<div class="tag" style="left:${bx+440+30}px;top:${by+170}px;background:#F2EEE2;color:#8A6110;opacity:${fade(t,2.7)*o}">↳ Sent by others: labelled</div>`;
+ // spam drop then hidden
+ const d2=eio(seg(t,3.4,4.2)),[sx2,sy2]=pos(5),hide=seg(t,4.6,5.2);
+ h+=tile(6,sx2-24,lerp(-200,sy2-24,d2),.7*(1-hide*.3),fade(t,3.4,.2)*(1-hide)*o);
+ h+=`<div class="tag" style="left:${bx+440+30}px;top:${by+250}px;background:#111;color:#fff;opacity:${fade(t,4.6)*o}">Spam: hidden</div>`;
+ h+=`<div class="pill" style="left:${bx-470}px;top:${by+200}px;opacity:${fade(t,2.2)*o}">🔒 Locked in too</div>`;
+ h+=cap('Add any time','Anyone can send things in. OpenSea updates on its own.',t,.3).replace('class="cap"','class="cap" style="opacity:'+o+'"');
+ return h}});
+// 7 date passes
+S.push({d:6,f:t=>{const o=outA(t,6);let h=chrome('');const bx=1000,by=150;
+ const items=[0,1,2,3,4].map(k=>{const [x,y]=p3(bx,by,k);return {i:k,x,y,s:SM}});
+ h+=binder(bx,by,{title:'Binder #12',items,chip:'BOUND',lockA:1,lockOpen:0,op:o});
+ const day=t<1.6?14:t<2.6?15:16;const flip=t<1.6?seg(t,1.3,1.6):t<2.6?seg(t,2.3,2.6):0;
+ h+=`<div class="cal" style="left:520px;top:${by+130}px;opacity:${fade(t,.2)*o}"><div class="m">JAN</div><div class="d" style="transform:scaleY(${1-Math.sin(flip*Math.PI)*.9})">${day}</div></div>`;
+ h+=`<div class="pill" style="left:470px;top:${by+430}px;opacity:${fade(t,3)*o};font-weight:700">Date passed. Still bound.</div>`;
+ h+=cap('Nothing expires on its own','The date is the earliest it can open. Listings keep working.',t,.3).replace('class="cap"','class="cap" style="opacity:'+o+'"');
+ return h}});
+// 8 unbind and take out
+S.push({d:10,f:t=>{const o=outA(t,10);let h=chrome('Step 4');const bx=1080,by=150;
+ const open=eio(seg(t,4.4,5.2)),unb=t>5;
+ const wx=260,wy=500;
+ // listings
+ const la=(1-seg(t,3.8,4.3))*o;
+ h+=`<div class="card list" style="left:200px;top:150px;width:380px;opacity:${fade(t,.3)*la}"><div class="k">Binder #12 · listed</div><div class="v">0.5 ETH</div><div style="font:700 22px Inter;color:#C2412D;margin-top:10px;opacity:${fade(t,1.6)}">Cancelled</div></div>`;
+ h+=`<div class="strike" style="left:228px;top:240px;width:${300*eo(seg(t,1.2,1.7))}px;opacity:${la}"></div>`;
+ h+=`<div class="card list" style="left:610px;top:150px;width:380px;opacity:${fade(t,.5)*la}"><div class="k">Binder #7 · listed</div><div class="v">1.2 ETH</div><div style="font:700 22px Inter;color:#1E8A4C;margin-top:10px;opacity:${fade(t,2.2)}">Still listed</div></div>`;
+ // wallet target
+ h+=`<div class="card wallet" style="left:${wx}px;top:${wy}px;height:300px;width:700px;opacity:${fade(t,4.2)*o}"><div class="t">Your wallet</div><div class="s">No address to type</div></div>`;
+ const items=[0,1,2,3,4].map(k=>{const [sx,sy]=p3(bx,by,k);const f=eio(seg(t,6+k*.35,7+k*.35));const tx=wx+28+k*132-20,ty=wy+100;return {i:k,x:lerp(sx,tx,f),y:lerp(sy,ty,f)-Math.sin(f*Math.PI)*140,s:lerp(SM,.75,f)}});
+ h+=binder(bx,by,{title:'Binder #12',items,chip:unb?'UNBOUND':'BOUND',lockA:1,lockOpen:open,op:o});
+ h+=`<div class="tag" style="left:${bx+20}px;top:${by+548}px;background:#111;color:#fff;font-size:20px;padding:10px 16px;opacity:${fade(t,5.4)*(1-seg(t,8.6,9))*o}">Take out everything</div>`;
+ h+=cap('Unbind and take out','Momo cancels just that listing, then sends it all back to you.',t,.3).replace('class="cap"','class="cap" style="opacity:'+o+'"');
+ return h}});
+// 9 outro
+S.push({d:5,f:t=>{let h=`<div style="position:absolute;left:50%;top:300px;transform:translateX(-50%) scale(${.8+.2*back(seg(t,.1,.8))});opacity:${fade(t,.1)};width:200px;height:200px">${LOGO}</div>`;
+ h+=`<div class="abs" style="left:0;right:0;top:560px;text-align:center;opacity:${fade(t,.5)}"><div style="font:700 72px Unbounded">Every NFT is a wallet.</div><div style="font:600 36px Inter;color:#8A6110;margin-top:26px;opacity:${fade(t,1.1)}">momowallet.app/learn</div></div>`;
+ return h}});
+window.SCENES=S.map(s=>s.d);
+window.renderScene=(i,t)=>{document.getElementById('st').innerHTML=S[i].f(t)};
+</script></body></html>

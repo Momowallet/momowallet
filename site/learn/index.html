@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn about Binder · Momo</title>
+<meta name="description" content="How Binders work on Momo: make one, bind it, sell it, buy it, add to it, unbind it and take things out.">
+<meta name="theme-color" content="#F6F6F3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F6F3;--card:#FFFFFF;--tile:#EFEFEA;--line:#E8E8E2;--line2:#DCDCD5;--text:#111111;--mute:#55554F;--dim:#6B6B64;--gold:#E9B949;--goldt:#8A6110;--ok:#1E8A4C;--bad:#C2412D}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--goldt)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:18px 20px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--text);font:700 26px Unbounded,sans-serif;letter-spacing:.04em}
+.brand svg{width:56px;height:56px}
+.open{border:1px solid var(--line2);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;text-decoration:none;color:#111;background:#fff}
+.kick{font:600 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--goldt);margin:34px 0 0}
+h1{font:700 30px/1.15 Unbounded,sans-serif;margin:6px 0 8px;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 22px;max-width:56ch}
+.video{background:#111;border-radius:16px;overflow:hidden;aspect-ratio:16/9;margin:6px 0 10px}
+.video video{width:100%;height:100%;display:block}
+.vcap{color:var(--dim);font-size:14px;margin:0 0 8px}
+nav.toc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:18px 0 0}
+nav.toc b{display:block;font-size:13px;color:var(--dim);font-weight:600;margin-bottom:4px}
+nav.toc ol{margin:0;padding-left:20px;columns:2;column-gap:28px}
+nav.toc li{margin:2px 0;break-inside:avoid}
+h2{font:700 19px/1.25 Unbounded,sans-serif;margin:42px 0 10px;text-wrap:balance;scroll-margin-top:16px}
+h3{font:600 16px Inter,sans-serif;margin:22px 0 6px}
+p{margin:0 0 12px;max-width:64ch}
+ul,ol{margin:0 0 12px;padding-left:20px;max-width:64ch}
+li{margin:0 0 6px}
+.steps{list-style:none;padding:0;counter-reset:s;max-width:none}
+.steps li{counter-increment:s;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 54px;position:relative;margin:0 0 8px}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:28px;height:28px;border-radius:50%;background:#111;color:#fff;font:700 13px/28px Unbounded,sans-serif;text-align:center}
+.steps b{display:block}
+.steps span{color:var(--mute)}
+.note{border-left:3px solid var(--gold);background:#fff;border-radius:0 12px 12px 0;padding:12px 14px;margin:14px 0;color:var(--mute)}
+.note b{color:var(--text)}
+.two{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px 6px}
+.box h3{margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.chip{font:700 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:3px 9px}
+.chip.b{background:#111;color:#fff}.chip.u{background:#F2EEE2;color:var(--goldt)}
+table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:15px;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{color:var(--dim);font-weight:600;font-size:13px;background:#FAFAF7}
+.y{color:var(--ok);font-weight:600}.n{color:var(--bad);font-weight:600}
+dl{margin:0}
+dt{font-weight:600;margin-top:16px}
+dd{margin:2px 0 0;color:var(--mute);max-width:64ch}
+.foot{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+@media(min-width:720px){h1{font-size:40px}.two{grid-template-columns:1fr 1fr}.wrap{padding-top:26px}}
+@media(max-width:520px){nav.toc ol{columns:1}.brand{font-size:20px}.brand svg{width:44px;height:44px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="brand" href="/" aria-label="Momo home">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7DC8A"/><stop offset=".45" stop-color="#E9B949"/><stop offset="1" stop-color="#B8862B"/></linearGradient></defs><rect x="6" y="6" width="88" height="88" rx="22" fill="#0B0907" stroke="url(#g)" stroke-width="8"/><path d="M33 68V38l17 16 17-16v30" stroke="url(#g)" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    MOMO
+  </a>
+  <a class="open" href="/">Open Momo</a>
+</header>
+
+<p class="kick">Learn about Binder</p>
+<h1>Many NFTs. One Binder. Sold as one.</h1>
+<p class="lede">A Binder is an NFT with its own vault. Fill it with NFTs and tokens, bind it, and sell the whole bundle as one item. Whoever buys it gets exactly what was listed.</p>
+
+<div class="video"><video id="vid" controls playsinline preload="metadata" poster="/learn/binder-poster.jpg"><source src="/learn/binder.mp4" type="video/mp4"></video></div>
+<p class="vcap">The whole Binder workflow in 60 seconds.</p>
+
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol>
+<li><a href="#what">What is a Binder</a></li>
+<li><a href="#make">Make a Binder</a></li>
+<li><a href="#bound">Bound and unbound</a></li>
+<li><a href="#date">The Bind date</a></li>
+<li><a href="#sell">Selling a Binder</a></li>
+<li><a href="#buy">Buying a Binder</a></li>
+<li><a href="#add">Adding to a Binder</a></li>
+<li><a href="#unbind">Unbind and take out</a></li>
+<li><a href="#mine">My Binders</a></li>
+<li><a href="#safe">Is it safe?</a></li>
+<li><a href="#faq">Questions</a></li>
+</ol></nav>
+
+<h2 id="what">What is a Binder</h2>
+<ul>
+  <li><b>A Binder is an NFT.</b> It shows up in your wallet and on OpenSea like any other NFT.</li>
+  <li><b>It has its own vault.</b> NFTs and tokens go inside it. Its picture and details on OpenSea show what is inside.</li>
+  <li><b>Whoever owns the Binder owns everything inside.</b> Sell or send the Binder and the contents go with it.</li>
+</ul>
+<p>Use it to sell a set as one item, give someone a bundle, or keep a collection together.</p>
+
+<h2 id="make">Make a Binder</h2>
+<ol class="steps">
+  <li><b>Pick your NFTs</b><span>Open Momo, tap Bind and pick up to 25 NFTs from your wallet.</span></li>
+  <li><b>Choose a picture (optional)</b><span>Use your own image, or let Momo make one from the NFTs inside.</span></li>
+  <li><b>Pick a Bind date</b><span>The earliest day anything can come out. Pick “None” to keep it bound with no minimum.</span></li>
+  <li><b>Approve in your wallet</b><span>1 to make the Binder, 1 for each NFT you move in, 1 to set the picture and 1 to bind it.</span></li>
+</ol>
+<div class="note"><b>Why so many approvals?</b> Momo never asks for permission over all your NFTs. You approve every move yourself, so nothing leaves your wallet without your OK. Making a Binder is free. You only pay the network fee.</div>
+
+<h2 id="bound">Bound and unbound</h2>
+<div class="two">
+  <div class="box"><h3><span class="chip b">Bound</span> Sealed</h3>
+    <ul><li>Nothing can come out, not even by the owner.</li><li>Things can still be added.</li><li>It can be sold on OpenSea.</li></ul></div>
+  <div class="box"><h3><span class="chip u">Unbound</span> Open</h3>
+    <ul><li>The owner can take things out.</li><li>It cannot be sold on any marketplace.</li><li>The owner can still send it straight to a friend.</li></ul></div>
+</div>
+<p>Every Binder made in Momo starts out bound. It stays bound until its owner chooses to unbind it.</p>
+
+<h2 id="date">The Bind date</h2>
+<ul>
+  <li><b>It is a minimum, not an end.</b> Before the date, nobody can unbind the Binder. After the date it simply stays bound.</li>
+  <li><b>Nothing expires by itself.</b> A listing never stops working because a date passed.</li>
+  <li><b>Extend any time.</b> You can push the date later. You can never make it earlier.</li>
+  <li><b>The date stays with the Binder.</b> If you sell it, the buyer gets the same date.</li>
+</ul>
+
+<h2 id="sell">Selling a Binder</h2>
+<ul>
+  <li><b>Only bound Binders can be sold</b> on OpenSea or any other marketplace. The Binder contract enforces this.</li>
+  <li><b>List it like any NFT.</b> Open it on OpenSea and set your price.</li>
+  <li><b>The buyer gets exactly what was listed.</b> Nothing can be taken out while it is for sale.</li>
+  <li><b>Sending it yourself always works.</b> You can send your own Binder to any wallet, bound or not.</li>
+</ul>
+
+<h2 id="buy">Buying a Binder</h2>
+<ol class="steps">
+  <li><b>Check what is inside</b><span>Open the Binder in Momo. “Verified contents” is read live from the blockchain, so it is always current.</span></li>
+  <li><b>Buy it on OpenSea</b><span>It arrives in your wallet still bound, with the same contents and the same Bind date.</span></li>
+  <li><b>Keep it, add to it or sell it again</b><span>It is ready to re-list straight away. Nothing to set up.</span></li>
+  <li><b>Open it when you want</b><span>After the Bind date, unbind it and take the contents out to your wallet.</span></li>
+</ol>
+
+<h2 id="add">Adding to a Binder</h2>
+<ul>
+  <li><b>Anyone can send things in</b> from any wallet or app, at any time. It does not have to go through Momo.</li>
+  <li><b>Anything sent in while bound is locked too.</b> It comes out only when the owner unbinds.</li>
+  <li><b>OpenSea updates on its own.</b> Momo watches every Binder and tells OpenSea to refresh when something arrives.</li>
+  <li><b>Spam is hidden.</b> Known spam NFTs are left out of the picture and the details.</li>
+  <li><b>“Sent by others” is labelled.</b> Things the owner did not put in are listed separately, so nobody can fake what a bundle is worth.</li>
+</ul>
+
+<h2 id="unbind">Unbind and take out</h2>
+<ol class="steps">
+  <li><b>Wait for the Bind date</b><span>Until then the Unbind button stays locked.</span></li>
+  <li><b>Tap Unbind in Momo</b><span>If the Binder is listed for sale, Momo cancels that one listing first. Your other listings stay up.</span></li>
+  <li><b>Take things out</b><span>Tap “Take out” on any item, or “Take out everything”. It goes straight back to your wallet. No address to type.</span></li>
+  <li><b>Bind it again any time</b><span>Reuse the same Binder. Bind it again before you list it.</span></li>
+</ol>
+<div class="note"><b>Unbinding is your call.</b> Momo never unbinds anything for you, and nobody else can unbind your Binder.</div>
+
+<h2 id="mine">My Binders</h2>
+<p>Connect your wallet in Momo and open <b>My Binders</b> to see every Binder you own in one place:</p>
+<ul>
+  <li>Bound or unbound, and the Bind date</li>
+  <li>How many items are inside, and any sent by others</li>
+  <li>Buttons for what you can do right now: Open, Add, Extend, Unbind, Take out, View on OpenSea</li>
+</ul>
+
+<h2 id="safe">Is it safe?</h2>
+<ul>
+  <li><b>A Binder’s vault can only receive things and send them out.</b> It cannot approve, sign or trade, so nobody can pull anything out of it behind your back.</li>
+  <li><b>Momo never holds your NFTs.</b> They move straight between your wallet and your Binder.</li>
+  <li><b>The rules live on the blockchain.</b> Bound means bound, for everyone, including Momo.</li>
+  <li><b>A Binder cannot go inside itself</b>, directly or through other Binders, so it can never get stuck.</li>
+</ul>
+
+<h2 id="faq">Questions</h2>
+<dl>
+  <dt>What happens to my listing when the Bind date passes?</dt>
+  <dd>Nothing. The Binder stays bound and the listing keeps working.</dd>
+  <dt>Can I unbind before the Bind date?</dt>
+  <dd>No. Not you, not Momo, not anyone. You can only extend the date.</dd>
+  <dt>What if someone unbinds without using Momo while their Binder is listed?</dt>
+  <dd>The sale is blocked by the contract, so nobody can buy an emptied Binder. OpenSea and your wallet check a purchase before it is sent and warn you if it would fail.</dd>
+  <dt>If I buy a Binder, is it bound?</dt>
+  <dd>Yes. It stays bound with the same Bind date until you choose to unbind it.</dd>
+  <dt>Do I have to use Momo to add things?</dt>
+  <dd>No. Send to the Binder’s address from any wallet. Momo shows the address on the Binder’s page.</dd>
+  <dt>Can someone send junk into my Binder?</dt>
+  <dd>They can send it, but known spam is hidden, and anything you did not add is labelled “Sent by others”.</dd>
+  <dt>What does it cost?</dt>
+  <dd>Making, binding, extending and unbinding are free. You pay only the network fee, which is a fraction of a cent on Robinhood Chain.</dd>
+  <dt>What about Binders made before December 15?</dt>
+  <dd>They use the first version of Binder. They keep working, but they do not have the sale protection on this page. Check one in Momo before you buy it.</dd>
+</dl>
+
+<p class="foot">Still stuck? <a href="/help">Read Help</a> or <a href="/">open Momo</a>.<br>© 2026 Momo. Momo™ and the Momo logo are trademarks of Momo.</p>
+</div>
+</body>
+</html>
