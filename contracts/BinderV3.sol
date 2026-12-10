@@ -66,6 +66,32 @@ contract BinderAccount is IERC165, IERC1271, IERC721Receiver, IERC1155Receiver {
         return r;
     }
 
+    struct Operation {
+        address to;
+        uint256 value;
+        bytes data;
+        uint8 operation;
+    }
+
+    /// @notice Several moves out in one approval. Same rules as execute for every step.
+    function executeBatch(Operation[] calldata ops) external payable returns (bytes[] memory results) {
+        require(msg.sender == owner(), "not the holder");
+        require(!bound(), "Binder is bound");
+        results = new bytes[](ops.length);
+        for (uint256 i; i < ops.length; ++i) {
+            require(ops[i].operation == 0, "only call");
+            _checkMove(ops[i].data);
+            ++state;
+            (bool ok, bytes memory r) = ops[i].to.call{value: ops[i].value}(ops[i].data);
+            if (!ok) {
+                assembly {
+                    revert(add(r, 32), mload(r))
+                }
+            }
+            results[i] = r;
+        }
+    }
+
     function _checkMove(bytes calldata data) private view {
         if (data.length == 0) return; // send ETH
         require(data.length >= 4, "bad call");

@@ -58,7 +58,7 @@ await (await b.connect(D).transferFrom(a,cc,1)).wait();ok((await b.ownerOf(1))==
 ok(await b.isBound(1),'bind carries over to buyer');
 await rv(takeNFT(C,cc,5),'bound','buyer cannot take out while bound');
 console.log('owner now',await b.ownerOf(1),'A',a,'C',cc,'w1.owner',await W1.owner());try{await W1.connect(A).execute.staticCall(N,0,NI.encodeFunctionData('safeTransferFrom(address,address,uint256)',[w1,a,5]),0)}catch(e){console.log('static:',why(e))}
-await rv(takeNFT(A,a,5),'not the holder','old owner locked out');
+await rv(W1.connect(A).execute.staticCall(N,0,NI.encodeFunctionData('safeTransferFrom(address,address,uint256)',[w1,a,5]),0),'not the holder','old owner locked out');
 // time passes, stays bound
 await p.send('evm_increaseTime',[8000]);await p.send('evm_mine',[]);
 ok(await b.isBound(1),'still bound after date');
@@ -71,6 +71,12 @@ await (await b.connect(B).unbind(1)).wait();ok(!(await b.isBound(1)),'new owner 
 await (await takeNFT(B,bb,5)).wait();ok((await nft.ownerOf(5))===bb,'new owner takes out');
 await (await b.connect(B).setApprovalForAll(D.address,true)).wait();
 await rv(b.connect(D).transferFrom(bb,a,1),'must be bound','unbound again: sale blocked');
+// batch take out (binder 1 owned by B, unbound, holds nft 6)
+await (await nft.connect(B)['safeTransferFrom(address,address,uint256)'](bb,w1,5)).wait();
+const ops=[5,6].map(i=>({to:N,value:0,data:NI.encodeFunctionData('safeTransferFrom(address,address,uint256)',[w1,bb,i]),operation:0}));
+await (await W1.connect(B).executeBatch(ops)).wait();ok((await nft.ownerOf(5))===bb&&(await nft.ownerOf(6))===bb,'executeBatch takes out all');
+await rv(W1.connect(A).executeBatch(ops),'not the holder','batch stranger blocked');
+await rv(W1.connect(B).executeBatch([{to:N,value:0,data:NI.encodeFunctionData('setApprovalForAll',[cc,true]),operation:0}]),'only sending','batch approve blocked');
 // loops
 await rv(b.connect(B).transferFrom(bb,w1,1),'inside itself','no Binder into itself');
 await rv(b.connect(B)['safeTransferFrom(address,address,uint256)'](bb,w1,1),'inside itself','no Binder into itself (safe)');
