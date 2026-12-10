@@ -69,7 +69,7 @@ await (await b.extend(1,now+7200)).wait();ok(Number((await b.bindInfo(1))[1])===
 // add while bound
 await (await nft['safeTransferFrom(address,address,uint256)'](a,w1,6)).wait();ok((await nft.ownerOf(6))===w1,'add while bound');
 // sale while bound
-await (await b.connect(D).transferFrom(a,cc,1)).wait();ok((await b.ownerOf(1))===cc,'marketplace sale while bound');
+try{await b.connect(D).transferFrom.staticCall(a,cc,1);console.log('STATIC OK')}catch(e){console.log('STATIC ERR',e.shortMessage, e.reason)}console.log('DBG',await b.isBound(1),await b.isVaulted(1),await b.ownerOf(1)===a);await (await b.connect(D).transferFrom(a,cc,1,{gasLimit:600000})).wait();ok((await b.ownerOf(1))===cc,'marketplace sale while bound');
 ok(await b.isBound(1),'bind carries over to buyer');
 await rv(takeNFT(C,cc,5),'bound','buyer cannot take out while bound');
 console.log('owner now',await b.ownerOf(1),'A',a,'C',cc,'w1.owner',await W1.owner());try{await W1.connect(A).execute.staticCall(N,0,NI.encodeFunctionData('safeTransferFrom(address,address,uint256)',[w1,a,5]),0)}catch(e){console.log('static:',why(e))}
@@ -92,6 +92,18 @@ const ops=[5,6].map(i=>({to:N,value:0,data:NI.encodeFunctionData('safeTransferFr
 await (await W1.connect(B).executeBatch(ops)).wait();ok((await nft.ownerOf(5))===bb&&(await nft.ownerOf(6))===bb,'executeBatch takes out all');
 await rv(W1.connect(A).executeBatch(ops),'not the holder','batch stranger blocked');
 await rv(W1.connect(B).executeBatch([{to:N,value:0,data:NI.encodeFunctionData('setApprovalForAll',[cc,true]),operation:0}]),'only sending','batch approve blocked');
+// time vault (binder 2 is inside w1; use a fresh one)
+{await (await b.setSigner(SIG.address)).wait();const dl=(await now0())+600;await (await b.connect(C).mint(1,dl,await mkPass(cc,1,dl))).wait();const vid=Number(await b.totalSupply());
+const nowv=await now0();await rv(b.connect(C).bindVault(vid,nowv-5),'future date','vault needs future date');
+await (await b.connect(C).bindVault(vid,nowv+3600)).wait();ok(await b.isVaulted(vid),'vaulted');ok(await b.isBound(vid),'vault is bound');
+await rv(b.connect(C).transferFrom(cc,a,vid),'time vault','vault blocks direct send');
+await (await b.connect(C).setApprovalForAll(D.address,true)).wait();await rv(b.connect(D).transferFrom(cc,a,vid),'time vault','vault blocks marketplace sale');
+await rv(b.connect(C).unbind(vid),'locked until','vault cannot unbind early');
+await (await b.connect(C).extend(vid,nowv+7200)).wait();ok(await b.isVaulted(vid),'extend keeps vault');
+await p.send('evm_increaseTime',[7300]);await p.send('evm_mine',[]);
+ok(!(await b.isVaulted(vid)),'vault ends at date');ok(await b.isBound(vid),'still bound after vault date');
+await (await b.connect(D).transferFrom(cc,a,vid,{gasLimit:600000})).wait();ok((await b.ownerOf(vid))===a,'sellable after vault date while bound');
+await (await b.unbind(vid,{gasLimit:600000})).wait();ok(!(await b.isBound(vid)),'unbind after vault');}
 // loops
 await rv(b.connect(B).transferFrom(bb,w1,1),'inside itself','no Binder into itself');
 await rv(b.connect(B)['safeTransferFrom(address,address,uint256)'](bb,w1,1),'inside itself','no Binder into itself (safe)');

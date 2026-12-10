@@ -177,6 +177,7 @@ contract BinderV31 is ERC721, ERC2981, Ownable2Step {
 
     mapping(uint256 => bool) private _bound;
     mapping(uint256 => uint64) private _until;
+    mapping(uint256 => bool) private _vault;
     mapping(address => uint256) public idOfWallet;
 
     address public signer;
@@ -189,6 +190,7 @@ contract BinderV31 is ERC721, ERC2981, Ownable2Step {
     event Bound(uint256 indexed id, uint64 until);
     event Extended(uint256 indexed id, uint64 until);
     event Unbound(uint256 indexed id);
+    event Vaulted(uint256 indexed id, uint64 until);
     event SignerSet(address signer);
 
     constructor(string memory host, address signer_) ERC721("Binder", "BINDER") Ownable(msg.sender) {
@@ -241,6 +243,24 @@ contract BinderV31 is ERC721, ERC2981, Ownable2Step {
         emit MetadataUpdate(id);
     }
 
+    /// @notice Time vault: like bind, but the Binder also cannot be sold or sent to anyone until `until`.
+    function bindVault(uint256 id, uint64 until) external {
+        require(ownerOf(id) == msg.sender, "not the holder");
+        require(!_bound[id], "already bound");
+        require(until > block.timestamp, "pick a future date");
+        require(until <= block.timestamp + MAX_LOCK, "max 5 years");
+        _bound[id] = true;
+        _vault[id] = true;
+        _until[id] = until;
+        emit Vaulted(id, until);
+        emit MetadataUpdate(id);
+    }
+
+    /// @notice True while this Binder is a time vault that cannot move yet.
+    function isVaulted(uint256 id) public view returns (bool) {
+        return _vault[id] && block.timestamp < _until[id];
+    }
+
     /// @notice Push the earliest unbind time later. Never unlocks anything.
     function extend(uint256 id, uint64 until) external {
         require(ownerOf(id) == msg.sender, "not the holder");
@@ -258,6 +278,7 @@ contract BinderV31 is ERC721, ERC2981, Ownable2Step {
         require(_bound[id], "not bound");
         require(block.timestamp >= _until[id], "locked until the Bind date");
         _bound[id] = false;
+        _vault[id] = false;
         _until[id] = 0;
         emit Unbound(id);
         emit MetadataUpdate(id);
@@ -321,6 +342,9 @@ contract BinderV31 is ERC721, ERC2981, Ownable2Step {
     function _update(address to, uint256 id, address auth) internal override returns (address) {
         address from = _ownerOf(id);
         // Marketplace / operator transfers only while bound. The holder can always send it directly.
+        if (from != address(0) && to != address(0)) {
+            require(!isVaulted(id), "time vault: can't move before its date");
+        }
         if (from != address(0) && to != address(0) && auth != address(0) && auth != from) {
             require(_bound[id], "Binder must be bound to be sold");
         }
