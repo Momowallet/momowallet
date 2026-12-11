@@ -54,6 +54,7 @@ th{color:var(--dim);font-weight:600;font-size:13px;background:#FAFAF7}
 dl{margin:0}
 dt{font-weight:600;margin-top:16px}
 dd{margin:2px 0 0;color:var(--mute);max-width:64ch}
+.dough{background:#111;color:#fff;border-radius:16px;padding:18px 18px 8px;margin:12px 0}.dough p,.dough li{color:#CFCFC7}.dough b{color:#fff}.dough a.go{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:12px;background:#E9B949;color:#111;font-weight:700;text-decoration:none;margin:4px 0 12px}.dough table{color:#111}
 .foot{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
 @media(min-width:720px){h1{font-size:40px}.two{grid-template-columns:1fr 1fr}.wrap{padding-top:26px}}
 @media(max-width:520px){nav.toc ol{columns:1}.brand{font-size:20px}.brand svg{width:44px;height:44px}}
@@ -96,6 +97,7 @@ dd{margin:2px 0 0;color:var(--mute);max-width:64ch}
 <li><a href="#unbind">Unbind and take out</a></li>
 <li><a href="#mine">My Binders</a></li>
 <li><a href="#safe">Is it safe?</a></li>
+<li><a href="#dough">MoneyMomos and $DOUGH</a></li>
 <li><a href="#faq">Questions</a></li>
 </ol></nav>
 
@@ -244,8 +246,47 @@ dd{margin:2px 0 0;color:var(--mute);max-width:64ch}
   <li><b>Practice runs:</b> before an NFT goes into a Stash or Binder, Momo checks it can come back out. Some collections restrict transfers. If one would get stuck, Momo refuses. <a href="/help">Read more in Help</a>.</li>
 </ul>
 
+<h2 id="dough">MoneyMomos and $DOUGH</h2>
+<p>MoneyMomos are Momo&rsquo;s founding collection. They can do something no other NFT can yet: earn Dough.</p>
+<div class="dough">
+<p><b>Lock up your NFT to earn $DOUGH reward points.</b> Lock a MoneyMomo in SteamVille Jail and it earns Dough every day it does time. Dough are reward points, not money.</p>
+<a class="go" href="https://jail.moneymomos.com" target="_blank" rel="noopener">Go to SteamVille Jail &rarr;</a>
+</div>
+<table>
+<tr><th>Rank</th><th>Dough per day in Jail</th></tr>
+<tr><td>Thug</td><td>10</td></tr><tr><td>Gangster</td><td>20</td></tr><tr><td>Baller</td><td>30</td></tr><tr><td>Capo</td><td>40</td></tr><tr><td>El Jefe</td><td>100</td></tr><tr><td>Elite</td><td>200</td></tr>
+</table>
+<h3>Crews earn more</h3>
+<p>Lock MoneyMomos together as a crew and every Momo in it earns a bonus. A crew needs at least 20 crew points: Thug 1, Gangster 2, Baller 3, Capo 4, El Jefe 15.</p>
+<table>
+<tr><th>Crew</th><th>What it takes</th><th>Bonus</th></tr>
+<tr><td>The Steam Squad</td><td>Any crew worth 20 points</td><td>1.1x</td></tr>
+<tr><td>Capo Crew</td><td>Includes a Capo</td><td>1.25x</td></tr>
+<tr><td>El Jefe Crew</td><td>Includes an El Jefe</td><td>1.5x</td></tr>
+<tr><td>The Whole Basket</td><td>An El Jefe plus a Thug, Gangster, Baller and Capo</td><td>2x</td></tr>
+</table>
+<p>Each Elite in the crew adds +1x. Each Golden Knuckle inside a MoneyMomo&rsquo;s Stash adds +10% to its daily Dough while it does time.</p>
+<h3>Dough in Momo</h3>
+<ul>
+  <li><b>Open any MoneyMomo in Momo</b> to see its rank, the Dough it has earned and whether it is in Jail.</li>
+  <li><b>Open a Binder with MoneyMomos inside</b> and Momo checks whether they make a crew and what bonus they would earn.</li>
+  <li><b>Crew Dough for Binders is coming soon.</b> Today the bonus applies when the same Momos do time together in Jail.</li>
+</ul>
+
 <h2 id="faq">Questions</h2>
 <dl>
+  <dt>Do I need to set anything up?</dt>
+  <dd>No. Every NFT already has its Stash and can receive things right away. It switches on by itself the first time you send something out.</dd>
+  <dt>Who controls the Stash?</dt>
+  <dd>Whoever holds the NFT. Your own wallet is the key. Momo never holds anything.</dd>
+  <dt>Does a Stash need ETH?</dt>
+  <dd>No. Whoever holds the NFT pays the network fee from their own wallet. A Stash only needs ETH if you want to send that ETH out of it.</dd>
+  <dt>Can an NFT hold another NFT?</dt>
+  <dd>Yes. #5 can hold #7. An NFT can&rsquo;t hold itself, and two NFTs can&rsquo;t hold each other. If you try, the transaction is rejected and nothing moves.</dd>
+  <dt>An NFT won&rsquo;t go into a Stash?</dt>
+  <dd>That is a setting on the NFT&rsquo;s collection or on OpenSea, not Momo. Try sending it straight from your own wallet. <a href="/help">Read more in Help</a>.</dd>
+  <dt>What if an NFT is burned?</dt>
+  <dd>Its Stash is gone for good, with everything inside. Nobody can get it back. Take out what you want to keep first.</dd>
   <dt>Which chain does Momo work on?</dt>
   <dd>Robinhood Chain for now. More chains are planned.</dd>
   <dt>What does it cost?</dt>
@@ -266,7 +307,7 @@ dd{margin:2px 0 0;color:var(--mute);max-width:64ch}
   <dd>They use earlier test versions. They don’t have the sale protection on this page. Check one in Momo before you buy it.</dd>
 </dl>
 
-<p class="foot">Still stuck? <a href="/help">Read Help</a> or <a href="/">open Momo</a>.<br>© 2026 Momo. Momo™ and the Momo logo are trademarks of Momo.</p>
+<p class="foot">Still stuck? <a href="/help">Read Help</a> or <a href="/">open Momo</a>.<br>© 2026 Momo. Momo™, MoneyMomos™, YellowJax™ and their logos are trademarks of their owner.</p>
 </div>
 </body>
 </html>
