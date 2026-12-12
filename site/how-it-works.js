@@ -1,11 +1,11 @@
-/* how it works v3 */
+/* how it works v4 */
 (function(){
 var MMC='0x2cfc8d1a8cdd573cf80b613275efe4b19c091ef4';
 function im(id){return '/img?c='+MMC+'&id='+id}
 var S=[
-["Switch on","Switch on your NFT","Every NFT has its own wallet, called its Stash. Switch it on once so it can send things back out."],
-["Fill Stash","Fill the Stash","Put NFTs and tokens inside any NFT. They travel with it."],
-["Bind","Bind NFTs together","Bundle a few NFTs into one Binder NFT."],
+["Switch on","Switch on your Stashes","Every NFT has its own wallet, called its Stash. Switch them on once so they can send things back out."],
+["Fill Stash","Fill the Stash","Tap ＋ on NFTs, then put them inside another NFT. They travel with it."],
+["Bind","Bind NFTs together","Tap ＋ on a few NFTs, then Bind together. You get one Binder NFT."],
 ["Picture","Pick the Binder picture","Choose how the Binder looks in wallets and on OpenSea."],
 ["Vault","Momo HODL Vaults","Lock a Binder until a date. A gift, a set you keep together, or proof you're holding."],
 ["Send","Send it","Send one NFT and everything inside goes with it."],
@@ -19,7 +19,7 @@ var css='.hw{background:var(--card);border:1px solid var(--line);border-radius:1
 '.hw .stg *{box-sizing:border-box}.hw .tb{display:flex;align-items:center;gap:6px;padding:8px 10px 4px;font-weight:800;letter-spacing:.06em}.hw .tb .lg{width:18px;height:18px;border-radius:5px;background:#111;border:2px solid #E9B949;color:#E9B949;font-size:9px;display:flex;align-items:center;justify-content:center}.hw .tb .wl{margin-left:auto;font-weight:600;letter-spacing:0;border:1px solid #DCDCD5;border-radius:999px;padding:2px 8px;background:#fff;font-size:10px}'+
 '.hw .nv{display:flex;gap:4px;padding:2px 10px 6px}.hw .nv span{padding:4px 9px;border-radius:999px;color:#6B6B64;font-weight:600}.hw .nv span.on{background:#111;color:#fff}'+
 '.hw .vw{position:relative;flex:1;padding:0 10px;overflow:hidden}.hw .gr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}@media(max-width:619px){.hw .gr{grid-template-columns:repeat(4,minmax(0,1fr))}.hw .gr .t:nth-child(n+9){display:none}}'+
-'.hw .t{position:relative;border-radius:9px;background:#fff;border:1px solid #E8E8E2;padding:3px;transition:all .3s}.hw .t img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block;background:#EFEFEA}.hw .t .tn{display:block;font-size:9px;color:#55554F;padding:2px 2px 0;white-space:nowrap;overflow:hidden}.hw .t.pk{border-color:#E9B949;box-shadow:0 0 0 2px #E9B949}.hw .t.gone{opacity:0;transform:scale(.6)}.hw .t.dim{opacity:.35}.hw .t .bg{position:absolute;top:-5px;right:-5px;background:#E9B949;color:#1A1307;font-weight:700;font-size:9px;border-radius:999px;padding:2px 6px}'+
+'.hw .t{position:relative;border-radius:9px;background:#fff;border:1px solid #E8E8E2;padding:3px;transition:all .3s}.hw .t img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block;background:#EFEFEA}.hw .t .tn{display:block;font-size:9px;color:#55554F;padding:2px 2px 0;white-space:nowrap;overflow:hidden}.hw .t.pk{border-color:#E9B949;box-shadow:0 0 0 2px #E9B949}.hw .t.gone{opacity:0;transform:scale(.6)}.hw .t.dim{opacity:.35}.hw .t .tp{position:absolute;top:6px;left:6px;width:15px;height:15px;border-radius:50%;background:#fff;border:1px solid #CFCFC8;font:700 11px/13px Inter,system-ui,sans-serif;text-align:center;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.2)}.hw .t .tp:before{content:"+"}.hw .t.pk .tp{background:#E9B949;border-color:#E9B949}.hw .t.pk .tp:before{content:"✓";font-size:9px}.hw .t .bg{position:absolute;top:-5px;right:-5px;background:#E9B949;color:#1A1307;font-weight:700;font-size:9px;border-radius:999px;padding:2px 6px}'+
 '.hw .trb{display:flex;align-items:center;gap:6px;margin:6px 10px 6px;flex:none;padding:6px 8px;border:1px solid #DCDCD5;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.06);min-height:34px}.hw .trb .th{display:flex;gap:3px}.hw .trb .th img{width:20px;height:20px;border-radius:5px;object-fit:cover}.hw .trb .sp2{margin-left:auto;display:flex;gap:4px}'+
 '.hw .bt{border-radius:999px;padding:5px 10px;font-weight:700;font-size:10px;background:#fff;border:1px solid #DCDCD5;white-space:nowrap;display:inline-block}.hw .bt.g{background:#E9B949;border-color:#E9B949;color:#1A1307}.hw .bt.k{background:#111;border-color:#111;color:#fff}'+
 '.hw .pn{position:absolute;right:8px;top:0;bottom:6px;width:46%;min-width:150px;background:#fff;border:1px solid #DCDCD5;border-radius:12px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);display:flex;flex-direction:column;gap:5px}.hw .pn img{width:54px;height:54px;border-radius:8px;object-fit:cover}.hw .pn b{font-size:12px}.hw .pn .rw{display:flex;justify-content:space-between;color:#55554F;border-top:1px solid #EFEFEA;padding-top:4px}.hw .pn .rw i{font-style:normal;font-weight:700}.hw .ok{color:#1E8A4C}.hw .off{color:#6B6B64}.hw .fld{border:1px solid #DCDCD5;border-radius:8px;padding:5px 7px;background:#F6F6F3;min-height:24px;font-family:ui-monospace,Menlo,monospace;font-size:10px}'+
@@ -35,7 +35,7 @@ var css='.hw{background:var(--card);border:1px solid var(--line);border-radius:1
 '.hwbar{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);font:600 14px Inter,system-ui,sans-serif;text-align:left}.hwbar span.g{width:26px;height:26px;border-radius:8px;background:#FBF1D6;display:flex;align-items:center;justify-content:center}';
 var old=document.getElementById('hwcss');if(old)old.remove();var st=document.createElement('style');st.id='hwcss';st.textContent=css;document.head.appendChild(st);
 var A=[111,333,777,2025,7,42,1234,3000,1,88,500,64];
-function tile(id){return '<div class="t" data-i="'+id+'"><img alt="" src="'+im(id)+'"><span class="tn">MoneyMomos #'+id+'</span></div>'}
+function tile(id){return '<div class="t" data-i="'+id+'"><span class="tp"></span><img alt="" src="'+im(id)+'"><span class="tn">MoneyMomos #'+id+'</span></div>'}
 function grid(ids){return '<div class="gr">'+ids.map(tile).join('')+'</div>'}
 function pv(ids,cols){return '<div class="pv" style="grid-template-columns:repeat('+cols+',1fr)">'+ids.map(function(i){return '<img alt="" src="'+im(i)+'">'}).join('')+'</div>'}
 function shell(tab,view,tray){return '<div class="tb"><span class="lg">M</span>MOMO<span class="wl">0xa6f3…7d36</span></div><div class="nv"><span data-n="0"'+(tab===0?' class="on"':'')+'>My NFTs</span><span data-n="1"'+(tab===1?' class="on"':'')+'>My Binders</span><span data-n="2">Look up</span></div><div class="vw">'+view+'</div>'+(tray?'<div class="trb"><span class="th"></span><span class="tx">Move tray · tap NFTs to add</span><span class="sp2"></span></div>':'')}
@@ -54,20 +54,21 @@ function mount(root,opt){opt=opt||{};
  function pick(id){return function(){$('.t[data-i="'+id+'"]').classList.add('pk');var ids=[].map.call(stg.querySelectorAll('.t.pk'),function(e){return +e.dataset.i});tray(ids)}}
  var G=A.slice(0,12);
  var SC=[
- function(){return {html:shell(0,grid(G)),steps:[
-  {to:'.t[data-i="111"]',cap:'In My NFTs, tap any NFT to open its panel',fn:function(){view(grid(G)+'<div class="pn"><img alt="" src="'+im(111)+'"><b>MoneyMomos #111</b><div class="rw">Rank <i>Baller</i></div><div class="rw">Stash <i class="off sx">Not active</i></div><span class="bt g b1" style="text-align:center">Switch on</span></div>')}},
-  {to:'.pn .b1',cap:'Tap Switch on and confirm once in your wallet',fn:function(){$('.pn .b1').textContent='Confirm in wallet…'}},
-  {cap:'Done. This NFT’s Stash is on and can send things back out',fn:function(){var s=$('.pn .sx');s.textContent='Active';s.className='ok sx';var b=$('.pn .b1');b.textContent='Stash on ✓';b.className='bt b1'}}]}},
+ function(){return {html:shell(0,'<div style="text-align:center;margin-bottom:6px"><span class="bt sw1">Switch on all 12 Stashes</span></div>'+grid(G)),steps:[
+  {cap:'Every NFT already has its own wallet, called its Stash',h:1000},
+  {to:'.sw1',cap:'In My NFTs, tap Switch on all Stashes',fn:function(){$('.sw1').textContent='Confirm in wallet…'}},
+  {cap:'Confirm once in your wallet. It is free, you only pay gas',fn:function(){$('.sw1').textContent='All Stashes on ✓';[].forEach.call(stg.querySelectorAll('.t'),function(t){t.insertAdjacentHTML('beforeend','<span class="bg" style="background:#1E8A4C;color:#fff">Active</span>')})}},
+  {cap:'Now every NFT can send things back out of its Stash'}]}},
  function(){return {html:shell(0,grid(G),true),steps:[
-  {to:'.t[data-i="777"]',cap:'Tap the NFTs you want to move. They go in the Move tray',fn:pick(777)},
-  {to:'.t[data-i="2025"]',cap:'Add as many as you like',fn:pick(2025)},
+  {to:'.t[data-i="777"] .tp',cap:'Tap the ＋ on each NFT you want to move. It goes in the Move tray',fn:pick(777)},
+  {to:'.t[data-i="2025"] .tp',cap:'Add as many as you like',fn:pick(2025)},
   {to:'.trb .pi',cap:'In the tray, tap Put inside an NFT',fn:function(){[].forEach.call(stg.querySelectorAll('.t.pk'),function(e){e.classList.add('dim')});$('.trb .tx').textContent='Pick the NFT to fill'}},
   {to:'.t[data-i="333"]',cap:'Pick the NFT that will hold them',fn:function(){[].forEach.call(stg.querySelectorAll('.t.pk'),function(e){e.classList.add('gone')});var t=$('.t[data-i="333"]');t.insertAdjacentHTML('beforeend','<span class="bg">2 inside</span>');tray([])}},
   {cap:'They now sit in #333’s Stash and travel with it'}]}},
  function(){return {html:shell(0,grid(G),true),steps:[
-  {to:'.t[data-i="7"]',cap:'Tap the NFTs you want to bundle',fn:pick(7)},
-  {to:'.t[data-i="42"]',cap:'Tap the NFTs you want to bundle',fn:pick(42),h:250},
-  {to:'.t[data-i="2025"]',cap:'Tap the NFTs you want to bundle',fn:pick(2025),h:250},
+  {to:'.t[data-i="7"] .tp',cap:'Tap the ＋ on each NFT you want to bundle',fn:pick(7)},
+  {to:'.t[data-i="42"] .tp',cap:'Tap the ＋ on each NFT you want to bundle',fn:pick(42),h:250},
+  {to:'.t[data-i="2025"] .tp',cap:'Tap the ＋ on each NFT you want to bundle',fn:pick(2025),h:250},
   {to:'.trb .bt3',cap:'In the tray, tap Bind together',fn:function(){view('<div class="bp">'+pv([7,42,2025,111],2)+'<div class="col"><b style="font-size:12px">Bind 3 NFTs</b><div style="color:#55554F">MoneyMomos #7, #42, #2025</div><span class="bt g b1" style="align-self:flex-start">Bind</span></div></div>');stg.querySelector('.trb').style.display='none'}},
   {to:'.bp .b1',cap:'Check the list, tap Bind and confirm in your wallet',fn:function(){tab(1);view(binderCard())}},
   {cap:'Your new Binder is in My Binders. One NFT holding all three'}]}},
@@ -82,8 +83,8 @@ function mount(root,opt){opt=opt||{};
   {to:'.bp .b1',cap:'Tap Bind. The Binder is locked until that date',fn:function(){tab(1);view(binderCard(true))}},
   {cap:'Nobody can unbind it early. Good for gifts, sets and holding'}]}},
  function(){return {html:shell(0,grid(G)),steps:[
-  {to:'.t[data-i="42"]',cap:'Tap the NFT you want to send',fn:function(){view(grid(G)+'<div class="pn"><img alt="" src="'+im(42)+'"><b>MoneyMomos #42</b><div class="rw">Stash <i class="ok">2 inside</i></div><span class="bt b1" style="text-align:center">Send</span></div>')}},
-  {to:'.pn .b1',cap:'Tap Send and paste the wallet address',fn:function(){var b=$('.pn .b1');b.insertAdjacentHTML('beforebegin','<div class="fld">0x7a3f…e21c</div>');b.className='bt g b1';b.textContent='Send now'}},
+  {to:'.t[data-i="42"]',cap:'Tap the NFT you want to send to open its details',fn:function(){view(grid(G)+'<div class="pn"><img alt="" src="'+im(42)+'"><b>MoneyMomos #42</b><div class="rw">Stash <i class="ok">2 inside</i></div><span class="bt b1" style="text-align:center">Send NFT</span></div>')}},
+  {to:'.pn .b1',cap:'Tap Send NFT and paste the wallet address',fn:function(){var b=$('.pn .b1');b.insertAdjacentHTML('beforebegin','<div class="fld">0x7a3f…e21c</div>');b.className='bt g b1';b.textContent='Send now'}},
   {to:'.pn .b1',cap:'Tap Send now and confirm in your wallet',fn:function(){var p=$('.pn');if(p)p.remove();$('.t[data-i="42"]').classList.add('gone')}},
   {cap:'Sent. Everything inside its Stash went with it. Send bulk moves many at once'}]}},
  function(){return {html:shell(1,binderCard()),steps:[
