@@ -43,4 +43,20 @@ dl=(await now0())+600;await rv(f.connect(C).claim.staticCall(1,dl,await mk(c,1,d
 await (await f.setPerWallet(1)).wait();ok((await f.left(c))===1n&&(await f.left(b))===0n,'limit change');
 await rv(dep('MomoFaucet',A,a,SIG.address,5),'','collection must be a contract');
 ok((await f.totalClaimed())===5n&&(await f.owner())===a,'totals and owner');
+// ---- range mode: hand out straight from a holder wallet
+{const m=await dep('MockNFT',A);const MA=await m.getAddress();const f2=await dep('MomoFaucet',A,MA,SIG.address,5);const F2=await f2.getAddress();
+const mk2=async(who,qty,dl)=>{const h=await f2.passHash(who,qty,dl);return k1Sign(ethers.getBytes(ethers.hashMessage(ethers.getBytes(h))),BigInt(SIG.privateKey))};
+for(let i=1;i<=12;i++)await (await m.mint(c,i)).wait();
+await rv(f2.connect(B).setRange(c,1,12,G),'','only owner sets the range');
+await (await f2.setRange(c,1,12,G)).wait();ok((await f2.remaining())===12n&&(await m.balanceOf(F2))===0n,'range set, nothing moved');
+let d2=(await now0())+600;await rv(f2.connect(B).claim.staticCall(2,d2,await mk2(b,2,d2),G),'faucet is empty','no approval yet = cannot claim');
+await (await m.connect(C).setApprovalForAll(F2,true)).wait();
+const g2=await (await f2.connect(B).claim(2,d2,await mk2(b,2,d2),G)).wait();console.log('gas range claim(2)',g2.gasUsed.toString());
+ok((await m.ownerOf(1))===b&&(await m.ownerOf(2))===b&&(await f2.remaining())===10n,'claims come straight from the holder, in order');
+await (await m.connect(C).transferFrom(c,a,3,G)).wait();await (await m.connect(C).transferFrom(c,a,4,G)).wait();
+d2=(await now0())+600;await (await f2.connect(B).claim(1,d2,await mk2(b,1,d2),G)).wait();ok((await m.ownerOf(5))===b&&(await f2.nextId())===6n,'ids the holder moved away are skipped');
+d2=(await now0())+600;await (await f2.claim(5,d2,await mk2(a,5,d2),G)).wait();ok((await m.balanceOf(a))===7n&&(await f2.remaining())===2n,'another wallet claims 5');
+d2=(await now0())+600;await rv(f2.connect(C).claim.staticCall(3,d2,await mk2(c,3,d2),G),'faucet is empty','cannot claim more than is left');
+await (await f2.setRange(c,0,0,G)).wait();ok((await f2.remaining())===0n,'range can be switched off');
+await (await m.connect(C).setApprovalForAll(F2,false)).wait();}
 console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(1)});
