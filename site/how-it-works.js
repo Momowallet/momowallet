@@ -1,4 +1,4 @@
-/* how it works v4 */
+/* how it works v5 */
 (function(){
 var MMC='0x2cfc8d1a8cdd573cf80b613275efe4b19c091ef4';
 function im(id){return '/img?c='+MMC+'&id='+id}
@@ -32,6 +32,7 @@ var css='.hw{background:var(--card);border:1px solid var(--line);border-radius:1
 '.hw .dt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}.hw .dt button{position:relative;display:flex;align-items:center;gap:6px;padding:7px 8px;border:1px solid var(--line);border-radius:10px;background:var(--tile);color:var(--mute);font:600 12px Inter,system-ui,sans-serif;text-align:left;min-width:0}.hw .dt b{flex:none;width:18px;height:18px;border-radius:50%;background:var(--card);color:var(--dim);font-size:11px;display:flex;align-items:center;justify-content:center}.hw .dt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hw .dt button.on{border-color:#E9B949;background:#FBF1D6;color:#1A1307}.hw .dt button.on b{background:#E9B949;color:#1A1307}.hw .dt button.dn b{background:#1E8A4C;color:#fff}.hw .dt i{position:absolute;left:8px;right:8px;bottom:0;height:2px;background:#E9B949;transform:scaleX(0);transform-origin:left;border-radius:2px}'+
 '.hw .dt em{display:none;position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:190px;z-index:20;background:#111;color:#fff;border-radius:10px;padding:8px 10px;font:500 12px/1.4 Inter,system-ui,sans-serif;font-style:normal;text-align:left;white-space:normal;box-shadow:0 8px 24px rgba(0,0,0,.25)}.hw .dt em strong{display:block;margin-bottom:2px;color:#F7DC8A}.hw .dt button:nth-child(4n+1) em{left:0;transform:none}.hw .dt button:nth-child(4n) em{left:auto;right:0;transform:none}@media(hover:hover){.hw .dt button:hover em,.hw .dt button:focus-visible em{display:block}}'+
 '@media(max-width:619px){.hw .stg{height:330px}.hw .trb .tx{display:none}.hw .dt button{flex-direction:column;justify-content:center;gap:3px;padding:6px 2px;text-align:center}.hw .dt span{font-size:11px;max-width:100%}.hw .pn{width:56%}}'+
+'.hw .dt button{flex-direction:column;justify-content:center;gap:3px;padding:7px 2px;text-align:center}.hw .dt span{max-width:100%}'+
 '.hwbar{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);font:600 14px Inter,system-ui,sans-serif;text-align:left}.hwbar span.g{width:26px;height:26px;border-radius:8px;background:#FBF1D6;display:flex;align-items:center;justify-content:center}';
 var old=document.getElementById('hwcss');if(old)old.remove();var st=document.createElement('style');st.id='hwcss';st.textContent=css;document.head.appendChild(st);
 var A=[111,333,777,2025,7,42,1234,3000,1,88,500,64];
@@ -113,16 +114,16 @@ function mount(root,opt){opt=opt||{};
   run(sc,function(){if(auto&&cur<S.length-1)go(cur+1);else{auto=false;play=false;setPP();[].forEach.call(dots.children,function(b){b.classList.remove('dn')})}})}
  function setPP(){var p=q('.pp');p.textContent=play?'❚❚':'↻';p.setAttribute('aria-label',play?'Pause':'Play all again')}
  q('.pp').onclick=function(){if(play){play=false;clr();this.textContent='▶';this.setAttribute('aria-label','Play')}else{var again=this.textContent==='↻';play=true;auto=true;setPP();go(again?0:cur)}};
- if(opt.close)q('.cl').onclick=function(){dead=true;clr();opt.close()};
+ if(opt.close)q('.cl').onclick=function(){dead=true;clr();ls('mw:howTop','bar');opt.close()};
  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm){play=false;auto=false;setPP()}
  go(0);return {stop:function(){dead=true;clr()}}}
 window.momoHow=mount;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function init(){
  var top=document.getElementById('momoHowTop');if(top&&!top.dataset.on){top.dataset.on=1;
-  var tbar=function(){ls('mw:howTop','bar');top.innerHTML='<button type="button" class="hwbar"><span class="g">▶</span>How Momo works<span style="margin-left:auto;color:var(--dim);font-weight:400;font-size:13px">8 steps</span></button>';top.querySelector('.hwbar').onclick=topen};
+  var tbar=function(){top.innerHTML='<button type="button" class="hwbar"><span class="g">▶</span>How Momo works<span style="margin-left:auto;color:var(--dim);font-weight:400;font-size:13px">8 steps</span></button>';top.querySelector('.hwbar').onclick=topen};
   var topen=function(){ls('mw:howTop','open');mount(top,{close:tbar})};
-  if(ls('mw:howTop')==='bar')tbar();else topen()}
+  if(ls('mw:howTop')==='bar'||ls('mw:hwSeen')==='1')tbar();else{ls('mw:hwSeen','1');topen()}}
  var home=document.getElementById('momoHowHome');if(home&&!home.dataset.on){home.dataset.on=1;mount(home)}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
