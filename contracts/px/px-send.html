@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Send · Pixel Momos airdrop</title>
 <style>body{margin:0;background:#09090B;color:#F5F5F2;font:15px/1.5 Inter,system-ui,sans-serif}.w{max-width:520px;margin:0 auto;padding:24px 18px 60px}h1{font-size:22px;margin:0 0 4px}p{color:#A6A6AD;margin:6px 0}.c{background:#131316;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 0 0 1px #242429}.b{display:block;width:100%;height:52px;border:0;border-radius:14px;background:linear-gradient(180deg,#F9E29A,#E9B949 52%,#C8952C);color:#0B0B0C;font:700 16px Inter,sans-serif;margin-top:10px}.b.g{background:#1C1C20;color:#F5F5F2;box-shadow:0 0 0 1px #34343B}.b:disabled{opacity:.45}#m{white-space:pre-wrap;word-break:break-all;font-size:14px;margin-top:12px;color:#F7DC8A}.bar{height:12px;border-radius:9px;background:#1C1C20;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:#E9B949;width:0}.big{font:800 28px Inter,sans-serif}code{color:#F7DC8A}</style></head><body><div class="w">
-<h1>Pixel Momos airdrop</h1><div id="v" style="font-size:12px;color:#7B7B84">Send page v1</div>
-<p>Sends the airdrop in batches of 200. Each tap is one MetaMask approval. It always continues where it stopped, so a failed or cancelled batch is simply sent again.</p>
+<h1>Pixel Momos airdrop</h1><div id="v" style="font-size:12px;color:#7B7B84">Send page v2 · 500 per batch</div>
+<p>Sends the airdrop in batches of 500. Each tap is one MetaMask approval. It always continues where it stopped, so a failed or cancelled batch is simply sent again.</p>
 <div class="c"><b>Progress</b><div class="big" id="pg">…</div><div class="bar"><i id="pb"></i></div><p id="info"></p></div>
 <div class="c"><button class="b" id="c">Connect MetaMask</button><button class="b" id="s" disabled>Send next batch</button><button class="b g" id="r">Refresh</button><div id="m"></div></div>
 </div>
 <script>
-var E=window.ethereum,me="",C="",LIST=[],BATCH=200,RPC="https://rpc.mainnet.chain.robinhood.com",busy=false;
+var E=window.ethereum,me="",C="",LIST=[],BATCH=500,RPC="https://rpc.mainnet.chain.robinhood.com",busy=false;
 function say(t){document.getElementById("m").textContent=t;try{fetch("/dbg",{method:"POST",body:"PXSEND|"+String(t).slice(0,200)})}catch(e){}}
 function pad(a){return a.toLowerCase().replace(/^0x/,"").padStart(64,"0")}
 async function rpc(m,p){var r=await (await fetch(RPC,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:m,params:p})})).json();if(r.error)throw new Error(r.error.message);return r.result}
