@@ -1,0 +1,51 @@
+/* noir v1 */
+html.dk{--bg:#09090B;--card:#131316;--tile:#1C1C20;--line:#242429;--line2:#34343B;--text:#F5F5F2;--mute:#A6A6AD;--dim:#7B7B84;--gold:#E9B949;--gold2:#F7DC8A;--ink:#0B0B0C;--ok:#6FDB8F;--bad:#F08A7A;color-scheme:dark}
+html.dk,html.dk body{background:var(--bg);color:var(--text)}
+html.dk body{background:radial-gradient(900px 420px at 50% -160px,rgba(233,185,73,.13),transparent 65%),var(--bg);background-attachment:fixed}
+html.dk a{color:var(--gold)}html.dk a:hover{color:var(--gold2)}
+html.dk .brand,html.dk .brand b,html.dk .brand b span{color:var(--text)}
+html.dk h1 em{background:linear-gradient(100deg,#F7DC8A,#E9B949 45%,#B8862B);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.dk .pill{background:rgba(255,255,255,.04);color:var(--text);box-shadow:0 0 0 1px var(--line2)}
+html.dk header a.pill{color:var(--gold)!important}
+html.dk .btn{background:linear-gradient(180deg,#F9E29A 0%,#E9B949 52%,#C8952C 100%);color:#0B0B0C;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 28px -12px rgba(233,185,73,.6);transition:transform .12s,filter .12s}
+html.dk .btn:hover{background:linear-gradient(180deg,#FCEBB4 0%,#F0C45A 52%,#D3A035 100%);filter:none}
+html.dk .btn:active{transform:translateY(1px)}
+html.dk .btn.ghost,html.dk .card2 .btn.ghost,html.dk #actBar .btn{background:rgba(255,255,255,.04);color:var(--text);box-shadow:0 0 0 1px var(--line2)}
+html.dk .btn.ghost:hover,html.dk #actBar .btn:hover{background:rgba(233,185,73,.08);box-shadow:0 0 0 1px var(--gold);color:var(--gold2)}
+html.dk .look input,html.dk .inp,html.dk input,html.dk select,html.dk textarea{background:var(--card);border:1px solid var(--line2);color:var(--text)}
+html.dk .look input:focus,html.dk .inp:focus,html.dk input:focus,html.dk select:focus{border-color:var(--gold);outline:0}
+html.dk ::placeholder{color:var(--dim)}
+html.dk .look button{background:var(--gold);color:#0B0B0C}html.dk .look button svg{color:#0B0B0C;stroke:#0B0B0C}
+html.dk .or:before,html.dk .or:after{background:var(--line2)}
+html.dk .filters button{background:var(--card);color:var(--mute)}html.dk .filters button.on{background:var(--gold);color:#0B0B0C}
+html.dk .cols button{background:var(--card);color:var(--mute);box-shadow:0 0 0 1px var(--line)}html.dk .cols button.on{background:var(--gold);color:#0B0B0C;box-shadow:none}
+html.dk .check{background:var(--gold);color:#0B0B0C}
+html.dk .badge.on{box-shadow:0 0 0 3px rgba(9,9,11,.9)}
+html.dk .bar{background:linear-gradient(180deg,rgba(9,9,11,0),var(--bg) 30%)}
+html.dk .empty{background:var(--card);box-shadow:0 0 0 1px var(--line);color:var(--mute)}
+html.dk .skel{background:linear-gradient(90deg,#131316,#1E1E23,#131316);background-size:200% 100%}
+html.dk .sheet{background:rgba(0,0,0,.66)}html.dk .sheet .box{background:#131316;box-shadow:0 0 0 1px var(--line2),0 30px 80px -20px #000}
+html.dk .wl button,html.dk .wl a{background:var(--bg);color:var(--text)}html.dk .wl .ic{background:var(--tile);color:var(--gold);box-shadow:0 0 0 1px var(--line2)}
+html.dk nav{background:rgba(11,11,13,.92);border-top:1px solid var(--line)}html.dk nav button{color:var(--mute)}html.dk nav button.on{color:var(--gold)}
+html.dk .tag{background:var(--tile);color:var(--mute)}html.dk .tag.on{background:rgba(233,185,73,.16);color:var(--gold2)}
+html.dk .addr{background:var(--card);color:var(--text);box-shadow:0 0 0 1px var(--line2)}
+html.dk .card2,html.dk .rows,html.dk .pv,html.dk .bstats div,html.dk .bn,html.dk .step{background:var(--card);box-shadow:0 0 0 1px var(--line)}
+html.dk .pv{box-shadow:0 0 0 2px var(--gold)}
+html.dk .acts button{background:var(--card);color:var(--text);box-shadow:0 0 0 1px var(--line2)}html.dk .acts button svg{color:var(--gold)}html.dk .acts button:hover{background:#1A1A1E}
+html.dk .acts button.on,html.dk .acts button.on:hover{background:var(--gold);color:#0B0B0C;box-shadow:none}html.dk .acts button.on svg{color:#0B0B0C}
+html.dk .pk,html.dk .addrbig{background:var(--bg);color:var(--text)}
+html.dk .vbadge{background:rgba(9,9,11,.85);color:var(--gold2)}
+html.dk .bstats div.g b{color:var(--gold)}
+html.dk .fnd{color:var(--gold2)}
+html.dk #vHome .step i{color:var(--gold)}
+html.dk .tko,html.dk .tkt,html.dk #stPill{background:var(--gold);color:#0B0B0C}
+html.dk .bn .ch.b{background:var(--gold);color:#0B0B0C}html.dk .bn .ch.u{background:rgba(233,185,73,.14);color:var(--gold2)}
+html.dk .tvk{color:var(--gold)}
+@media(min-width:900px){html.dk nav{background:transparent;border-top:0}html.dk nav button.on{background:var(--card);color:var(--gold);box-shadow:0 0 0 1px var(--line2)}
+html.dk #vHome>div:nth-child(2){background:var(--card);box-shadow:0 0 0 1px var(--line),0 30px 80px -40px rgba(233,185,73,.35)}
+html.dk #vHome .step{background:var(--card);box-shadow:0 0 0 1px var(--line)}}
+/* inline styles written by scripts */
+html.dk [style*="background:#fff"]:not(.pvBox *){background:var(--card)!important;color:var(--text)!important}
+html.dk [style*="color:#111"]:not([style*="background"]):not(.pvBox *){color:var(--text)!important}
+html.dk [style*="color:#55554F"],html.dk [style*="color:#55554f"]{color:var(--mute)!important}
+html.dk [style*="color:#8A6110"],html.dk [style*="color:#8a6110"]{color:var(--gold)!important}
