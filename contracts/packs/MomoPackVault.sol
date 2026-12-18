@@ -32,7 +32,7 @@ interface IBinder {
 contract MomoPackVault is IERC721Receiver, ERC1155Holder, ReentrancyGuard, Ownable2Step {
     IArbSys internal constant ARB = IArbSys(address(100));
 
-    uint256 public constant MAX_PER_PACK = 25;
+    uint256 public constant MAX_PER_PACK = 10;
     uint256 public constant MAX_BATCH = 200;
     uint256 public constant MIN_REVEAL_WAIT = 1 days;
     uint256 public constant MAX_REVEAL_WAIT = 365 days;
@@ -91,7 +91,7 @@ contract MomoPackVault is IERC721Receiver, ERC1155Holder, ReentrancyGuard, Ownab
         returns (uint256 dropId)
     {
         require(binderOk[binder], "Binder collection not allowed");
-        require(perPack > 0 && perPack <= MAX_PER_PACK, "1 to 25 per pack");
+        require(perPack > 0 && perPack <= MAX_PER_PACK, "1 to 10 per pack");
         dropId = _drops.length;
         _drops.push();
         Drop storage d = _drops[dropId];

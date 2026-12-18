@@ -23,8 +23,8 @@ const it=(id)=>({c:N,id,amt:0});const own=async id=>await nft.ownerOf(id);
 const fake=await dep('MockNFT',A);
 await rv(v.createDrop.staticCall(await fake.getAddress(),[1],1,false),'not allowed','unknown Binder collection rejected');
 await rv(v.connect(B).createDrop.staticCall(BA,[1],1,false),'hold every pack','must hold packs');
-await rv(v.createDrop.staticCall(BA,[1],0,false),'1 to 25','perPack 0 rejected');
-await rv(v.createDrop.staticCall(BA,[1],26,false),'1 to 25','perPack 26 rejected');
+await rv(v.createDrop.staticCall(BA,[1],0,false),'1 to 10','perPack 0 rejected');
+await rv(v.createDrop.staticCall(BA,[1],11,false),'1 to 10','perPack 11 rejected');
 // --- random drop 0: packs 1,2 x2
 await W(await v.createDrop(BA,[1,2],2,false));
 await rv(v.createDrop.staticCall(BA,[2],1,false),'already used','pack reuse rejected');
