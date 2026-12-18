@@ -72,10 +72,26 @@ await W(await b.transferFrom(a,await b.account(6),7));await rv(b.transferFrom.st
 await W(await nft.mint(a,9));await W(await nft['safeTransferFrom(address,address,uint256)'](a,await b.account(8),9));await W(await b.bind(8,0));
 await W(await b.setShowcase(await tok(8),[N],[9]));ok((await b.showcase(8))[1][0]===9n,'showcase works after Bind');
 // --- burn empty
-await rv(b.connect(B).burnEmpty.staticCall(5),'not the holder','stranger cannot burn');
-await rv(b.burnEmpty.staticCall(8),'unbind it first','bound Binder cannot be burned');
-await W(await A.sendTransaction({to:await b.account(5),value:1n}));await rv(b.burnEmpty.staticCall(5),'ETH out first','Binder holding ETH cannot be burned');
-await mintB(A,1);await W(await b.burnEmpty(9));await rv(b.ownerOf.staticCall(9),'','burned Binder is gone');
+await rv(b.connect(B)['burnEmpty(uint256)'].staticCall(5),'not the holder','stranger cannot burn');
+await rv(b['burnEmpty(uint256)'].staticCall(8),'unbind it first','bound Binder cannot be burned');
+await W(await A.sendTransaction({to:await b.account(5),value:1n}));await rv(b['burnEmpty(uint256)'].staticCall(5),'ETH out first','Binder holding ETH cannot be burned');
+await mintB(A,1);await W(await b['burnEmpty(uint256)'](9));await rv(b.ownerOf.staticCall(9),'','burned Binder is gone');
 await rv(b.bind.staticCall(9,0),'','burned Binder cannot be bound');
 ok(Number(await b.totalSupply())===9&&Number(await b.balanceOf(a))>=1,'supply counts Binders, not numbers');
+// --- audit Dec 18: loops through another NFT's Stash, depth limit, checked burn
+await mintB(A,1); // Binder 10
+await W(await nft.mint(a,77));await W(await nft['safeTransferFrom(address,address,uint256)'](a,await b.account(10),77));
+const tba=await dep('MockTBA',A,N,77);const TB=await tba.getAddress();
+await rv(b.transferFrom.staticCall(a,TB,await tok(10)),'inside itself','Binder cannot go into the Stash of an NFT that is inside it');
+await W(await nft.mint(a,78));const tba3=await dep('MockTBA',A,N,78);
+await W(await b.transferFrom(a,await tba3.getAddress(),await tok(10)));ok(await b.ownerOf(10)===await tba3.getAddress(),'Binder can go into a Stash of an NFT held outside it');
+const tbaSelf=await dep('MockTBA',A,await b.getAddress(),11);await mintB(A,1); // Binder 11
+await rv(b.transferFrom.staticCall(a,await tbaSelf.getAddress(),11),'inside itself','Binder cannot go into its own other Stash');
+for(let i=0;i<4;i++)await mintB(A,10); // Binders 12..51
+let deep=0,stopped='';for(let n=13;n<=51;n++){try{await b.transferFrom.staticCall(a,await b.account(n-1),n);await W(await b.transferFrom(a,await b.account(n-1),n));deep++}catch(e){stopped=why(e);break}}
+ok(deep===31&&stopped.includes('nested too deep'),'nesting stops at 32 levels instead of skipping the loop check ('+deep+')');
+const tk=await dep('MockToken',A);await W(await tk.transfer(await b.account(11),5n));
+await rv(b['burnEmpty(uint256,address[])'].staticCall(11,[await tk.getAddress()]),'take everything out first','checked burn refuses a Binder holding a token');
+await rv(b['burnEmpty(uint256)'].staticCall(12),'take the Binders out first','Binder holding another Binder cannot be burned');
+await mintB(A,1);await W(await b['burnEmpty(uint256,address[])'](52,[await tk.getAddress(),N]));await rv(b.ownerOf.staticCall(52),'','checked burn works on an empty Binder');
 console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(2)});

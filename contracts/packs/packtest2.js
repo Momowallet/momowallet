@@ -58,7 +58,7 @@ ok(await b.isBound(2),'pack stays bound after opening');
 await W(await send(A,A.address,3));
 await rv(v.triggerBackup.staticCall(BA,3),'wait 30 days','backup refused before 30 days');
 await skip(31*86400);await W(await v.triggerBackup(BA,3));
-await rv(v.triggerBackup.staticCall(BA,3),'already used','backup can be triggered once');
+await rv(v.triggerBackup.staticCall(BA,3),'backup draw in progress','backup cannot be triggered again while it runs');
 await rv(v.finishOpen.staticCall(BA,3,sigFor(await rnd(3))),'backup draw in progress','drand refused while backup window is open');
 await mine(3);await W(await v.finishBackup(BA,3));ok(await b.ownerOf(3)===A.address&&await inStash(3)===2,'backup delivers after 30 days');
 ok(Number(await v.left(0))===0,'drop 0 empty');
@@ -66,6 +66,8 @@ ok(Number(await v.left(0))===0,'drop 0 empty');
 await W(await v.createDrop(BA,[4],1,false));await W(await v.addItems(1,[it(16)]));await W(await v.seal(1,0,ethers.ZeroHash,0));
 await W(await send(A,A.address,4));await skip(31*86400);await W(await v.triggerBackup(BA,4));await mine(260);
 await rv(v.finishBackup.staticCall(BA,4),'no backup in progress','expired backup cannot finish');
+await rv(v.triggerBackup.staticCall(BA,4),'wait a day','missed backup cannot be re-rolled right away');
+await skip(86400+5);await v.triggerBackup.staticCall(BA,4);ok(true,'missed backup can be triggered again a day later (pack can never be stuck)');
 await W(await v.finishOpen(BA,4,sigFor(await rnd(4))));ok(await inStash(4)===1,'after an expired backup, drand settles it');
 // time lock + public window
 await W(await v.createDrop(BA,[5],1,false));await W(await v.addItems(2,[it(17)]));const tl=await now0();await W(await v.seal(2,tl+86400,ethers.ZeroHash,0));
@@ -100,18 +102,60 @@ ok(await own(27)===A.address&&await own(28)===A.address,'cancel returns prizes')
 // broken prize
 const bad=await dep('MockNFT',A);const BD=await bad.getAddress();await W(await bad.mint(A.address,1));await W(await bad.setApprovalForAll(V,true));
 await W(await v.createDrop(BA,[12],2,false));const DX=Number(await v.dropCount())-1;await W(await v.addItems(DX,[{c:BD,id:1,amt:0},it(29)]));await W(await v.seal(DX,0,ethers.ZeroHash,0));
-await p.send('evm_setAccountCode',[BD,'0x60006000fd']);await W(await send(A,A.address,12));const rc=await W(await v.finishOpen(BA,12,sigFor(await rnd(12))));
+const goodCode=await p.getCode(BD);await p.send('evm_setAccountCode',[BD,'0x60006000fd']);await W(await send(A,A.address,12));const rc=await W(await v.finishOpen(BA,12,sigFor(await rnd(12))));
 ok(await own(29)===await b.account(12)&&await b.ownerOf(12)===A.address,'broken prize skipped, good prize and pack delivered');
-ok(rc.logs.some(l=>{try{return v.interface.parseLog(l).name==='PrizeStuck'}catch(e){return false}}),'broken prize logged');
+ok(rc.logs.some(l=>{try{return v.interface.parseLog(l).name==='Owed'}catch(e){return false}}),'broken prize is kept for the opener');
+ok(await v.owed721(BD,1)===A.address,'owed prize recorded for the opener');
+await p.send('evm_setAccountCode',[BD,goodCode]);
+await rv(v.connect(B).claim.staticCall([{c:BD,id:1,amt:0}],A.address,B.address),'not yours','stranger cannot claim an owed prize');
+await W(await v.claim([{c:BD,id:1,amt:0}],A.address,A.address));ok(await bad.ownerOf(1)===A.address,'opener claims the prize once the token works again (nothing lost)');
+await rv(v.claim.staticCall([{c:BD,id:1,amt:0}],A.address,A.address),'not yours','cannot claim twice');
 // new Binder contract (renumbers on Bind)
-const b5=await dep('BinderV5',A,'https://momowallet.app/m/',SIG.address);const B5=await b5.getAddress();await mintB(b5,A,1);await W(await v.setBinder(B5,true));
+const b5=await dep('BinderV5',A,'https://momowallet.app/m/',SIG.address);const B5=await b5.getAddress();await mintB(b5,A,1);await W(await v.allowBinder(B5));
 await W(await v.createDrop(B5,[1],1,false));const D5=Number(await v.dropCount())-1;await W(await v.addItems(D5,[it(30)]));await W(await v.seal(D5,0,ethers.ZeroHash,0));
 await W(await b5.bind(1,0));const T=await b5.tokenOf(1);ok(T===1000001n,'v5 pack renumbered by Bind');
 await W(await b5['safeTransferFrom(address,address,uint256,bytes)'](A.address,V,T,'0x'));const r5=(await v.packState(B5,1))[2];
 await W(await v.finishOpen(B5,T,sigFor(r5)));ok(await b5.ownerOf(T)===A.address&&await own(30)===await b5.account(1),'v5 pack opens and comes back with the same number');
+// ---- audit Dec 18 ----
+// finish order: packs of a drop settle in open order, so order/timing can't change prizes
+for(let i=100;i<110;i++)await W(await nft.mint(A.address,i));
+await mintB(b,A,6);const P0=Number(await b.totalSupply())-5; // 6 fresh Binders
+await W(await v.createDrop(BA,[P0,P0+1,P0+2],1,false));const DQ=Number(await v.dropCount())-1;await W(await v.addItems(DQ,[100,101,102].map(it)));await W(await v.seal(DQ,0,ethers.ZeroHash,0));
+await W(await send(A,A.address,P0));await W(await send(A,A.address,P0+1));
+await rv(v.finishOpen.staticCall(BA,P0+1,sigFor(await rnd(P0+1))),'finish earlier packs first','second pack cannot be finished before the first (no re-roll by order)');
+const nu=await v.nextUp(DQ);ok(Number(nu[0])===P0&&Number(nu[2])===2,'nextUp shows the pack to deliver and how many wait');
+await W(await v.finishOpen(BA,P0,sigFor(await rnd(P0))));await W(await v.finishOpen(BA,P0+1,sigFor(await rnd(P0+1))));
+ok(await b.ownerOf(P0)===A.address&&await b.ownerOf(P0+1)===A.address&&Number((await v.nextUp(DQ))[2])===0,'both delivered in order');
+// a prize already in the vault cannot be listed again by someone else (non-standard NFT that ignores `from`)
+const sl=await dep('SloppyNFT',A);const SL=await sl.getAddress();await W(await sl.mint(A.address,1));await W(await sl.setApprovalForAll(V,true));
+await W(await v.createDrop(BA,[P0+3],1,false));const DS=Number(await v.dropCount())-1;await W(await v.addItems(DS,[{c:SL,id:1,amt:0}]));
+await W(await b.transferFrom(A.address,B.address,P0+4));await W(await v.connect(B).createDrop(BA,[P0+4],1,false));const DT=Number(await v.dropCount())-1;
+await rv(v.connect(B).addItems.staticCall(DT,[{c:SL,id:1,amt:0}]),'hold every prize','THEFT BLOCKED: a prize held for another drop cannot be listed twice');
+// pack opened from inside another Binder; a prize that can't be delivered is claimable by the person holding the outer Binder
+await mintB(b5,A,2);const bad2=await dep('MockNFT',A);const BD2=await bad2.getAddress();await W(await bad2.mint(A.address,1));await W(await bad2.setApprovalForAll(V,true));
+await W(await v.createDrop(B5,[3],1,false));const DR=Number(await v.dropCount())-1;await W(await v.addItems(DR,[{c:BD2,id:1,amt:0}]));await W(await v.seal(DR,0,ethers.ZeroHash,0));
+const wY=await b5.account(2);await W(await b5.transferFrom(A.address,wY,3));
+const accY=new ethers.Contract(wY,O.BinderAccountV5.abi,A);const code2=await p.getCode(BD2);
+await W(await accY.execute(B5,0,b5.interface.encodeFunctionData('safeTransferFrom(address,address,uint256,bytes)',[wY,V,3,'0x']),0));
+ok(await b5.ownerOf(3)===V,'pack opened from inside another Binder');
+await p.send('evm_setAccountCode',[BD2,'0x60006000fd']);await W(await v.finishOpen(B5,3,sigFor((await v.packState(B5,3))[2])));
+ok(await b5.ownerOf(3)===wY&&await v.owed721(BD2,1)===wY,'pack went back inside the outer Binder; prize is kept for it');
+await p.send('evm_setAccountCode',[BD2,code2]);
+await rv(v.connect(B).claim.staticCall([{c:BD2,id:1,amt:0}],wY,B.address),'not yours','stranger cannot claim for a Binder wallet');
+await W(await v.claim([{c:BD2,id:1,amt:0}],wY,wY));ok(await bad2.ownerOf(1)===wY,'holder of the outer Binder claims it into that Binder');
+// a prize token that burns all gas cannot block a pack (and cannot block the packs queued behind it)
+const hog=await dep('MockNFT',A);const HG=await hog.getAddress();await W(await hog.mint(A.address,1));await W(await hog.setApprovalForAll(V,true));
+await W(await v.createDrop(BA,[P0+5],1,false));const DH=Number(await v.dropCount())-1;await W(await v.addItems(DH,[{c:HG,id:1,amt:0}]));await W(await v.seal(DH,0,ethers.ZeroHash,0));
+await p.send('evm_setAccountCode',[HG,'0x5b600056']);/* JUMPDEST PUSH1 0 JUMP: infinite loop */
+await W(await send(A,A.address,P0+5));const rcH=await W(await v.finishOpen(BA,P0+5,sigFor(await rnd(P0+5)),{gasLimit:3000000}));
+ok(await b.ownerOf(P0+5)===A.address&&await v.owed721(HG,1)===A.address&&rcH.gasUsed<1200000n,'gas-burning prize token: pack still comes back, prize kept for claim (gas '+rcH.gasUsed+')');
+// pool cap, allow-list is add-only
+ok(Number(await v.MAX_POOL())===5000,'pool cap 5000');
+ok(!O.MomoPackVault2.abi.some(f=>f.name==='setBinder'),'owner cannot un-allow a Binder collection (cannot freeze packs)');
+// 1155 owed + claim
 // owner powers
 ok(!O.MomoPackVault2.abi.some(f=>f.type==='function'&&/withdraw|rescue|sweep/i.test(f.name)),'no owner withdraw function');
-await rv(v.connect(B).setBinder.staticCall(B.address,true),'','non-owner cannot set binder');
+await rv(v.connect(B).allowBinder.staticCall(B5),'','non-owner cannot set binder');
 // built-in drand checker: address(0) deploys Momo's own verifier in the same transaction
 const v0=await dep('MomoPackVault2',A,BA,ethers.ZeroAddress);const dAddr=await v0.drand();
 ok(dAddr!==ethers.ZeroAddress&&(await p.getCode(dAddr)).length>1000,'vault with 0 deploys its own drand checker');

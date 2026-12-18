@@ -19,6 +19,10 @@ interface IERC6551Registry {
     function account(address implementation, bytes32 salt, uint256 chainId, address tokenContract, uint256 tokenId) external view returns (address);
 }
 
+interface IBalance {
+    function balanceOf(address a) external view returns (uint256);
+}
+
 interface IBinderBound {
     function isBound(uint256 id) external view returns (bool);
 }
@@ -326,12 +330,27 @@ contract BinderV5 is ERC721, ERC2981, Ownable2Step {
     /// It must hold no ETH. Momo's app also checks for NFTs and tokens first, because anything left
     /// inside a burned Binder's wallet is stuck forever. Nobody but the holder can burn.
     function burnEmpty(uint256 id) external {
+        _burnEmpty(id);
+    }
+
+    /// @notice Same, but first checks on chain that the Binder's wallet holds none of `tokens`
+    /// (ERC-20 or ERC-721 contracts). Momo's app passes every token it has ever seen go in.
+    function burnEmpty(uint256 id, address[] calldata tokens) external {
+        address w = REGISTRY.account(implementation, bytes32(0), block.chainid, address(this), numberOf(id));
+        for (uint256 i; i < tokens.length; ++i) {
+            require(IBalance(tokens[i]).balanceOf(w) == 0, "take everything out first");
+        }
+        _burnEmpty(id);
+    }
+
+    function _burnEmpty(uint256 id) private {
         id = numberOf(id);
         uint256 t = tokenOf(id);
         require(_ownerOf(t) == msg.sender, "not the holder");
         require(!_bound[id], "unbind it first");
         address w = REGISTRY.account(implementation, bytes32(0), block.chainid, address(this), id);
         require(w.balance == 0, "take the ETH out first");
+        require(balanceOf(w) == 0, "take the Binders out first");
         delete _showC[id];
         delete _showT[id];
         _burn(t);
@@ -426,17 +445,62 @@ contract BinderV5 is ERC721, ERC2981, Ownable2Step {
             _until[id] = uint64(block.timestamp);
             emit LockReleased(id);
         }
-        // No Binder inside itself, directly or through other Binders.
+        // No Binder inside itself: directly, through other Binders, or through any other
+        // token-bound wallet (ERC-6551 Stash) of an NFT. A loop would lock everything forever.
         if (to != address(0)) {
             address cur = to;
-            for (uint256 i; i < 32; ++i) {
+            uint256 i;
+            for (; i < 32; ++i) {
                 uint256 k = idOfWallet[cur];
-                if (k == 0) break;
-                require(k != id, "Binder cannot go inside itself");
-                cur = _ownerOf(k + sealCount[k] * SEAL);
+                if (k != 0) {
+                    require(k != id, "Binder cannot go inside itself");
+                    cur = _ownerOf(k + sealCount[k] * SEAL);
+                    continue;
+                }
+                if (cur.code.length == 0) break;
+                (bool isTba, address tc, uint256 tid) = _tbaToken(cur);
+                if (!isTba) break;
+                if (tc == address(this)) {
+                    uint256 k2 = tid % SEAL;
+                    require(k2 != id, "Binder cannot go inside itself");
+                    cur = (k2 != 0 && k2 <= totalSupply && (tid == k2 || tid == k2 + sealCount[k2] * SEAL))
+                        ? _ownerOf(k2 + sealCount[k2] * SEAL)
+                        : address(0);
+                } else {
+                    cur = _foreignOwner(tc, tid);
+                }
             }
+            require(i < 32, "nested too deep");
         }
         return super._update(to, t, auth);
+    }
+
+    /// @dev If `a` is an ERC-6551 wallet on this chain, the NFT that owns it. Gas-capped, never reverts.
+    function _tbaToken(address a) private view returns (bool ok, address tc, uint256 tid) {
+        bytes4 sel = 0xfc0c546a; // token()
+        uint256 cid;
+        assembly {
+            let m := mload(0x40)
+            mstore(m, sel)
+            ok := staticcall(30000, a, m, 4, m, 0x60)
+            if iszero(eq(returndatasize(), 0x60)) { ok := 0 }
+            cid := mload(m)
+            tc := and(mload(add(m, 0x20)), 0xffffffffffffffffffffffffffffffffffffffff)
+            tid := mload(add(m, 0x40))
+        }
+        if (cid != block.chainid) ok = false;
+    }
+
+    /// @dev ownerOf on another NFT contract. Gas-capped, never reverts; address(0) if unknown.
+    function _foreignOwner(address tc, uint256 tid) private view returns (address o) {
+        bytes4 sel = 0x6352211e; // ownerOf(uint256)
+        assembly {
+            let m := mload(0x40)
+            mstore(m, sel)
+            mstore(add(m, 4), tid)
+            let ok := staticcall(50000, tc, m, 0x24, m, 0x20)
+            if and(ok, eq(returndatasize(), 0x20)) { o := and(mload(m), 0xffffffffffffffffffffffffffffffffffffffff) }
+        }
     }
 
     // ---------- numbers ----------
