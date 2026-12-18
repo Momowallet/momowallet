@@ -71,5 +71,11 @@ await W(await b.transferFrom(a,await b.account(6),7));await rv(b.transferFrom.st
 // showcase by either number
 await W(await nft.mint(a,9));await W(await nft['safeTransferFrom(address,address,uint256)'](a,await b.account(8),9));await W(await b.bind(8,0));
 await W(await b.setShowcase(await tok(8),[N],[9]));ok((await b.showcase(8))[1][0]===9n,'showcase works after Bind');
-ok(Number(await b.totalSupply())===8&&Number(await b.balanceOf(a))>=1,'supply counts Binders, not numbers');
+// --- burn empty
+await rv(b.connect(B).burnEmpty.staticCall(5),'not the holder','stranger cannot burn');
+await rv(b.burnEmpty.staticCall(8),'unbind it first','bound Binder cannot be burned');
+await W(await A.sendTransaction({to:await b.account(5),value:1n}));await rv(b.burnEmpty.staticCall(5),'ETH out first','Binder holding ETH cannot be burned');
+await mintB(A,1);await W(await b.burnEmpty(9));await rv(b.ownerOf.staticCall(9),'','burned Binder is gone');
+await rv(b.bind.staticCall(9,0),'','burned Binder cannot be bound');
+ok(Number(await b.totalSupply())===9&&Number(await b.balanceOf(a))>=1,'supply counts Binders, not numbers');
 console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(2)});

@@ -200,6 +200,7 @@ contract BinderV5 is ERC721, ERC2981, Ownable2Step {
     event BoundFlexible(uint256 indexed id, uint64 until);
     event LockReleased(uint256 indexed id);
     event Sealed(uint256 indexed id, uint256 oldToken, uint256 newToken);
+    event BurnedEmpty(uint256 indexed id);
     event SignerSet(address signer);
 
     constructor(string memory host, address signer_) ERC721("Binders by Momo", "BINDER") Ownable(msg.sender) {
@@ -319,6 +320,22 @@ contract BinderV5 is ERC721, ERC2981, Ownable2Step {
         _until[id] = 0;
         emit Unbound(id);
         emit MetadataUpdate(tokenOf(id));
+    }
+
+    /// @notice The holder can burn an empty, unbound Binder so it leaves their wallet and marketplaces.
+    /// It must hold no ETH. Momo's app also checks for NFTs and tokens first, because anything left
+    /// inside a burned Binder's wallet is stuck forever. Nobody but the holder can burn.
+    function burnEmpty(uint256 id) external {
+        id = numberOf(id);
+        uint256 t = tokenOf(id);
+        require(_ownerOf(t) == msg.sender, "not the holder");
+        require(!_bound[id], "unbind it first");
+        address w = REGISTRY.account(implementation, bytes32(0), block.chainid, address(this), id);
+        require(w.balance == 0, "take the ETH out first");
+        delete _showC[id];
+        delete _showT[id];
+        _burn(t);
+        emit BurnedEmpty(id);
     }
 
     /// @notice Can a marketplace move this Binder right now?
