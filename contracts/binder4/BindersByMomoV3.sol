@@ -207,7 +207,7 @@ contract BinderV5 is ERC721, ERC2981, Ownable2Step {
     event BurnedEmpty(uint256 indexed id);
     event SignerSet(address signer);
 
-    constructor(string memory host, address signer_) ERC721("Binders by Momo", "BINDER") Ownable(msg.sender) {
+    constructor(string memory host, address signer_) ERC721("Momo Packs", "PACK") Ownable(msg.sender) {
         require(signer_ != address(0), "bad signer");
         signer = signer_;
         implementation = address(new BinderAccount());

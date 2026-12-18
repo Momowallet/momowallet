@@ -16,6 +16,7 @@ const nft=await dep('MockNFT',A);const N=await nft.getAddress();const acc=w=>new
 await W(await b.setApprovalForAll(D.address,true)); // D = marketplace
 const M=1000000n;const tok=async n=>await b.tokenOf(n);
 ok(Number(await b.MAX_LOCK())===364*86400,'max lock is 364 days');
+ok(await b.name()==='Momo Packs'&&await b.symbol()==='PACK','collection name Momo Packs, ticker PACK');
 let t=await now0();
 await rv(b.bind.staticCall(1,t+365*86400),'max 364 days','cannot bind longer than 364 days');
 // --- problem 3: fixed date can't be extended
