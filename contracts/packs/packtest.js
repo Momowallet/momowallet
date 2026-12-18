@@ -31,9 +31,10 @@ await rv(v.createDrop.staticCall(BA,[2],1,false),'already used','pack reuse reje
 await rv(v.connect(B).addItems.staticCall(0,[it(10)]),'only the creator','stranger cannot add items');
 await W(await v.addItems(0,[it(10),it(11),it(12),{c:M,id:7,amt:5}]));ok(await own(10)===V,'prizes pulled into vault');
 ok((await m1.balanceOf(V,7))===5n,'1155 pulled');
-await rv(v.seal.staticCall(0,0,ethers.ZeroHash.replace(/0$/,'1')),'no root','random drop with root rejected');
+await rv(v.seal.staticCall(0,0,ethers.ZeroHash.replace(/0$/,'1'),0),'no root','random drop with root rejected');
 await rv(v.requestOpen.staticCall(BA,1),'not sealed','cannot open unsealed');
-await W(await v.seal(0,0,ethers.ZeroHash));
+await rv(v.seal.staticCall(0,0,ethers.ZeroHash,86400),'no safety net','random drop with safety net rejected');
+await W(await v.seal(0,0,ethers.ZeroHash,0));
 await rv(v.addItems.staticCall(0,[it(13)]),'sealed','no adding after seal');
 await rv(v.cancel.staticCall(0,[1,2]),'sealed','no cancel after seal');
 ok(Number((await v.packState(BA,1))[0])===1,'state sealed');
@@ -64,8 +65,9 @@ const enc=(drop,id,idx,salt)=>ethers.keccak256(ethers.concat([ethers.keccak256(e
 const pair=(x,y)=>ethers.keccak256(ethers.concat(BigInt(x)<BigInt(y)?[x,y]:[y,x]));
 const sa=ethers.hexlify(ethers.randomBytes(32)),sb=ethers.hexlify(ethers.randomBytes(32));
 const L3=enc(1,3,[3,0],sa),L4=enc(1,4,[1,2],sb);const root=pair(L3,L4);
-await rv(v.seal.staticCall(1,0,ethers.ZeroHash),'needs a root','hidden needs root');
-const t0=await now0();await W(await v.seal(1,t0+100,root));
+await rv(v.seal.staticCall(1,0,ethers.ZeroHash,86400),'needs a root','hidden needs root');
+const t0=await now0();await rv(v.seal.staticCall(1,t0+100,root,3600),'1 to 365','safety net under 1 day rejected');await rv(v.seal.staticCall(1,t0+100,root,366*86400),'1 to 365','safety net over 365 days rejected');
+await W(await v.seal(1,t0+100,root,86400));
 await rv(v.openHidden.staticCall(BA,3,[3,0],sa,[L4]),'too early','openFrom respected');
 await p.send('evm_increaseTime',[200]);await mine(1);
 await rv(v.requestOpen.staticCall(BA,3),'open with its reveal','hidden: no random before grace');
@@ -77,15 +79,15 @@ ok(await own(16)===s3&&await own(13)===s3,'hidden pack 3 got exactly its assigne
 await rv(v.openHidden.staticCall(BA,3,[3,0],sa,[L4]),'already opened','hidden reopen rejected');
 // --- hidden drop 2 with a cheating creator: packs 5,6 both assigned [0,1]
 await W(await v.createDrop(BA,[5,6],2,true));await W(await v.addItems(2,[it(17),it(18),it(19),it(20)]));
-const L5=enc(2,5,[0,1],sa),L6=enc(2,6,[0,1],sb);await W(await v.seal(2,0,pair(L5,L6)));
+const L5=enc(2,5,[0,1],sa),L6=enc(2,6,[0,1],sb);await W(await v.seal(2,0,pair(L5,L6),86400));
 await W(await v.openHidden(BA,5,[0,1],sa,[L6]));
 await W(await v.openHidden(BA,6,[0,1],sb,[L5]));const s6=await b.account(6);
 ok(await own(19)===s6&&await own(20)===s6,'clash: pack 6 got the 2 unused prizes instead');
 // --- hidden drop 3: creator never reveals -> grace fallback
-await W(await v.createDrop(BA,[7],1,true));await W(await v.addItems(3,[it(21)]));await W(await v.seal(3,0,ethers.id('x')));
+await W(await v.createDrop(BA,[7],1,true));await W(await v.addItems(3,[it(21)]));await W(await v.seal(3,0,ethers.id('x'),2*86400));
 await rv(v.requestOpen.staticCall(BA,7),'open with its reveal','before grace blocked');
-await p.send('evm_increaseTime',[31*86400]);await mine(1);
-await W(await v.requestOpen(BA,7));await mine(3);await W(await v.finishOpen(BA,7));ok(await own(21)===await b.account(7),'after 30 days: holder opens without reveal');
+await p.send('evm_increaseTime',[86400]);await mine(1);await rv(v.requestOpen.staticCall(BA,7),'open with its reveal','creator-set 2-day safety net still waiting after 1 day');await p.send('evm_increaseTime',[86400+60]);await mine(1);
+await W(await v.requestOpen(BA,7));await mine(3);await W(await v.finishOpen(BA,7));ok(await own(21)===await b.account(7),'after the creator-set 2 days: holder opens without reveal');
 // --- cancel before seal
 await W(await v.createDrop(BA,[8],2,false));await W(await v.addItems(4,[it(22),it(23)]));
 await W(await v.cancel(4,[8]));ok(await own(22)===A.address&&await own(23)===A.address,'cancel returns prizes');
@@ -93,12 +95,18 @@ await W(await v.createDrop(BA,[8],1,false));ok(true,'cancelled pack reusable');
 // broken prize token can't block a pack
 const bad=await dep('MockNFT',A);const BD=await bad.getAddress();await W(await bad.mint(A.address,1));await W(await bad.setApprovalForAll(V,true));
 await mintB(A,1);await W(await v.createDrop(BA,[9],2,false));const DX=Number(await v.dropCount())-1;await W(await v.addItems(DX,[{c:BD,id:1,amt:0},it(24)]));
-await W(await v.seal(DX,0,ethers.ZeroHash));
+await W(await v.seal(DX,0,ethers.ZeroHash,0));
 // make the bad token reject transfers by replacing its code with a reverting stub
 await p.send('evm_setAccountCode',[BD,'0x60006000fd']);
 await W(await v.requestOpen(BA,9));await mine(3);const rc=await W(await v.finishOpen(BA,9));
 ok(await own(24)===await b.account(9),'good prize delivered even though the other prize token is broken');
 ok(rc.logs.some(l=>{try{return v.interface.parseLog(l).name==='PrizeStuck'}catch(e){return false}}),'broken prize logged as stuck');
+// --- random drop with a time lock
+await mintB(A,1);const TL=Number(await b.totalSupply());await W(await v.createDrop(BA,[TL],1,false));const DT=Number(await v.dropCount())-1;await W(await v.addItems(DT,[it(25)]));
+const tl0=await now0();await W(await v.seal(DT,tl0+7*86400,ethers.ZeroHash,0));
+await rv(v.requestOpen.staticCall(BA,TL),'too early','time lock: cannot open before the creator date');
+await p.send('evm_increaseTime',[7*86400+10]);await mine(1);await W(await v.requestOpen(BA,TL));await mine(3);await W(await v.finishOpen(BA,TL));
+ok(await own(25)===await b.account(TL),'time lock: opens after the creator date');
 // owner has no withdraw
 ok(!O.MomoPackVault.abi.some(f=>f.type==='function'&&/withdraw|rescue|sweep/i.test(f.name)),'no owner withdraw function');
 await rv(v.connect(B).setBinder.staticCall(B.address,true),'','non-owner cannot set binder');

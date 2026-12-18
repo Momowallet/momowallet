@@ -26,6 +26,7 @@ interface IBinder {
 ///  - Random: each opened pack gets random prizes from the pool.
 ///  - Hidden: the creator assigns contents to each pack in secret (a Merkle root);
 ///    opening shows the proof, so the creator can't change it afterwards.
+/// The creator picks when packs can open: right away, or from a date (a time lock).
 /// Once a drop is sealed, nobody (not the creator, not the owner) can take prizes out
 /// except by opening packs.
 contract MomoPackVault is IERC721Receiver, ERC1155Holder, ReentrancyGuard, Ownable2Step {
@@ -33,7 +34,8 @@ contract MomoPackVault is IERC721Receiver, ERC1155Holder, ReentrancyGuard, Ownab
 
     uint256 public constant MAX_PER_PACK = 25;
     uint256 public constant MAX_BATCH = 200;
-    uint256 public constant HIDDEN_GRACE = 30 days;
+    uint256 public constant MIN_REVEAL_WAIT = 1 days;
+    uint256 public constant MAX_REVEAL_WAIT = 365 days;
     uint256 internal constant WAIT_BLOCKS = 2;
     uint256 internal constant HASH_WINDOW = 250;
 
@@ -52,6 +54,7 @@ contract MomoPackVault is IERC721Receiver, ERC1155Holder, ReentrancyGuard, Ownab
         bool hidden;
         bool sealed_;
         uint64 openFrom;
+        uint64 revealWait; // hidden drops: how long after openFrom a holder may skip the reveal and open at random
         bytes32 root;
     }
 
@@ -68,7 +71,7 @@ contract MomoPackVault is IERC721Receiver, ERC1155Holder, ReentrancyGuard, Ownab
     event DropCreated(uint256 indexed dropId, address indexed creator, address binder, bool hidden, uint256 perPack);
     event PacksAdded(uint256 indexed dropId, uint256[] ids);
     event ItemsAdded(uint256 indexed dropId, uint256 count);
-    event DropSealed(uint256 indexed dropId, uint256 packs, uint256 prizes, uint64 openFrom, bytes32 root);
+    event DropSealed(uint256 indexed dropId, uint256 packs, uint256 prizes, uint64 openFrom, bytes32 root, uint64 revealWait);
     event DropCancelled(uint256 indexed dropId);
     event OpenRequested(address indexed binder, uint256 indexed id, uint256 hashBlock);
     event OpenExpired(address indexed binder, uint256 indexed id);
@@ -132,20 +135,28 @@ contract MomoPackVault is IERC721Receiver, ERC1155Holder, ReentrancyGuard, Ownab
     }
 
     /// @notice Lock the drop. Every prize is now tied to a pack and can only leave by opening.
+    /// @param openFrom When packs can be opened. 0 or any past time = right away (as soon as someone holds one).
     /// @param root Hidden drops: Merkle root of leaves keccak256(abi.encode(vault, dropId, binder, packId, poolIndexes, salt)).
-    function seal(uint256 dropId, uint64 openFrom, bytes32 root) external {
+    /// @param revealWait Hidden drops only: safety net if the creator never gives a reveal. 1 to 365 days after openFrom.
+    function seal(uint256 dropId, uint64 openFrom, bytes32 root, uint64 revealWait) external {
         Drop storage d = _editable(dropId);
         require(d.packs > 0, "add packs first");
         uint256 n = _pool[dropId].length;
         require(n == uint256(d.packs) * d.perPack, "prizes must equal packs x per pack");
-        if (d.hidden) require(root != bytes32(0), "hidden drop needs a root");
-        else require(root == bytes32(0), "random drop has no root");
+        if (d.hidden) {
+            require(root != bytes32(0), "hidden drop needs a root");
+            require(revealWait >= MIN_REVEAL_WAIT && revealWait <= MAX_REVEAL_WAIT, "safety net: 1 to 365 days");
+            d.revealWait = revealWait;
+        } else {
+            require(root == bytes32(0), "random drop has no root");
+            require(revealWait == 0, "random drop has no safety net");
+        }
         d.root = root;
         if (openFrom < block.timestamp) openFrom = uint64(block.timestamp);
         d.openFrom = openFrom;
         d.sealed_ = true;
         left[dropId] = n;
-        emit DropSealed(dropId, d.packs, n, openFrom, root);
+        emit DropSealed(dropId, d.packs, n, openFrom, root, d.revealWait);
     }
 
     /// @notice Before sealing only: give everything back to the creator and free the packs.
@@ -177,7 +188,7 @@ contract MomoPackVault is IERC721Receiver, ERC1155Holder, ReentrancyGuard, Ownab
     /// @notice Step 1 for random packs (and hidden packs whose reveal never came).
     function requestOpen(address binder, uint256 id) external {
         (Drop storage d,) = _openable(binder, id);
-        if (d.hidden) require(block.timestamp >= uint256(d.openFrom) + HIDDEN_GRACE, "hidden pack: open with its reveal");
+        if (d.hidden) require(block.timestamp >= uint256(d.openFrom) + d.revealWait, "hidden pack: open with its reveal");
         uint256 p = pendingBlock[binder][id];
         require(p == 0 || ARB.arbBlockNumber() > p + HASH_WINDOW, "already opening");
         uint256 target = ARB.arbBlockNumber() + WAIT_BLOCKS;
