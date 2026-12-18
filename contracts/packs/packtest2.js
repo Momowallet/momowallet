@@ -1,0 +1,115 @@
+const ganache=require('ganache');const {ethers}=require('ethers');const O=require('./outPack2.json');
+const REG='0x000000006551c19487814612e58FE06813775758',ARBA='0x0000000000000000000000000000000000000064';
+(async()=>{
+const g=ganache.provider({logging:{quiet:true},chain:{chainId:4663},wallet:{totalAccounts:5,defaultBalance:100}});
+const p=new ethers.BrowserProvider(g);p.estimateGas=async()=>8000000n;const [A,B,C,D]=await Promise.all([0,1,2,3].map(i=>p.getSigner(i)));
+let pass=0,fail=0;const ok=(c,m)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m)}};
+const why=e=>{const seen=new Set(),out=[];const walk=o=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'&&/^0x08c379a0/.test(v)){try{out.push(ethers.AbiCoder.defaultAbiCoder().decode(['string'],'0x'+v.slice(10))[0])}catch(_){}}else walk(v)}};walk(e);if(e.reason)out.push(e.reason);if(e.shortMessage)out.push(e.shortMessage);return out.join(' / ')};
+const rv=async(pr,msg,m)=>{try{await pr;fail++;console.log('FAIL (no revert)',m)}catch(e){const r=why(e);if(r.includes(msg)){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL wrong revert',m,'=>',r)}}};
+const dep=async(n,s,...a)=>{const f=new ethers.ContractFactory(O[n].abi,O[n].bin,s);const c=await f.deploy(...a);await c.waitForDeployment();return c};
+const W=t=>t.wait();const mine=async n=>{for(let i=0;i<n;i++)await p.send('evm_mine',[])};const skip=async s=>{await p.send('evm_increaseTime',[s]);await mine(1)};
+const now0=async()=>(await p.getBlock('latest')).timestamp;
+await p.send('evm_setAccountCode',[REG,await p.getCode(await (await dep('TestRegistry',A)).getAddress())]);
+await p.send('evm_setAccountCode',[ARBA,await p.getCode(await (await dep('MockArbSys',A)).getAddress())]);
+const SIG=ethers.Wallet.createRandom();const {k1Sign}=require('./k1sign.js');
+const b=await dep('BinderV31',A,'https://momowallet.app/m/',SIG.address);const BA=await b.getAddress();
+const mintB=async(bc,s,q)=>{const dl=(await now0())+600;const h=await bc.passHash(s.address,q,dl);await W(await bc.connect(s).mint(q,dl,k1Sign(ethers.getBytes(ethers.hashMessage(ethers.getBytes(h))),BigInt(SIG.privateKey))))};
+await mintB(b,A,10);await mintB(b,A,2);
+const dr=await dep('MockDrand',A);const v=await dep('MomoPackVault2',A,BA,await dr.getAddress());const V=await v.getAddress();
+const nft=await dep('MockNFT',A);const N=await nft.getAddress();const m1=await dep('Mock1155',A);
+for(let i=10;i<60;i++)await W(await nft.mint(A.address,i));await W(await m1.mint(A.address,7,100));
+await W(await nft.setApprovalForAll(V,true));await W(await m1.setApprovalForAll(V,true));
+const it=id=>({c:N,id,amt:0});const own=async id=>await nft.ownerOf(id);
+const enc=ethers.AbiCoder.defaultAbiCoder();const sigFor=r=>{const h=ethers.keccak256(enc.encode(['string','uint64'],['drand',r]));return ethers.concat([h,h,h,h])};
+const sendS=(s,from,id,data)=>b.connect(s)['safeTransferFrom(address,address,uint256,bytes)'].staticCall(from,V,id,data||'0x');
+const send=(s,from,id,data)=>b.connect(s)['safeTransferFrom(address,address,uint256,bytes)'](from,V,id,data||'0x');
+const st=async id=>Number((await v.packState(BA,id))[0]);const rnd=async id=>(await v.packState(BA,id))[2];
+const inStash=async id=>{const s=await b.account(id);let c=0;for(let i=10;i<60;i++)if(await own(i)===s)c++;return c};
+// guards
+await rv(v.createDrop.staticCall(BA,[1],0,false),'1 to 10','perPack 0 rejected');
+await rv(v.createDrop.staticCall(BA,[1],11,false),'1 to 10','perPack 11 rejected');
+await rv(v.connect(B).createDrop.staticCall(BA,[1],1,false),'hold every pack','must hold packs');
+const other=await dep('MockNFT',A);await W(await other.mint(A.address,1));
+await rv(other['safeTransferFrom(address,address,uint256)'].staticCall(A.address,V,1),'not a pack','random NFT cannot be sent to the vault');
+// drop 0: random, packs 1-3, 2 each
+await W(await v.createDrop(BA,[1,2,3],2,false));await W(await v.addItems(0,[10,11,12,13,14,15].map(it)));
+await rv(sendS(A,A.address,1),'not sealed','cannot open before seal');
+await W(await v.seal(0,0,ethers.ZeroHash,0));ok(await st(1)===1,'sealed');
+await rv(v.addItems.staticCall(0,[it(16)]),'sealed','no adding after seal');
+// open pack 1 -> locked in vault
+await W(await send(A,A.address,1));ok(await b.ownerOf(1)===V,'OPEN: pack is held by the vault (locked)');ok(await st(1)===2,'state opening');
+const r1=await rv1();async function rv1(){return await rnd(1)}
+const t1=await now0();ok(Number(await v.roundTime(r1))>=t1+30,'round is at least 30 s after the open');
+await rv(b.transferFrom.staticCall(A.address,B.address,1),'','opener cannot sell or move a pack while it opens');
+await rv(v.finishOpen.staticCall(BA,1,'0x'+'11'.repeat(128)),'not a valid drand','fake signature rejected');
+await rv(v.finishOpen.staticCall(BA,1,sigFor(r1-1n)),'not a valid drand','signature of another round rejected');
+await skip(10*86400);// NO EXPIRY
+await W(await v.connect(C).finishOpen(BA,1,sigFor(r1)));
+ok(await b.ownerOf(1)===A.address,'NO EXPIRY: delivered 10 days later by a stranger, pack back to opener');
+ok(await inStash(1)===2,'pack 1 got exactly 2 prizes in its Stash');ok(await st(1)===3,'state opened');
+await rv(sendS(A,A.address,1),'already opened','cannot open twice');
+await rv(v.finishOpen.staticCall(BA,1,sigFor(r1)),'not opening','cannot deliver twice');
+// buyer opens after a marketplace sale (bound)
+await W(await b.bind(2,(await now0())+60));await W(await b.setApprovalForAll(D.address,true));await W(await b.connect(D).transferFrom(A.address,B.address,2));
+await W(await send(B,B.address,2));const r2=await rnd(2);await W(await v.finishOpen(BA,2,sigFor(r2)));
+ok(await b.ownerOf(2)===B.address&&await inStash(2)===2,'buyer opened, prizes in the Stash, pack back to buyer');
+ok(await b.isBound(2),'pack stays bound after opening');
+// backup path on pack 3
+await W(await send(A,A.address,3));
+await rv(v.triggerBackup.staticCall(BA,3),'wait 30 days','backup refused before 30 days');
+await skip(31*86400);await W(await v.triggerBackup(BA,3));
+await rv(v.triggerBackup.staticCall(BA,3),'already used','backup can be triggered once');
+await rv(v.finishOpen.staticCall(BA,3,sigFor(await rnd(3))),'backup draw in progress','drand refused while backup window is open');
+await mine(3);await W(await v.finishBackup(BA,3));ok(await b.ownerOf(3)===A.address&&await inStash(3)===2,'backup delivers after 30 days');
+ok(Number(await v.left(0))===0,'drop 0 empty');
+// expired backup -> drand again
+await W(await v.createDrop(BA,[4],1,false));await W(await v.addItems(1,[it(16)]));await W(await v.seal(1,0,ethers.ZeroHash,0));
+await W(await send(A,A.address,4));await skip(31*86400);await W(await v.triggerBackup(BA,4));await mine(260);
+await rv(v.finishBackup.staticCall(BA,4),'no backup in progress','expired backup cannot finish');
+await W(await v.finishOpen(BA,4,sigFor(await rnd(4))));ok(await inStash(4)===1,'after an expired backup, drand settles it');
+// time lock + public window
+await W(await v.createDrop(BA,[5],1,false));await W(await v.addItems(2,[it(17)]));const tl=await now0();await W(await v.seal(2,tl+86400,ethers.ZeroHash,0));
+await rv(sendS(A,A.address,5),'too early','PUBLIC WINDOW: no opening before the creator date');
+ok((await v.poolOf(2)).length===1,'pool visible during the window');
+await skip(86401);await W(await send(A,A.address,5));await W(await v.finishOpen(BA,5,sigFor(await rnd(5))));ok(await inStash(5)===1,'opens after the window');
+// hidden drop: packs 6,7 x2, items 18..21; pack 6 -> [3,0], pack 7 -> [1,2]
+await W(await v.createDrop(BA,[6,7],2,true));await W(await v.addItems(3,[18,19,20,21].map(it)));
+const leaf=(drop,id,idx,salt)=>ethers.keccak256(ethers.concat([ethers.keccak256(enc.encode(['address','uint256','address','uint256','uint256[]','bytes32'],[V,drop,BA,id,idx,salt]))]));
+const pair=(x,y)=>ethers.keccak256(ethers.concat(BigInt(x)<BigInt(y)?[x,y]:[y,x]));
+const sa=ethers.hexlify(ethers.randomBytes(32)),sb=ethers.hexlify(ethers.randomBytes(32));
+const L6=leaf(3,6,[3,0],sa),L7=leaf(3,7,[1,2],sb);await W(await v.seal(3,0,pair(L6,L7),86400));
+const hd=(idx,salt,proof)=>enc.encode(['uint256[]','bytes32','bytes32[]'],[idx,salt,proof]);
+await rv(sendS(A,A.address,6),'open with its reveal','hidden: random open refused before the safety net');
+await rv(sendS(A,A.address,6,hd([3,0],sb,[L7])),'does not match','wrong salt rejected');
+await rv(sendS(A,A.address,6,hd([0,3],sa,[L7])),'does not match','swapped prizes rejected');
+ok(await b.ownerOf(6)===A.address,'failed open leaves the pack with its holder');
+await W(await send(A,A.address,6,hd([3,0],sa,[L7])));ok(await own(21)===await b.account(6)&&await own(18)===await b.account(6)&&await b.ownerOf(6)===A.address,'HIDDEN: exact prizes, instant, pack returned');
+// hidden clash -> random via drand
+await W(await v.createDrop(BA,[8,9],2,true));await W(await v.addItems(4,[22,23,24,25].map(it)));
+const L8=leaf(4,8,[0,1],sa),L9=leaf(4,9,[0,1],sb);await W(await v.seal(4,0,pair(L8,L9),86400));
+await W(await send(A,A.address,8,hd([0,1],sa,[L9])));
+await W(await send(A,A.address,9,hd([0,1],sb,[L8])));ok(await st(9)===2&&await b.ownerOf(9)===V,'CLASH: pack 9 locked for a random draw');
+await W(await v.finishOpen(BA,9,sigFor(await rnd(9))));ok(await own(24)===await b.account(9)&&await own(25)===await b.account(9),'clash: pack 9 got the 2 unused prizes');
+// hidden with no reveal -> random after the safety net
+await W(await v.createDrop(BA,[10],1,true));await W(await v.addItems(5,[it(26)]));await W(await v.seal(5,0,ethers.id('x'),2*86400));
+await skip(86400);await rv(sendS(A,A.address,10),'open with its reveal','safety net still waiting after 1 of 2 days');
+await skip(86400+60);await W(await send(A,A.address,10));await W(await v.finishOpen(BA,10,sigFor(await rnd(10))));ok(await own(26)===await b.account(10),'after the safety net: random open works');
+// cancel
+await W(await v.createDrop(BA,[11],2,false));await W(await v.addItems(6,[it(27),it(28)]));await W(await v.cancel(6,[11]));
+ok(await own(27)===A.address&&await own(28)===A.address,'cancel returns prizes');
+// broken prize
+const bad=await dep('MockNFT',A);const BD=await bad.getAddress();await W(await bad.mint(A.address,1));await W(await bad.setApprovalForAll(V,true));
+await W(await v.createDrop(BA,[12],2,false));const DX=Number(await v.dropCount())-1;await W(await v.addItems(DX,[{c:BD,id:1,amt:0},it(29)]));await W(await v.seal(DX,0,ethers.ZeroHash,0));
+await p.send('evm_setAccountCode',[BD,'0x60006000fd']);await W(await send(A,A.address,12));const rc=await W(await v.finishOpen(BA,12,sigFor(await rnd(12))));
+ok(await own(29)===await b.account(12)&&await b.ownerOf(12)===A.address,'broken prize skipped, good prize and pack delivered');
+ok(rc.logs.some(l=>{try{return v.interface.parseLog(l).name==='PrizeStuck'}catch(e){return false}}),'broken prize logged');
+// new Binder contract (renumbers on Bind)
+const b5=await dep('BinderV5',A,'https://momowallet.app/m/',SIG.address);const B5=await b5.getAddress();await mintB(b5,A,1);await W(await v.setBinder(B5,true));
+await W(await v.createDrop(B5,[1],1,false));const D5=Number(await v.dropCount())-1;await W(await v.addItems(D5,[it(30)]));await W(await v.seal(D5,0,ethers.ZeroHash,0));
+await W(await b5.bind(1,0));const T=await b5.tokenOf(1);ok(T===1000001n,'v5 pack renumbered by Bind');
+await W(await b5['safeTransferFrom(address,address,uint256,bytes)'](A.address,V,T,'0x'));const r5=(await v.packState(B5,1))[2];
+await W(await v.finishOpen(B5,T,sigFor(r5)));ok(await b5.ownerOf(T)===A.address&&await own(30)===await b5.account(1),'v5 pack opens and comes back with the same number');
+// owner powers
+ok(!O.MomoPackVault2.abi.some(f=>f.type==='function'&&/withdraw|rescue|sweep/i.test(f.name)),'no owner withdraw function');
+await rv(v.connect(B).setBinder.staticCall(B.address,true),'','non-owner cannot set binder');
+console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(2)});
