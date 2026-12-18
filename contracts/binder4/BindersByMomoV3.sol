@@ -126,7 +126,7 @@ contract BinderAccount is IERC165, IERC1271, IERC721Receiver, IERC1155Receiver {
 
     function onERC721Received(address, address, uint256 tokenId, bytes calldata) external view returns (bytes4) {
         (, address tc, uint256 id) = token();
-        require(!(msg.sender == tc && tokenId == id), "Binder cannot go inside itself");
+        require(!(msg.sender == tc && tokenId % 1_000_000 == id), "Binder cannot go inside itself");
         return IERC721Receiver.onERC721Received.selector;
     }
 
@@ -156,15 +156,17 @@ contract BinderAccount is IERC165, IERC1271, IERC721Receiver, IERC1155Receiver {
 ///         Marketplace sales (any transfer not made by the holder) only work while the Binder is bound,
 ///         so a buyer always gets exactly what was listed. The holder can always send it directly.
 ///         New Binders can only be minted with a one-time pass signed by Momo.
-contract BinderV4 is ERC721, ERC2981, Ownable2Step {
+contract BinderV5 is ERC721, ERC2981, Ownable2Step {
     IERC6551Registry public constant REGISTRY = IERC6551Registry(0x000000006551c19487814612e58FE06813775758);
     address public immutable implementation;
 
     uint256 public constant MAX_FEE = 0.01 ether;
     uint256 public constant maxPerTx = 10;
     uint256 public constant MAX_LOCK = 364 days;
-    /// @notice A fresh Bind can't be sold through a marketplace for this long, so marketplaces show its true contents first.
-    uint256 public constant SALE_WAIT = 5 minutes;
+    /// @notice Every Bind gives the Binder a new token number: number = Binder number + SEAL x (times bound).
+    /// Any listing or offer made on the old number can never fill, so nobody can list, empty and then sell.
+    uint256 public constant SEAL = 1_000_000;
+    mapping(uint256 => uint256) public sealCount;
 
     uint256 public totalSupply;
     uint256 public mintFee;
@@ -182,8 +184,6 @@ contract BinderV4 is ERC721, ERC2981, Ownable2Step {
     mapping(uint256 => bool) private _vault;
     mapping(uint256 => bool) private _flex;
     mapping(uint256 => uint64) private _boundAt;
-    /// @notice True once a Binder has ever been unbound. It can then never be sold through a marketplace again.
-    mapping(uint256 => bool) public opened;
     mapping(address => uint256) public idOfWallet;
 
     address public signer;
@@ -199,6 +199,7 @@ contract BinderV4 is ERC721, ERC2981, Ownable2Step {
     event Vaulted(uint256 indexed id, uint64 until);
     event BoundFlexible(uint256 indexed id, uint64 until);
     event LockReleased(uint256 indexed id);
+    event Sealed(uint256 indexed id, uint256 oldToken, uint256 newToken);
     event SignerSet(address signer);
 
     constructor(string memory host, address signer_) ERC721("Binders by Momo", "BINDER") Ownable(msg.sender) {
@@ -229,6 +230,7 @@ contract BinderV4 is ERC721, ERC2981, Ownable2Step {
         firstId = totalSupply + 1;
         for (uint256 i; i < qty; ++i) {
             uint256 id = ++totalSupply;
+            require(id < SEAL, "sold out");
             _mint(msg.sender, id);
             address w = REGISTRY.createAccount(implementation, bytes32(0), block.chainid, address(this), id);
             idOfWallet[w] = id;
@@ -243,27 +245,30 @@ contract BinderV4 is ERC721, ERC2981, Ownable2Step {
     /// @notice Seal this Binder with a FIXED date. `until` is the earliest time it can be unbound
     /// (0 or past = any time). The date can never be changed, and it stays for whoever holds the Binder next.
     function bind(uint256 id, uint64 until) external {
+        id = numberOf(id);
         _startBind(id, until);
         emit Bound(id, until);
-        emit MetadataUpdate(id);
+        emit MetadataUpdate(tokenOf(id));
     }
 
     /// @notice Seal this Binder with a FLEXIBLE date. The holder can push the date later with `extend`,
     /// but the date ends the moment the Binder changes hands, so a buyer can always unbind right away.
     function bindFlex(uint256 id, uint64 until) external {
+        id = numberOf(id);
         _startBind(id, until);
         _flex[id] = true;
         emit BoundFlexible(id, until);
-        emit MetadataUpdate(id);
+        emit MetadataUpdate(tokenOf(id));
     }
 
     /// @notice Momo HODL Vault: like bind, but the Binder also cannot be sold or sent to anyone until `until`.
     function bindVault(uint256 id, uint64 until) external {
+        id = numberOf(id);
         require(until > block.timestamp, "pick a future date");
         _startBind(id, until);
         _vault[id] = true;
         emit Vaulted(id, until);
-        emit MetadataUpdate(id);
+        emit MetadataUpdate(tokenOf(id));
     }
 
     function _startBind(uint256 id, uint64 until) private {
@@ -273,16 +278,24 @@ contract BinderV4 is ERC721, ERC2981, Ownable2Step {
         _bound[id] = true;
         _until[id] = until;
         _boundAt[id] = uint64(block.timestamp);
+        // New token number: listings and offers on the old number die here.
+        uint256 oldT = tokenOf(id);
+        _burn(oldT);
+        sealCount[id] += 1;
+        _mint(msg.sender, tokenOf(id));
+        emit Sealed(id, oldT, tokenOf(id));
     }
 
     /// @notice True while this Binder is a HODL Vault that cannot move yet.
     function isVaulted(uint256 id) public view returns (bool) {
+        id = numberOf(id);
         return _vault[id] && block.timestamp < _until[id];
     }
 
     /// @notice Push the earliest unbind time later. Only for flexible Binds and HODL Vaults.
     /// A fixed Bind can never be changed, so a seller can't lengthen it before a sale.
     function extend(uint256 id, uint64 until) external {
+        id = numberOf(id);
         require(ownerOf(id) == msg.sender, "not the holder");
         require(_bound[id], "not bound");
         require(_flex[id] || isVaulted(id), "this Bind date is fixed");
@@ -290,12 +303,13 @@ contract BinderV4 is ERC721, ERC2981, Ownable2Step {
         require(until <= block.timestamp + MAX_LOCK, "max 364 days");
         _until[id] = until;
         emit Extended(id, until);
-        emit MetadataUpdate(id);
+        emit MetadataUpdate(tokenOf(id));
     }
 
     /// @notice Open this Binder so its holder can take things out. Only after the lock date.
-    /// An opened Binder can never be sold through a marketplace again: make a new Binder to sell.
+    /// It keeps its token number; it gets a new one the next time it is bound.
     function unbind(uint256 id) external {
+        id = numberOf(id);
         require(ownerOf(id) == msg.sender, "not the holder");
         require(_bound[id], "not bound");
         require(block.timestamp >= _until[id], "locked until the Bind date");
@@ -303,29 +317,32 @@ contract BinderV4 is ERC721, ERC2981, Ownable2Step {
         _vault[id] = false;
         _flex[id] = false;
         _until[id] = 0;
-        opened[id] = true;
         emit Unbound(id);
-        emit MetadataUpdate(id);
+        emit MetadataUpdate(tokenOf(id));
     }
 
     /// @notice Can a marketplace move this Binder right now?
     function sellable(uint256 id) public view returns (bool) {
-        return _bound[id] && !opened[id] && !isVaulted(id) && block.timestamp >= uint256(_boundAt[id]) + SALE_WAIT;
+        id = numberOf(id);
+        return _bound[id] && !isVaulted(id);
     }
 
     /// @return mode 0 not bound, 1 fixed date, 2 flexible date, 3 HODL Vault
-    /// @return until_ earliest unbind time; boundAt_ when it was bound; opened_ ever unbound; sellable_ see sellable()
-    function lockInfo(uint256 id) external view returns (uint8 mode, uint64 until_, uint64 boundAt_, bool opened_, bool sellable_) {
+    /// @return until_ earliest unbind time; boundAt_ when it was bound; token_ its current token number; sellable_ see sellable()
+    function lockInfo(uint256 id) external view returns (uint8 mode, uint64 until_, uint64 boundAt_, uint256 token_, bool sellable_) {
+        id = numberOf(id);
         mode = !_bound[id] ? 0 : _vault[id] ? 3 : _flex[id] ? 2 : 1;
-        return (mode, _until[id], _boundAt[id], opened[id], sellable(id));
+        return (mode, _until[id], _boundAt[id], tokenOf(id), sellable(id));
     }
 
     function isBound(uint256 id) external view returns (bool) {
+        id = numberOf(id);
         return _bound[id];
     }
 
     /// @return bound_ sealed or not; until_ earliest unbind time; canUnbind_ holder could unbind now
     function bindInfo(uint256 id) external view returns (bool bound_, uint64 until_, bool canUnbind_) {
+        id = numberOf(id);
         bound_ = _bound[id];
         until_ = _until[id];
         canUnbind_ = bound_ && block.timestamp >= until_;
@@ -333,17 +350,18 @@ contract BinderV4 is ERC721, ERC2981, Ownable2Step {
 
     // ---------- views ----------
     function account(uint256 id) public view returns (address) {
-        _requireOwned(id);
+        id = numberOf(id);
         return REGISTRY.account(implementation, bytes32(0), block.chainid, address(this), id);
     }
 
     function showcase(uint256 id) external view returns (address[] memory, uint256[] memory) {
+        id = numberOf(id);
         return (_showC[id], _showT[id]);
     }
 
     function tokenURI(uint256 id) public view override returns (string memory) {
-        _requireOwned(id);
-        return string.concat(_base, Strings.toString(id));
+        id = numberOf(id);
+        return string.concat(_base, Strings.toString(id), "?s=", Strings.toString(sealCount[id]));
     }
 
     function contractURI() external view returns (string memory) {
@@ -353,6 +371,7 @@ contract BinderV4 is ERC721, ERC2981, Ownable2Step {
     // ---------- holder ----------
     /// @notice Pick 0, 1, 2, 3, 4, 6 or 9 NFTs that are inside this Binder to show on its picture.
     function setShowcase(uint256 id, address[] calldata c, uint256[] calldata t) external {
+        id = numberOf(id);
         require(ownerOf(id) == msg.sender, "not the holder");
         uint256 n = c.length;
         require(n == t.length, "length mismatch");
@@ -366,25 +385,24 @@ contract BinderV4 is ERC721, ERC2981, Ownable2Step {
         _showC[id] = c;
         _showT[id] = t;
         emit Showcase(id, c, t);
-        emit MetadataUpdate(id);
+        emit MetadataUpdate(tokenOf(id));
     }
 
     function refresh(uint256 id) external {
-        _requireOwned(id);
-        emit MetadataUpdate(id);
+        id = numberOf(id);
+        emit MetadataUpdate(tokenOf(id));
     }
 
     // ---------- safety ----------
-    function _update(address to, uint256 id, address auth) internal override returns (address) {
-        address from = _ownerOf(id);
-        // Marketplace / operator transfers only while bound. The holder can always send it directly.
+    function _update(address to, uint256 t, address auth) internal override returns (address) {
+        address from = _ownerOf(t);
+        uint256 id = t % SEAL;
         if (from != address(0) && to != address(0)) {
-            require(!isVaulted(id), "HODL Vault: can't move before its date");
+            require(!(_vault[id] && block.timestamp < _until[id]), "HODL Vault: can't move before its date");
         }
+        // Marketplace / operator transfers only while bound. The holder can always send it directly.
         if (from != address(0) && to != address(0) && auth != address(0) && auth != from) {
             require(_bound[id], "Binder must be bound to be sold");
-            require(!opened[id], "opened Binders can't be sold: make a new Binder");
-            require(block.timestamp >= uint256(_boundAt[id]) + SALE_WAIT, "just bound: sellable in a few minutes");
         }
         // A flexible date ends when the Binder changes hands, so the new holder can unbind right away.
         if (from != address(0) && to != address(0) && to != from && _flex[id] && _until[id] > block.timestamp) {
@@ -398,10 +416,31 @@ contract BinderV4 is ERC721, ERC2981, Ownable2Step {
                 uint256 k = idOfWallet[cur];
                 if (k == 0) break;
                 require(k != id, "Binder cannot go inside itself");
-                cur = _ownerOf(k);
+                cur = _ownerOf(k + sealCount[k] * SEAL);
             }
         }
-        return super._update(to, id, auth);
+        return super._update(to, t, auth);
+    }
+
+    // ---------- numbers ----------
+    /// @notice The current token number of a Binder. Accepts the Binder number or its current token number.
+    function tokenOf(uint256 idOrToken) public view returns (uint256) {
+        uint256 id = numberOf(idOrToken);
+        return id + sealCount[id] * SEAL;
+    }
+
+    /// @notice The Binder number (1, 2, 3...) behind a token number. Old token numbers are refused.
+    function numberOf(uint256 idOrToken) public view returns (uint256 id) {
+        id = idOrToken % SEAL;
+        require(id != 0 && id <= totalSupply, "no such Binder");
+        require(idOrToken == id || idOrToken == id + sealCount[id] * SEAL, "old Binder number");
+    }
+
+    /// @notice Also answers for the plain Binder number, so each Binder's wallet always finds its holder.
+    function ownerOf(uint256 t) public view override returns (address o) {
+        o = _ownerOf(t);
+        if (o == address(0) && t != 0 && t < SEAL && t <= totalSupply) o = _ownerOf(t + sealCount[t] * SEAL);
+        if (o == address(0)) revert ERC721NonexistentToken(t);
     }
 
     // ---------- owner ----------
