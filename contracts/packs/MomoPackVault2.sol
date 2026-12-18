@@ -8,6 +8,7 @@ import {ERC1155Holder} from "@openzeppelin/contracts@5.0.2/token/ERC1155/utils/E
 import {MerkleProof} from "@openzeppelin/contracts@5.0.2/utils/cryptography/MerkleProof.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts@5.0.2/utils/ReentrancyGuard.sol";
 import {Ownable2Step, Ownable} from "@openzeppelin/contracts@5.0.2/access/Ownable2Step.sol";
+import {MomoDrandVerifier} from "./MomoDrandVerifier.sol";
 
 interface IArbSys {
     function arbBlockNumber() external view returns (uint256);
@@ -109,8 +110,8 @@ contract MomoPackVault2 is IERC721Receiver, ERC1155Holder, ReentrancyGuard, Owna
     event PrizeStuck(address token, uint256 id, uint256 amt, address to);
 
     constructor(address binder_, address drand_) Ownable(msg.sender) {
-        require(drand_ != address(0), "drand verifier needed");
-        drand = IDrandVerifier(drand_);
+        // address(0) = deploy Momo's own drand quicknet checker in the same transaction
+        drand = IDrandVerifier(drand_ == address(0) ? address(new MomoDrandVerifier()) : drand_);
         binderOk[binder_] = true;
         emit BinderSet(binder_, true);
     }

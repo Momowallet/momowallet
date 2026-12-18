@@ -112,4 +112,9 @@ await W(await v.finishOpen(B5,T,sigFor(r5)));ok(await b5.ownerOf(T)===A.address&
 // owner powers
 ok(!O.MomoPackVault2.abi.some(f=>f.type==='function'&&/withdraw|rescue|sweep/i.test(f.name)),'no owner withdraw function');
 await rv(v.connect(B).setBinder.staticCall(B.address,true),'','non-owner cannot set binder');
+// built-in drand checker: address(0) deploys Momo's own verifier in the same transaction
+const v0=await dep('MomoPackVault2',A,BA,ethers.ZeroAddress);const dAddr=await v0.drand();
+ok(dAddr!==ethers.ZeroAddress&&(await p.getCode(dAddr)).length>1000,'vault with 0 deploys its own drand checker');
+const dv=new ethers.Contract(dAddr,O.MomoDrandVerifier.abi,p);ok((await dv.CHAIN_HASH()).toLowerCase()==='0x52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971','checker is drand quicknet');
+const [okShort]=await dv.randomnessIfValid(1,'0x1234');ok(okShort===false,'checker rejects a bad-length signature');
 console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(2)});
