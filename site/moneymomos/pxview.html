@@ -72,7 +72,7 @@ function build(){if($i('pxv'))return;var s=document.createElement('section');s.i
  $i('pxvConn').onclick=function(){var a=who();if(a){S.viewOnly=false;load(a,true);return}var c=$i('cbtn');if(c&&c.offsetParent!==null){c.click();return}var h=$i('mw3conn');if(h)h.click();else if(c)c.click()};
  $i('pxvForm').onsubmit=function(e){e.preventDefault();var v=String($i('pxvAddr').value||'').trim().toLowerCase();if(!/^0x[0-9a-f]{40}$/.test(v)){msg('That is not a wallet address. It starts with 0x and has 42 characters.',true);return}S.viewOnly=true;load(v,true)};
  $i('pxvOut').addEventListener('click',function(e){var p=e.target.closest&&e.target.closest('[data-px]');if(p){big(p.getAttribute('data-px'),p.getAttribute('data-c'),p.getAttribute('data-id'));return}var n=e.target.closest&&e.target.closest('[data-open]');if(n)openStash(n.getAttribute('data-c'),n.getAttribute('data-id'))});
- if(deep)setTimeout(function(){try{var y=s.getBoundingClientRect().top+scrollY-8;scrollTo(0,Math.max(0,y))}catch(e){}},350)}
+ if(deep)setTimeout(function(){try{sc(s)}catch(e){}},350)}
 function msg(t,bad,html){var m=$i('pxvMsg');if(!m)return;m.className='pxv-msg'+(bad?' bad':'');if(html)m.innerHTML=t;else m.textContent=t}
 function btn(){var b=$i('pxvConn');if(!b)return;var a=who();if(a){b.classList.add('on');b.textContent='Connected '+a.slice(0,6)+'…'+a.slice(-4)+' · Refresh'}else{b.classList.remove('on');b.textContent='Connect wallet'}}
 function isOpen(){var s=$i('pxv');return !!(s&&s.classList.contains('open'))}
@@ -96,7 +96,8 @@ function openStash(c,id){c=String(c||'').toLowerCase();id=String(id||'');if(!/^\
   try{sessionStorage.setItem('pxvOpen',JSON.stringify({id:id,t:Date.now()}))}catch(e){}location.href=location.pathname+location.search;return}
  var col=colOf(c);if(!col||!col.key){window.open('https://robinhoodchain.blockscout.com/token/'+c+'/instance/'+id,'_blank','noopener');return}
  try{sessionStorage.setItem('pxvJump',String(Date.now()))}catch(e){}location.hash='#'+col.key+'/'+id;location.reload()}
-function toPanel(){setTimeout(function(){var p=$i('panel');if(p)try{p.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){p.scrollIntoView()}},120)}
+function sc(el){if(!el)return;var b=$i('mmbar'),off=(b&&getComputedStyle(b).position==='sticky'?b.offsetHeight:0)+10,y=Math.max(0,el.getBoundingClientRect().top+scrollY-off);try{scrollTo({top:y,behavior:'smooth'})}catch(e){scrollTo(0,y)}}
+function toPanel(){setTimeout(function(){sc($i('panel'))},120)}
 function big(id,c,nid){id=String(id);if(!/^\d+$/.test(id))return;var o=document.createElement('div');o.className='pxv-o';var where=c&&nid?'Riding in '+nameOf(c)+' #'+nid+'&rsquo;s Stash.':'Sitting right in the wallet.';
  o.innerHTML='<div class="pxv-box" role="dialog" aria-modal="true"><img src="'+IMG+E(id)+'.png" alt="Pixel Momo #'+E(id)+'"><h3>PIXEL MOMO #'+E(id)+'</h3><p>'+where+'</p><div class="pxv-tr" id="pxvTr"></div><div class="pxv-bb">'+(c&&nid?'<button type="button" class="pxv-go" id="pxvGo">Open this Stash</button>':'')+'<button type="button" class="pxv-x" id="pxvX">Close</button></div></div>';
  function close(){document.removeEventListener('keydown',k,true);o.remove()}function k(e){if(e.key==='Escape')close()}
@@ -104,9 +105,9 @@ function big(id,c,nid){id=String(id);if(!/^\d+$/.test(id))return;var o=document.
  o.querySelector('#pxvX').onclick=close;var g=o.querySelector('#pxvGo');if(g)g.onclick=function(){close();openStash(c,nid)};
  fetch('https://momowallet.app/pxview?meta='+id).then(function(r){return r.ok?r.json():null}).then(function(j){var t=o.querySelector('#pxvTr');if(!t||!j||!j.attributes)return;t.innerHTML=j.attributes.slice(0,8).map(function(a){return '<span><b>'+E(a.trait_type)+':</b> '+E(a.value)+'</span>'}).join('')}).catch(function(){})}
 function after(){try{var raw=sessionStorage.getItem('pxvOpen');if(raw){sessionStorage.removeItem('pxvOpen');var x=JSON.parse(raw);if(x&&Date.now()-x.t<60000&&/^\d+$/.test(x.id)&&typeof openMomo==='function'){setTimeout(function(){openMomo(+x.id);toPanel()},400);return true}}}catch(e){}
- try{var j=+sessionStorage.getItem('pxvJump');if(j){sessionStorage.removeItem('pxvJump');if(Date.now()-j<60000){setTimeout(function(){var f=$i('mw3x');if(f)try{f.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},700);return true}}}catch(e){}return false}
+ try{var j=+sessionStorage.getItem('pxvJump');if(j){sessionStorage.removeItem('pxvJump');if(Date.now()-j<60000){setTimeout(function(){sc($i('mw3x'))},900);return true}}}catch(e){}return false}
 function go(){var jumped=after();if(jumped)deep=false;build();btn();
  var last=null;setInterval(function(){var a=who();if(a!==last){last=a;if(a)S.viewOnly=false;kick(false)}else btn()},600);kick(false);
- var pk=$i('pick');if(pk)pk.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-id]');if(!b)return;try{if(typeof JM!=='undefined'&&JM)return}catch(x){}var p=$i('panel');if(!p)return;setTimeout(function(){var r=p.getBoundingClientRect();if(r.top>innerHeight*0.55){try{p.scrollIntoView({behavior:'smooth',block:'start'})}catch(x){p.scrollIntoView()}}},150)})}
+ var pk=$i('pick');if(pk)pk.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-id]');if(!b)return;try{if(typeof JM!=='undefined'&&JM)return}catch(x){}var p=$i('panel');if(!p)return;setTimeout(function(){var r=p.getBoundingClientRect();if(r.top>innerHeight*0.55)sc(p)},150)})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
