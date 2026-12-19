@@ -39,7 +39,7 @@
 #pxv .pxv-px span{display:block;margin-top:4px;font:400 9px/1.6 'Press Start 2P',monospace;color:#CCFF00}
 #pxv .pxv-more{font-size:12.5px;color:#9a8f80;margin-top:10px}
 #pxv .pxv-more a,#pxv .pxv-msg a{color:#E9B949}
-@media(max-width:420px){#pxv .pxv-nft,#pxv .pxv-nft img,#pxv .pxv-nft.wal i{width:80px}#pxv .pxv-nft img,#pxv .pxv-nft.wal i{height:80px}#pxv .pxv-px,#pxv .pxv-px img{width:80px}#pxv .pxv-px img{height:80px}#pxv .pxv-card{padding:12px}}
+@media(max-width:420px){#pxv .pxv-nft,#pxv .pxv-nft img,#pxv .pxv-nft.wal i{width:80px}#pxv .pxv-nft img,#pxv .pxv-nft.wal i{height:80px}#pxv .pxv-px,#pxv .pxv-px img{width:64px}#pxv .pxv-px img{height:64px}#pxv .pxv-px span{font-size:8px}#pxv .pxv-card{padding:12px}}
 .pxv-o{position:fixed;inset:0;z-index:2147483000;background:rgba(5,3,1,.86);display:flex;align-items:center;justify-content:center;padding:16px}
 .pxv-box{width:100%;max-width:380px;max-height:92vh;overflow:auto;background:#0B0907;border:2px solid #CCFF00;border-radius:18px;padding:16px;color:#f3ead8;font:400 14px/1.5 Inter,system-ui,sans-serif;text-align:center;box-sizing:border-box}
 .pxv-box img{width:100%;max-width:320px;aspect-ratio:1;image-rendering:pixelated;border:3px solid #f3ead8;border-radius:10px;background:#1a1307;display:block;margin:0 auto;box-sizing:border-box}
@@ -50,8 +50,8 @@
 .pxv-box .pxv-tr span b{color:#9a8f80;font-weight:500}
 .pxv-box .pxv-bb{display:flex;gap:10px;flex-wrap:wrap}
 .pxv-box .pxv-bb button,.pxv-box .pxv-bb a{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 130px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;font:800 14px Inter,sans-serif;padding:0 14px}
-.pxv-box .pxv-go{background:#E9B949;color:#1A1307}
-.pxv-box .pxv-x{border:1px solid #E9B949;color:#f3ead8}
+.pxv-box .pxv-bb .pxv-go{background:#E9B949;color:#1A1307}
+.pxv-box .pxv-bb .pxv-x{border:1px solid #E9B949;color:#f3ead8}
 </style><script id="pxView">(function(){
 if(window.__pxv)return;window.__pxv=1;
 var API='https://momowallet.app/pxview?w=',IMG='https://momowallet.app/pxi/',PXC='0x6a67f519a241d818c7ca88c018e1bbcefe3de65a',MM='0x2cfc8d1a8cdd573cf80b613275efe4b19c091ef4';
@@ -82,13 +82,13 @@ async function load(a,fresh){var my=++S.seq;S.busy=true;S.w=a;S.err='';msg('Chec
  if(my!==S.seq)return;S.busy=false;
  if(!d){msg('Could not check right now. The chain is busy. Tap the button to try again.',true);S.w=null;return}S.data=d;draw(d)}
 function pxTile(id,c,nid){return '<button type="button" class="pxv-px" data-px="'+E(id)+'" data-c="'+E(c||'')+'" data-id="'+E(nid||'')+'" aria-label="Pixel Momo #'+E(id)+'"><img src="'+IMG+E(id)+'.png" alt="" loading="lazy"><span>#'+E(id)+'</span></button>'}
-function draw(d){var rows=[],n=0,held=0,empty=0;
- if(d.wallet&&d.wallet.length){n+=d.wallet.length;rows.push('<div class="pxv-row"><div class="pxv-nft wal"><i>IN YOUR WALLET</i></div><div class="pxv-in"><div class="pxv-lab">Sitting right in the wallet</div><div class="pxv-pxs">'+d.wallet.map(function(id){return pxTile(id)}).join('')+'</div></div></div>')}
- (d.nfts||[]).forEach(function(x){if(!x.px||!x.px.length){empty++;return}held++;n+=x.px.length;var nm=nameOf(x.c)+' #'+x.id;
+function draw(d){var rows=[],n=0,held=0,empty=0,inS=0,inW=(d.wallet||[]).length,wrow='';
+ if(inW){n+=inW;wrow=('<div class="pxv-row"><div class="pxv-nft wal"><i>IN YOUR WALLET</i></div><div class="pxv-in"><div class="pxv-lab">Sitting right in the wallet</div><div class="pxv-pxs">'+d.wallet.map(function(id){return pxTile(id)}).join('')+'</div></div></div>')}
+ (d.nfts||[]).forEach(function(x){if(!x.px||!x.px.length){empty++;return}held++;n+=x.px.length;inS+=x.px.length;var nm=nameOf(x.c)+' #'+x.id;
   rows.push('<div class="pxv-row"><button type="button" class="pxv-nft" data-open="1" data-c="'+E(x.c)+'" data-id="'+E(x.id)+'"><img src="'+E(thumb(x.c,x.id))+'" alt="" loading="lazy"><span>'+E(nm)+'</span><em>Open Stash</em></button><div class="pxv-in"><div class="pxv-lab">Inside its Stash'+(x.live===false?' <b>· Stash not switched on yet</b>':'')+'</div><div class="pxv-pxs">'+x.px.map(function(id){return pxTile(id,x.c,x.id)}).join('')+'</div></div></div>')});
- var o=$i('pxvOut'),me=S.viewOnly?'This wallet':'You';
+ if(wrow)rows.push(wrow);var o=$i('pxvOut'),me=S.viewOnly?'This wallet':'You';
  if(!n){msg('No Pixel Momos found on this wallet. The drop hit MoneyMomos, partner NFTs and top holders on Dec 18. <a href="https://pixelmomos.moneymomos.com">What are Pixel Momos?</a>'+(d.partial?' The chain was slow, so tap the button to check again.':''),false,true);o.innerHTML='';return}
- msg(me+' got <b>'+n+' Pixel Momo'+(n===1?'':'s')+'</b>'+(held?' riding in '+held+' Stash'+(held===1?'':'es'):'')+'.',false,true);
+ msg(me+' got <b>'+n+' Pixel Momo'+(n===1?'':'s')+'</b>'+(inS&&inW?': '+inS+' riding in '+held+' Stash'+(held===1?'':'es')+', '+inW+' right in the wallet':inS?' riding in '+held+' Stash'+(held===1?'':'es'):' sitting right in the wallet')+'.',false,true);
  o.innerHTML='<p class="pxv-hint">Tap a Pixel Momo to see it big. Tap the NFT to open its Stash.</p><div class="pxv-rows">'+rows.join('')+'</div>'+(empty?'<div class="pxv-more">'+empty+' more NFT'+(empty===1?'':'s')+' in this wallet with no Pixel Momo inside.</div>':'')+(d.partial?'<div class="pxv-more">The chain was slow, so some Stashes may be missing. Tap the button above to check again.</div>':'')}
 function openStash(c,id){c=String(c||'').toLowerCase();id=String(id||'');if(!/^\d+$/.test(id))return;
  var mmv=$i('mw3mm');
@@ -102,7 +102,7 @@ function big(id,c,nid){id=String(id);if(!/^\d+$/.test(id))return;var o=document.
  function close(){document.removeEventListener('keydown',k,true);o.remove()}function k(e){if(e.key==='Escape')close()}
  o.addEventListener('click',function(e){if(e.target===o)close()});document.addEventListener('keydown',k,true);document.body.appendChild(o);
  o.querySelector('#pxvX').onclick=close;var g=o.querySelector('#pxvGo');if(g)g.onclick=function(){close();openStash(c,nid)};
- fetch('https://momowallet.app/px/'+PXC+'/'+id).then(function(r){return r.ok?r.json():null}).then(function(j){var t=o.querySelector('#pxvTr');if(!t||!j||!j.attributes)return;t.innerHTML=j.attributes.slice(0,8).map(function(a){return '<span><b>'+E(a.trait_type)+':</b> '+E(a.value)+'</span>'}).join('')}).catch(function(){})}
+ fetch('https://momowallet.app/pxview?meta='+id).then(function(r){return r.ok?r.json():null}).then(function(j){var t=o.querySelector('#pxvTr');if(!t||!j||!j.attributes)return;t.innerHTML=j.attributes.slice(0,8).map(function(a){return '<span><b>'+E(a.trait_type)+':</b> '+E(a.value)+'</span>'}).join('')}).catch(function(){})}
 function after(){try{var raw=sessionStorage.getItem('pxvOpen');if(raw){sessionStorage.removeItem('pxvOpen');var x=JSON.parse(raw);if(x&&Date.now()-x.t<60000&&/^\d+$/.test(x.id)&&typeof openMomo==='function'){setTimeout(function(){openMomo(+x.id);toPanel()},400);return true}}}catch(e){}
  try{var j=+sessionStorage.getItem('pxvJump');if(j){sessionStorage.removeItem('pxvJump');if(Date.now()-j<60000){setTimeout(function(){var f=$i('mw3x');if(f)try{f.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},700);return true}}}catch(e){}return false}
 function go(){var jumped=after();if(jumped)deep=false;build();btn();
