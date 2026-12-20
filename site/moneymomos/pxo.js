@@ -56,7 +56,7 @@ async function sellLinks(list,box){if(!box)return;var rows=await Promise.all(lis
  var m=me();box.innerHTML='<div class="pxo-lt">List for sale</div>'+rows.join('')+(list.length>1&&m?'<a class="pxo-all" href="https://opensea.io/'+m+'" target="_blank" rel="noopener">List them all at once on OpenSea (your profile, tap Select)</a>':'')+(list.length>12?'<div class="pxo-n">Showing 12. The rest are in your wallet too.</div>':'')}
 /* ---------- state ---------- */
 var S={key:null,sel:{},busy:false,msg:'',bad:false,done:null,init:{}};
-function css(){if(D.getElementById('pxoCss'))return;var s=D.createElement('style');s.id='pxoCss';s.textContent=
+function css(DD){DD=DD||D;if(DD.getElementById('pxoCss'))return;var s=DD.createElement('style');s.id='pxoCss';s.textContent=
 '.pxo{margin:12px 0;border:2px solid #E9B949;border-radius:16px;background:#130e07;padding:14px;color:#f3e6c4;font:400 14px/1.45 Inter,system-ui,sans-serif;text-align:left}'+
 '.pxo h4{margin:0 0 2px;font:800 17px Inter,system-ui,sans-serif;color:#ffd873;letter-spacing:0;text-transform:none}.pxo .pxo-d{margin:0 0 10px;color:#cbbf9f;font-size:13px}'+
 '.pxo-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;max-height:330px;overflow:auto;padding:2px}'+
@@ -71,8 +71,9 @@ function css(){if(D.getElementById('pxoCss'))return;var s=D.createElement('style
 '.pxo-o{margin-top:10px}.pxo-o summary{cursor:pointer;color:#cbbf9f;font-size:13px}.pxo-o div{display:flex;gap:8px;margin-top:8px}.pxo-o input{flex:1;min-width:0;height:44px;border-radius:10px;border:1px solid #3e2f15;background:#0d0a05;color:#f3e6c4;padding:0 10px;font:500 13px Inter,sans-serif}#pxo .pxo-o button{cursor:pointer!important;border:1px solid #E9B949!important;border-radius:10px!important;padding:0 14px!important;font-family:Inter,sans-serif!important;font-size:13px!important;font-weight:700!important;color:#f3e6c4!important;background:transparent!important;letter-spacing:0!important;text-transform:none!important;box-shadow:none!important;min-height:44px!important;width:auto!important}'+
 '.pxo-sell{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid #3e2f15}.pxo-sell b{flex:1 1 100%;font:700 13px Inter,sans-serif;color:#cbbf9f}'+
 '#pxo .pxo-sell a,#pxo .pxo-sl a{flex:1;min-height:42px;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;font:800 14px Inter,sans-serif;text-decoration:none;padding:0 10px}#pxo .pxo-om{background:#E9B949!important;color:#1A1307!important}#pxo .pxo-os{border:1px solid #E9B949!important;color:#f3e6c4!important;background:transparent!important}'+
+'#pxoArr{margin:12px 0;border:2px solid #9be37a;border-radius:16px;background:#0f1408;padding:12px;color:#f3e6c4;font:400 14px/1.45 Inter,system-ui,sans-serif;text-align:left}#pxoArr .pxo-ah{display:flex;justify-content:space-between;align-items:center;gap:8px}#pxoArr .pxo-ah b{font:800 16px Inter,sans-serif;color:#9be37a}#pxoArr .pxo-ah button{all:unset;cursor:pointer;color:#cbbf9f;font:600 13px Inter,sans-serif;text-decoration:underline}#pxoArr .pxo-ad{font-size:13px;color:#cbbf9f;margin:2px 0 6px}#pxoArr .pxo-sl a{flex:0 0 auto;min-height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;font:800 13px Inter,sans-serif;text-decoration:none;padding:0 10px}#pxoArr .pxo-om{background:#E9B949!important;color:#1A1307!important}#pxoArr .pxo-os{border:1px solid #E9B949!important;color:#f3e6c4!important;background:transparent!important}'+
 '.pxo-lt{font:800 14px Inter,sans-serif;color:#ffd873;margin:12px 0 6px}.pxo-sl{display:flex;align-items:center;gap:8px;margin-bottom:8px}.pxo-sl img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none;background:#2a1f10}.pxo-sl span{flex:2;min-width:0;font:600 13px Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pxo-sl a{flex:0 0 auto;min-height:36px;font-size:13px}.pxo-all{display:block;margin-top:6px;color:#ffd873;font:700 13px Inter,sans-serif}.pxo-n{font-size:12px;color:#9a8f80}';
-(D.head||D.documentElement).appendChild(s)}
+(DD.head||DD.documentElement).appendChild(s)}
 /* ---------- render ---------- */
 function mount(){try{var c=ctx(),a=anchor(),box=D.getElementById('pxo');
  if(!c||!a||!mine(c)){if(box)box.remove();return}
@@ -90,13 +91,25 @@ function draw(box,c){var L=items(c),m=me(),locked=c.until>Date.now()/1000,n=0;
  var steps=c.live?'':' (2 steps)';
  h+='<button type="button" class="pxo-go" id="pxoGo"'+(!n||S.busy||locked?' disabled':'')+'>'+(locked?'Stash locked until '+new Date(c.until*1000).toLocaleDateString():S.busy?'Working\u2026':n?'Send '+(n===1?'it':n===L.length&&n>1?'all '+n:n)+' to my wallet'+steps:'Pick something to send')+'</button>';
  h+='<div class="pxo-2"><button type="button" data-sell="om"'+(!n||S.busy||locked?' disabled':'')+'>Sell on Omnivein</button><button type="button" data-sell="os"'+(!n||S.busy||locked?' disabled':'')+'>Sell on OpenSea</button></div>';
- h+='<div class="pxo-h">Selling takes the picked NFTs out to your wallet first, then gives you the listing links.'+(c.live?'':' This Stash isn\u2019t switched on yet, so your wallet asks twice: switch it on, then send.')+'</div>';
+ h+='<div class="pxo-h">Selling takes the picked NFTs out to your wallet first. Then the page jumps to your wallet with the listing buttons.'+(c.live?'':' This Stash isn\u2019t switched on yet, so your wallet asks twice: switch it on, then send.')+'</div>';
  h+='<details class="pxo-o"><summary>Send to a different address instead</summary><div><input id="pxoTo" placeholder="0x\u2026" autocomplete="off" spellcheck="false"><button type="button" id="pxoTo2"'+(S.busy?' disabled':'')+'>Send</button></div></details>';
  h+='<div class="pxo-m'+(S.bad?' bad':S.done?' ok':'')+'" id="pxoM">'+S.msg+'</div><div id="pxoSell"></div>';
  var open=box.querySelector('.pxo-o')&&box.querySelector('.pxo-o').open,tv=box.querySelector('#pxoTo')&&box.querySelector('#pxoTo').value;
  box.innerHTML=h;if(open){box.querySelector('.pxo-o').open=true;box.querySelector('#pxoTo').value=tv||''}fixOm(box);if(S.done)sellLinks(S.done,box.querySelector('#pxoSell'))}
 function fixOm(box){box.querySelectorAll('a[data-om]').forEach(function(a){omUrl(a.getAttribute('data-om'),a.getAttribute('data-id')).then(function(u){if(u)a.href=u;else a.remove()})})}
 function say(t,bad,html){S.msg=html?t:E(t);S.bad=!!bad;var m=D.getElementById('pxoM');if(m){m.className='pxo-m'+(bad?' bad':'');m.innerHTML=S.msg}}
+function topW(){try{if(W.parent&&W.parent!==W&&W.parent.document)return W.parent}catch(e){}return W}
+function landed(c,sent,toMe){var T=topW(),TD=T.document;
+ try{if(T.loadOwned&&T.drawGrid)Promise.resolve(T.loadOwned()).then(function(){try{T.drawGrid();T.loadBulk&&T.loadBulk()}catch(e){}}).catch(function(){})}catch(e){}
+ try{var f=TD.getElementById('mw3if'),fw=f&&f.contentWindow;if(fw&&fw!==W&&typeof fw.loadMine==='function')fw.loadMine();else if(fw===W&&typeof loadMine==='function')loadMine()}catch(e){}
+ try{var pv=TD.getElementById('pxv');if(pv&&pv.classList.contains('open')){var pb=TD.getElementById('pxvConn');if(pb)setTimeout(function(){pb.click()},1500)}}catch(e){}
+ if(!toMe||!sent.length)return;
+ var mine=TD.getElementById('mwmine'),host=mine&&(mine.querySelector('.card')||mine);if(!host)return;css(TD);
+ var a=TD.getElementById('pxoArr');if(!a){a=TD.createElement('div');a.id='pxoArr'}var wm=TD.getElementById('wmsg');if(wm&&wm.parentNode===host)wm.insertAdjacentElement('afterend',a);else host.insertBefore(a,host.firstChild);
+ a.innerHTML='<div class="pxo-ah"><b>Just landed in your wallet</b><button type="button" id="pxoArrX">Hide</button></div><div class="pxo-ad">'+(sent.length===1?E(sent[0].name)+' came out of '+E(c.name)+'\u2019s Stash.':sent.length+' NFTs came out of '+E(c.name)+'\u2019s Stash.')+' List them for sale right here.</div><div id="pxoArrL"></div>';
+ TD.getElementById('pxoArrX').onclick=function(){a.remove()};
+ sellLinks(sent,TD.getElementById('pxoArrL')).then(function(){var h=TD.getElementById('pxoArrL');if(h){var t=h.querySelector('.pxo-lt');if(t)t.remove()}});
+ setTimeout(function(){try{var bar=TD.getElementById('mmbar'),off=(bar&&T.getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0)+10,y=Math.max(0,mine.getBoundingClientRect().top+T.scrollY-off);T.scrollTo({top:y,behavior:'smooth'})}catch(e){try{mine.scrollIntoView()}catch(x){}}},500)}
 /* ---------- actions ---------- */
 async function go(dest,sell){var c=ctx(),m=me();if(!c||!mine(c)||S.busy)return;var L=items(c).filter(function(x){return S.sel[x.k]});if(!L.length)return;
  dest=low(dest||m);if(!/^0x[0-9a-f]{40}$/.test(dest)){say('That address looks off. It starts with 0x and has 42 characters.',true);return}
@@ -116,11 +129,11 @@ mount();
   for(var g=0;g<G.length;g++){var data=callFor(c.stash,dest,G[g]),gas=await gasOf(m,c.stash,data,G[g].length);
    await wsend({to:c.stash,data:data,gas:gas},function(t){say(pre+(G.length>1?'Batch '+(g+1)+' of '+G.length+': ':'')+t)});sent=sent.concat(G[g])}
   sent.forEach(function(it){GONE[it.k]=Date.now();delete S.sel[it.k]});
-  if(S.key===key){S.done=dest===m?sent:null;S.msg=(sent.length===1?sent[0].name+' is':sent.length+' NFTs are')+(dest===m?' now in your wallet.':' sent to '+E(sh(dest))+'.')+(stuck.length?' Not moved: '+E(stuck.map(function(x){return x.name}).join(', '))+' (that collection blocks Stashes from sending it out).':'')+(sell&&dest===m?' Tap a button below to list.':'');S.bad=false}
+  if(S.key===key){S.done=null;S.msg=(sent.length===1?sent[0].name+' is':sent.length+' NFTs are')+(dest===m?' now in your wallet.':' sent to '+E(sh(dest))+'.')+(stuck.length?' Not moved: '+E(stuck.map(function(x){return x.name}).join(', '))+' (that collection blocks Stashes from sending it out).':'')+(dest===m?' They\u2019re at the top of the page under Your MoneyMomos and partner NFTs.':'');S.bad=false}
   try{W.mwAfterTx&&W.mwAfterTx()}catch(e){}
-  reload(c)}
+  reload(c);landed(c,sent,dest===m)}
  catch(e){if(S.key===key){S.msg=E(why(e));S.bad=true}}
- finally{S.busy=false;mount();var sl=D.getElementById('pxoSell');if(sell&&sl)try{sl.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}}
+ finally{S.busy=false;mount()}}
 D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#pxo button,#pxo a[data-om]');if(!b)return;
  if(b.matches('a[data-om]')){if(b.getAttribute('href')==='#')e.preventDefault();return}
  e.preventDefault();if(S.busy)return;
@@ -134,7 +147,7 @@ if(MAIN){var r0=render;render=async function(){var x=await r0.apply(this,argumen
  var d0=drawHold;drawHold=function(){var x=d0.apply(this,arguments);mount();return x}}
 else{var d1=drawDet;drawDet=function(){var x=d1.apply(this,arguments);mount();return x}}
 var lastMe=me();setInterval(function(){var m=me();if(m!==lastMe){lastMe=m;mount()}},1000);
-W.__pxoDbg={callFor:callFor,sim:sim,items:items,ctx:ctx,mine:mine};
+W.__pxoDbg={callFor:callFor,sim:sim,items:items,ctx:ctx,mine:mine,landed:landed};
 mount();
 }
 __pxoBoot();
