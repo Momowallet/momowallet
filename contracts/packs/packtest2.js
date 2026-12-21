@@ -26,8 +26,8 @@ const send=(s,from,id,data)=>b.connect(s)['safeTransferFrom(address,address,uint
 const st=async id=>Number((await v.packState(BA,id))[0]);const rnd=async id=>(await v.packState(BA,id))[2];
 const inStash=async id=>{const s=await b.account(id);let c=0;for(let i=10;i<60;i++)if(await own(i)===s)c++;return c};
 // guards
-await rv(v.createDrop.staticCall(BA,[1],0,false),'1 to 10','perPack 0 rejected');
-await rv(v.createDrop.staticCall(BA,[1],11,false),'1 to 10','perPack 11 rejected');
+await rv(v.createDrop.staticCall(BA,[1],0,false),'1 to 25','perPack 0 rejected');
+await rv(v.createDrop.staticCall(BA,[1],26,false),'1 to 25','perPack 26 rejected');
 await rv(v.connect(B).createDrop.staticCall(BA,[1],1,false),'hold every pack','must hold packs');
 const other=await dep('MockNFT',A);await W(await other.mint(A.address,1));
 await rv(other['safeTransferFrom(address,address,uint256)'].staticCall(A.address,V,1),'not a pack','random NFT cannot be sent to the vault');
@@ -161,4 +161,54 @@ const v0=await dep('MomoPackVault2',A,BA,ethers.ZeroAddress);const dAddr=await v
 ok(dAddr!==ethers.ZeroAddress&&(await p.getCode(dAddr)).length>1000,'vault with 0 deploys its own drand checker');
 const dv=new ethers.Contract(dAddr,O.MomoDrandVerifier.abi,p);ok((await dv.CHAIN_HASH()).toLowerCase()==='0x52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971','checker is drand quicknet');
 const [okShort]=await dv.randomnessIfValid(1,'0x1234');ok(okShort===false,'checker rejects a bad-length signature');
+{
+// ---- ERC-20 token prizes + 25 per pack ----
+const MAXU=ethers.MaxUint256;const T20=(c,a)=>({c,id:MAXU,amt:a});
+const E=n=>ethers.parseUnits(String(n),18);
+const tz1=await dep('MockToken',A);const T1=await tz1.getAddress();await W(await tz1.approve(V,MAXU));
+ok(Number(await v.MAX_PER_PACK())===25,'max 25 NFTs/prizes per pack');
+await mintB(b,A,2);const Q0=Number(await b.totalSupply())-1;
+await W(await v.createDrop(BA,[Q0,Q0+1],2,false));const DT=Number(await v.dropCount())-1;
+await W(await v.addItems(DT,[T20(T1,E(500)),T20(T1,E(100)),it(45),it(46)]));
+ok((await tz1.balanceOf(V))===E(600),'token prizes moved into the vault');
+await W(await v.seal(DT,0,ethers.ZeroHash,0));
+await W(await send(A,A.address,Q0));await W(await v.finishOpen(BA,Q0,sigFor(await rnd(Q0))));
+await W(await send(A,A.address,Q0+1));await W(await v.finishOpen(BA,Q0+1,sigFor(await rnd(Q0+1))));
+const s0=await b.account(Q0),s1=await b.account(Q0+1);
+const tok=(await tz1.balanceOf(s0))+(await tz1.balanceOf(s1));const nfts=[await own(45),await own(46)].filter(x=>x===s0||x===s1).length;
+ok(tok===E(600)&&nfts===2&&(await tz1.balanceOf(V))===0n,'tokens and NFTs delivered into the opened packs ('+ethers.formatUnits(await tz1.balanceOf(s0))+' + '+ethers.formatUnits(await tz1.balanceOf(s1))+')');
+ok(await b.ownerOf(Q0)===A.address&&await b.ownerOf(Q0+1)===A.address,'packs came back to the holder');
+// fee-on-transfer refused
+const ft=await dep('FeeToken',A);const FT=await ft.getAddress();await W(await ft.approve(V,MAXU));
+await mintB(b,A,1);const Q2=Number(await b.totalSupply());await W(await v.createDrop(BA,[Q2],1,false));const DF=Number(await v.dropCount())-1;
+await rv(v.addItems.staticCall(DF,[T20(FT,E(10))]),'prize did not arrive','fee-on-transfer token refused');
+await rv(v.addItems.staticCall(DF,[T20(T1,0n)]),'','zero token amount refused');
+// token with no return value (USDT style) works
+const nr=await dep('NoRetToken',A);const NR=await nr.getAddress();await W(await nr.approve(V,MAXU));
+await W(await v.addItems(DF,[T20(NR,E(7))]));await W(await v.seal(DF,0,ethers.ZeroHash,0));
+await W(await send(A,A.address,Q2));await W(await v.finishOpen(BA,Q2,sigFor(await rnd(Q2))));
+ok((await nr.balanceOf(await b.account(Q2)))===E(7),'no-return-value token delivered');
+// token that refuses delivery: kept for claim, nothing lost
+const bt=await dep('BlockToken',A);const BT=await bt.getAddress();await W(await bt.approve(V,MAXU));
+await mintB(b,A,1);const Q3=Number(await b.totalSupply());await W(await v.createDrop(BA,[Q3],1,false));const DB=Number(await v.dropCount())-1;
+await W(await v.addItems(DB,[T20(BT,E(3))]));await W(await v.seal(DB,0,ethers.ZeroHash,0));
+const s3=await b.account(Q3);await W(await bt.setBlocked(s3));
+await W(await send(A,A.address,Q3));await W(await v.finishOpen(BA,Q3,sigFor(await rnd(Q3))));
+ok(await b.ownerOf(Q3)===A.address&&(await v.owed1155(BT,MAXU,A.address))===E(3),'refused token: pack still comes back, amount kept for claim');
+await rv(v.connect(B).claim.staticCall([T20(BT,E(3))],A.address,B.address),'not yours','stranger cannot claim tokens');
+await W(await v.claim([T20(BT,E(3))],A.address,A.address));ok((await bt.balanceOf(V))===0n&&(await v.owed1155(BT,MAXU,A.address))===0n,'pack holder claims the tokens');
+// cancel returns tokens
+await mintB(b,A,1);const Q4=Number(await b.totalSupply());await W(await v.createDrop(BA,[Q4],1,false));const DC=Number(await v.dropCount())-1;
+const bef0=await tz1.balanceOf(A.address);await W(await v.addItems(DC,[T20(T1,E(9))]));await W(await v.cancel(DC,[Q4]));
+ok((await tz1.balanceOf(A.address))===bef0,'cancel before seal returns tokens');
+// 25 prizes in one pack: gas check
+for(let i=200;i<224;i++)await W(await nft.mint(A.address,i));
+await mintB(b,A,1);const Q5=Number(await b.totalSupply());await W(await v.createDrop(BA,[Q5],25,false));const D25=Number(await v.dropCount())-1;
+const items25=[];for(let i=200;i<224;i++)items25.push(it(i));items25.push(T20(T1,E(1)));
+await W(await v.addItems(D25,items25));await W(await v.seal(D25,0,ethers.ZeroHash,0));
+await W(await send(A,A.address,Q5));const rc25=await W(await v.finishOpen(BA,Q5,sigFor(await rnd(Q5)),{gasLimit:24000000}));
+let c25=0;const s5=await b.account(Q5);for(let i=200;i<224;i++)if(await own(i)===s5)c25++;
+ok(c25===24&&(await tz1.balanceOf(s5))===E(1),'25-prize pack delivered in full');
+ok(rc25.gasUsed<16000000n,'25-prize open gas '+rc25.gasUsed+' (< 16M, RPC cap 25M)');
+}
 console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(2)});

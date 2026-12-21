@@ -3,6 +3,7 @@ pragma solidity 0.8.24;
 
 import {IERC721} from "@openzeppelin/contracts@5.0.2/token/ERC721/IERC721.sol";
 import {IERC1155} from "@openzeppelin/contracts@5.0.2/token/ERC1155/IERC1155.sol";
+import {IERC20} from "@openzeppelin/contracts@5.0.2/token/ERC20/IERC20.sol";
 import {IERC721Receiver} from "@openzeppelin/contracts@5.0.2/token/ERC721/IERC721Receiver.sol";
 import {ERC1155Holder} from "@openzeppelin/contracts@5.0.2/token/ERC1155/utils/ERC1155Holder.sol";
 import {MerkleProof} from "@openzeppelin/contracts@5.0.2/utils/cryptography/MerkleProof.sol";
@@ -49,7 +50,7 @@ interface IDrandVerifier {
 contract MomoPackVault2 is IERC721Receiver, ERC1155Holder, ReentrancyGuard, Ownable2Step {
     IArbSys internal constant ARB = IArbSys(address(100));
 
-    uint256 public constant MAX_PER_PACK = 10;
+    uint256 public constant MAX_PER_PACK = 25;
     uint256 public constant MAX_BATCH = 200;
     uint256 public constant MIN_REVEAL_WAIT = 1 days;
     uint256 public constant MAX_REVEAL_WAIT = 365 days;
@@ -75,8 +76,11 @@ contract MomoPackVault2 is IERC721Receiver, ERC1155Holder, ReentrancyGuard, Owna
     struct Item {
         address c;
         uint256 id;
-        uint256 amt; // 0 = ERC-721, otherwise ERC-1155 amount
+        uint256 amt; // 0 = ERC-721, otherwise ERC-1155 amount (or ERC-20 amount when id == TOKEN)
     }
+
+    /// @notice An Item whose id is TOKEN is an ERC-20 prize: `c` is the token, `amt` the amount.
+    uint256 public constant TOKEN = type(uint256).max;
 
     struct Drop {
         address creator;
@@ -147,7 +151,7 @@ contract MomoPackVault2 is IERC721Receiver, ERC1155Holder, ReentrancyGuard, Owna
         returns (uint256 dropId)
     {
         require(binderOk[binder], "Binder collection not allowed");
-        require(perPack > 0 && perPack <= MAX_PER_PACK, "1 to 10 per pack");
+        require(perPack > 0 && perPack <= MAX_PER_PACK, "1 to 25 per pack");
         dropId = _drops.length;
         _drops.push();
         Drop storage d = _drops[dropId];
@@ -191,6 +195,11 @@ contract MomoPackVault2 is IERC721Receiver, ERC1155Holder, ReentrancyGuard, Owna
                 IERC721(it.c).transferFrom(msg.sender, address(this), it.id);
                 require(IERC721(it.c).ownerOf(it.id) == address(this), "prize did not arrive");
                 if (owed721[it.c][it.id] != address(0)) delete owed721[it.c][it.id]; // stale claim
+            } else if (it.id == TOKEN) {
+                // ERC-20 prize. The full amount must arrive (fee-on-transfer tokens are refused).
+                uint256 b0 = IERC20(it.c).balanceOf(address(this));
+                _call20(it.c, abi.encodeCall(IERC20.transferFrom, (msg.sender, address(this), it.amt)));
+                require(IERC20(it.c).balanceOf(address(this)) == b0 + it.amt, "prize did not arrive");
             } else {
                 uint256 before = IERC1155(it.c).balanceOf(address(this), it.id);
                 IERC1155(it.c).safeTransferFrom(msg.sender, address(this), it.id, it.amt, "");
@@ -448,12 +457,25 @@ contract MomoPackVault2 is IERC721Receiver, ERC1155Holder, ReentrancyGuard, Owna
                 owed721[it.c][it.id] = claimer;
                 emit Owed(claimer, it.c, it.id, 0);
             }
+        } else if (it.id == TOKEN) {
+            (bool ok, bytes memory ret) = it.c.call{gas: SEND_GAS}(abi.encodeCall(IERC20.transfer, (to, it.amt)));
+            if (!ok || (ret.length != 0 && (ret.length != 32 || abi.decode(ret, (uint256)) != 1)) || (ret.length == 0 && it.c.code.length == 0)) {
+                owed1155[it.c][TOKEN][claimer] += it.amt;
+                emit Owed(claimer, it.c, TOKEN, it.amt);
+            }
         } else {
             try IERC1155(it.c).safeTransferFrom{gas: SEND_GAS}(address(this), to, it.id, it.amt, "") {} catch {
                 owed1155[it.c][it.id][claimer] += it.amt;
                 emit Owed(claimer, it.c, it.id, it.amt);
             }
         }
+    }
+
+    /// @dev ERC-20 call that accepts tokens returning true or nothing, and reverts otherwise.
+    function _call20(address t, bytes memory data) internal {
+        require(t.code.length > 0, "not a token");
+        (bool ok, bytes memory ret) = t.call(data);
+        require(ok && (ret.length == 0 || (ret.length == 32 && abi.decode(ret, (uint256)) == 1)), "token transfer failed");
     }
 
     /// @notice Collect things the vault could not hand over earlier (see owed721 / owed1155).
@@ -471,7 +493,8 @@ contract MomoPackVault2 is IERC721Receiver, ERC1155Holder, ReentrancyGuard, Owna
             } else {
                 require(owed1155[it.c][it.id][who] >= it.amt, "not yours to claim");
                 owed1155[it.c][it.id][who] -= it.amt;
-                IERC1155(it.c).safeTransferFrom(address(this), to, it.id, it.amt, "");
+                if (it.id == TOKEN) _call20(it.c, abi.encodeCall(IERC20.transfer, (to, it.amt)));
+                else IERC1155(it.c).safeTransferFrom(address(this), to, it.id, it.amt, "");
             }
             emit Claimed(who, it.c, it.id, it.amt, to);
         }
