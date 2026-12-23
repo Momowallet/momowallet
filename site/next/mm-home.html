@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>MoneyMomos · Welcome to SteamVille</title>
+<meta name="theme-color" content="#060504">
+<link rel="icon" type="image/png" sizes="32x32" href="https://moneymomos.com/assets/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060504;--card:#0f0c08;--card2:#15110b;--line:rgba(242,196,90,.14);--line2:rgba(242,196,90,.3);--g1:#f7dc8a;--g2:#e9b949;--g3:#b9862a;--t:#f4ecdc;--m:#a99b80;--d:#7d735f;--ok:#8be39b;--r:20px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--t);font:400 16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;margin:0;line-height:1.08;letter-spacing:.01em}
+.foil{background:linear-gradient(100deg,#b9862a 0%,#f7dc8a 28%,#e9b949 48%,#fff2c4 62%,#c9962f 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:2px solid var(--g1);outline-offset:3px;border-radius:8px}
+
+/* header */
+.top{position:sticky;top:0;z-index:50;background:rgba(6,5,4,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .in{display:flex;align-items:center;gap:8px;height:64px}
+.brand{margin-right:auto;display:flex;align-items:center}
+.brand img{height:18px;width:auto}
+.links{display:none;align-items:center;gap:4px}
+.links a,.links button{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:999px;border:0;background:none;font:600 14px/1 Inter,sans-serif;color:#d9ccb2}
+.links a:hover,.links button:hover{color:var(--g1);background:rgba(233,185,73,.07)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 26px;border-radius:999px;border:1px solid transparent;font:700 15px/1 Inter,sans-serif;white-space:nowrap;transition:transform .15s,box-shadow .15s,background .15s,border-color .15s}
+.btn.gold{background:linear-gradient(180deg,#f7dc8a,#d9a53a);color:#1b1306;box-shadow:0 8px 26px rgba(233,185,73,.22),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.gold:hover{transform:translateY(-1px);box-shadow:0 12px 34px rgba(233,185,73,.34),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.ghost{border-color:var(--line2);color:var(--t)}
+.btn.ghost:hover{border-color:var(--g2);background:rgba(233,185,73,.06)}
+.btn.sm{height:40px;padding:0 18px;font-size:14px}
+.menub{width:40px;height:40px;border-radius:999px;border:1px solid var(--line2);background:none;display:inline-flex;align-items:center;justify-content:center;color:var(--g1)}
+.more{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 10px);width:280px;background:#120e09;border:1px solid var(--line2);border-radius:18px;padding:6px;box-shadow:0 24px 60px rgba(0,0,0,.6);display:flex;flex-direction:column}
+.menu[hidden]{display:none}
+.menu a{display:block;height:auto;padding:11px 14px;border-radius:12px;font:600 15px/1.25 Inter,sans-serif;color:var(--t)}
+.menu a small{display:block;margin-top:2px;font-weight:400;font-size:13px;color:var(--m)}
+.menu a:hover{background:rgba(233,185,73,.08);color:var(--t)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 8px}
+.menu .only-m{display:block}
+
+/* hero */
+.hero{padding:44px 0 8px;text-align:center}
+.chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid var(--line2);background:rgba(233,185,73,.05);font:500 13.5px/1.3 Inter,sans-serif;color:var(--t);text-align:left}
+.chip b{flex:none;font:700 10.5px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:var(--g2);color:#1b1306;border-radius:999px;padding:5px 8px}
+.chip i{font-style:normal;color:var(--g1)}
+.hero h1{margin-top:26px;font-size:clamp(44px,12vw,104px);font-weight:900;letter-spacing:.005em}
+.hero h1 .w{color:#fff}
+.tag{margin:14px 0 0;font:600 clamp(15px,3.6vw,20px)/1.3 Cinzel,Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#e6d9bb}
+.lede{margin:16px auto 0;max-width:34em;color:var(--m);font-size:clamp(15.5px,3.8vw,18px)}
+.ctas{margin-top:28px;display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.lineup{margin-top:36px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
+.lineup img{width:100%;aspect-ratio:1672/420;object-fit:cover;object-position:50% 78%}
+.stats{margin-top:14px;display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.stat{background:var(--bg);padding:18px 10px;text-align:center}
+.stat .v{font:700 clamp(24px,6vw,32px)/1 Cinzel,Georgia,serif;color:var(--g1)}
+.stat .l{margin-top:6px;font-size:12.5px;color:var(--m)}
+
+/* sections */
+section{padding:64px 0 0}
+.eyebrow{font:700 12px/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--g2)}
+.shead{margin-bottom:22px}
+.shead h2{margin-top:12px;font-size:clamp(28px,6.4vw,44px)}
+.shead p{margin:12px 0 0;color:var(--m);max-width:38em}
+
+/* the three moves */
+.moves{display:grid;gap:12px}
+.move{position:relative;display:flex;flex-direction:column;gap:6px;padding:22px 20px 20px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);transition:border-color .2s,transform .2s,background .2s}
+.move:hover{border-color:var(--line2);background:var(--card2);transform:translateY(-2px)}
+.move .n{font:700 12px/1 Inter,sans-serif;letter-spacing:.16em;color:var(--d)}
+.move h3{margin-top:8px;font-size:24px;color:#fff}
+.move p{margin:2px 0 0;color:var(--m);font-size:15px;line-height:1.5}
+.move .go{margin-top:14px;display:inline-flex;align-items:center;gap:8px;font:700 14.5px/1 Inter,sans-serif;color:var(--g1)}
+.move .go svg{transition:transform .2s}.move:hover .go svg{transform:translateX(3px)}
+.live{display:inline-flex;align-items:center;gap:7px;margin-top:10px;font:600 12.5px/1 Inter,sans-serif;color:#cfe9d3}
+.live:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.live:empty{display:none}
+
+/* places */
+.places{display:grid;gap:10px}
+.place{display:flex;align-items:center;gap:14px;padding:10px 16px 10px 10px;border-radius:16px;background:var(--card);border:1px solid var(--line);transition:border-color .2s,background .2s}
+a.place:hover{border-color:var(--line2);background:var(--card2)}
+.place .th{flex:none;width:64px;height:64px;border-radius:12px;background:#1a140c center/cover no-repeat}
+.place .th.px{background-color:#ccff00;image-rendering:pixelated}
+.place b{display:block;font:700 16.5px/1.25 Cinzel,Georgia,serif;color:#fff;letter-spacing:.01em}
+.place span{display:block;font-size:14px;color:var(--m);line-height:1.4;margin-top:2px}
+.place .ar{margin-left:auto;flex:none;color:var(--g1)}
+.place.soon{opacity:.55}
+.place.soon .ar{font:700 11px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--m);border:1px solid var(--line2);border-radius:999px;padding:6px 9px}
+
+/* ranks */
+.ranks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.rk{padding:14px 10px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:center}
+.rk img{width:100%;max-width:132px;margin:0 auto;aspect-ratio:1;object-fit:contain}
+.rk .nm{margin-top:8px;font:700 17px/1.2 Cinzel,Georgia,serif;color:#fff}
+.rk .ct{font-size:13px;color:var(--m);margin-top:2px}
+.rk .dg{display:inline-block;margin-top:10px;font:600 12.5px/1 Inter,sans-serif;color:var(--g1);border:1px solid var(--line2);border-radius:999px;padding:6px 10px;white-space:nowrap}
+.rk.elite{border-color:var(--line2);background:linear-gradient(180deg,rgba(233,185,73,.1),var(--card))}
+.fine{margin:16px 0 0;font-size:13.5px;line-height:1.55;color:var(--d);max-width:60em}
+.fine a{color:var(--g2);text-decoration:underline;text-underline-offset:3px}
+
+/* footer */
+footer{margin-top:72px;border-top:1px solid var(--line);padding:32px 0 8px}
+.fin{display:flex;flex-direction:column;gap:22px}
+.fin img{height:16px;width:auto}
+.ca{display:inline-flex;align-items:center;gap:10px;margin-top:12px;padding:6px 6px 6px 14px;border:1px solid var(--line);border-radius:999px;font:500 13px/1 ui-monospace,Menlo,monospace;color:var(--m)}
+.ca button{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:none;font:600 12.5px/1 Inter,sans-serif;color:var(--g1)}
+.flinks{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14.5px;color:#d9ccb2}
+.flinks a:hover{color:var(--g1)}
+.legal{max-width:880px;margin:26px auto 0;padding:20px 16px 30px;text-align:center;font-size:12px;line-height:1.6;color:#8A8070;border-top:1px solid var(--line)}
+
+@media(min-width:720px){
+  .wrap{padding:0 32px}
+  .top .in{height:72px}.brand img{height:20px}
+  .hero{padding-top:72px}
+  .ctas{flex-direction:row;justify-content:center}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .moves{grid-template-columns:repeat(3,1fr);gap:16px}
+  .move{padding:28px 26px 26px}
+  .places{grid-template-columns:repeat(2,1fr);gap:12px}
+  .ranks{grid-template-columns:repeat(3,1fr)}
+  section{padding-top:96px}
+  .fin{flex-direction:row;justify-content:space-between;align-items:flex-end}
+}
+@media(min-width:980px){
+  .links{display:flex}
+  .menu .only-m{display:none}
+  .ranks{grid-template-columns:repeat(6,1fr)}
+  .places{grid-template-columns:repeat(3,1fr)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.move,.move .go svg{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap in">
+  <a class="brand" href="https://moneymomos.com/" aria-label="MoneyMomos home"><img src="https://moneymomos.com/assets/img/820188fdcb34.png" alt="MoneyMomos"></a>
+  <nav class="links" aria-label="SteamVille">
+    <a href="https://momowallet.moneymomos.com">MomoWallet</a>
+    <a href="https://jail.moneymomos.com">Jail</a>
+    <a href="https://elitecompound.moneymomos.com">Elites</a>
+  </nav>
+  <a class="btn gold sm" href="https://opensea.io/collection/moneymomosreal" target="_blank" rel="noopener">Get a Momo</a>
+  <div class="more">
+    <button class="menub" id="menuB" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="menu" id="menu" hidden>
+      <a class="only-m" href="https://momowallet.moneymomos.com">MomoWallet<small>Open your Momo's Stash</small></a>
+      <a class="only-m" href="https://jail.moneymomos.com">SteamVille Jail<small>Do the time, stack $DOUGH</small></a>
+      <a class="only-m" href="https://elitecompound.moneymomos.com">The Elite Compound<small>View the 100 Elites</small></a>
+      <a href="https://momowallet.app/?bind=1">Make a Pack<small>Bind your crew into one NFT</small></a>
+      <a href="https://bossacademy.moneymomos.com">Boss Academy<small>Upgrade your MoneyMomo</small></a>
+      <a href="https://council.moneymomos.com">The Council<small>Bring a proposal</small></a>
+      <a href="https://pixelmomos.moneymomos.com">Pixel Momos<small>10,000 pixel Thugs</small></a>
+      <hr>
+      <a href="https://jail.moneymomos.com/bigsteamers">The Big Steamers<small>Top 100 by $DOUGH</small></a>
+    </div>
+  </div>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <a class="chip" href="https://freepixel.moneymomos.com"><b>New</b>Make a Pack, get a free Pixel Momo <i aria-hidden="true">&rarr;</i></a>
+  <h1><span class="foil">Money</span><span class="w">Momos</span></h1>
+  <p class="tag">Every momo starts at the bottom.</p>
+  <p class="lede">First hybrid NFT collection on Robinhood Chain. 3,233 MoneyMomos in 5 ranks plus 100 hand-drawn Elites. Every one is a wallet.</p>
+  <div class="ctas">
+    <a class="btn gold" href="https://opensea.io/collection/moneymomosreal" target="_blank" rel="noopener">Get a MoneyMomo</a>
+    <a class="btn ghost" href="#moves">I already hold one</a>
+  </div>
+  <div class="lineup"><img src="https://moneymomos.com/assets/img/0f9375e3263f.jpg" alt="The MoneyMomos ranks, from Thug to Elite" width="1672" height="420"></div>
+  <div class="stats">
+    <div class="stat"><div class="v">3,333</div><div class="l">Minted out</div></div>
+    <div class="stat"><div class="v">100</div><div class="l">Hand-drawn Elites</div></div>
+    <div class="stat"><div class="v" id="jailN">&ndash;</div><div class="l">NFTs locked up in Jail</div></div>
+    <div class="stat"><div class="v" id="deadN">&ndash;</div><div class="l">Dead Homies. RIP</div></div>
+  </div>
+</div></div>
+
+<section id="moves"><div class="wrap">
+  <div class="shead"><div class="eyebrow">Got a Momo?</div><h2>Put it <span class="foil">to work.</span></h2><p>Three moves. Your MoneyMomos and other NFTs never leave your wallet.</p></div>
+  <div class="moves">
+    <a class="move" href="https://momowallet.moneymomos.com">
+      <span class="n">01</span><h3>Open its Stash</h3>
+      <p>Every MoneyMomo and other NFT is a wallet. Load it with tokens and NFTs. Flip it and the whole bag rides with it.</p>
+      <span class="go">Open MomoWallet <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="move" href="https://jail.moneymomos.com">
+      <span class="n">02</span><h3>Do the Time</h3>
+      <p>Lock it in SteamVille Jail and stack $DOUGH every day. Bigger rank, bigger cut.</p>
+      <span class="live" id="jailBadge"></span>
+      <span class="go">Go to Jail <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="move" href="https://momowallet.app/?bind=1">
+      <span class="n">03</span><h3>Make a Pack</h3>
+      <p>Bind your crew into one NFT and move it in one sale. Every new Pack with 2+ NFTs earns a free Pixel Momo.</p>
+      <span class="go">Make a Pack <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+  </div>
+</div></section>
+
+<section id="steamville"><div class="wrap">
+  <div class="shead"><div class="eyebrow">SteamVille</div><h2>Around <span class="foil">the block.</span></h2></div>
+  <div class="places">
+    <a class="place" href="https://elitecompound.moneymomos.com"><span class="th" style="background-image:url(https://moneymomos.com/assets/img/2824abc33692.jpg)"></span><div><b>The Elite Compound</b><span>View the 100 hand-drawn Elites</span></div><span class="ar" aria-hidden="true">&rarr;</span></a>
+    <a class="place" href="https://bossacademy.moneymomos.com"><span class="th" style="background-image:url(https://moneymomos.com/assets/img/bossacademy_banner.jpg)"></span><div><b>Boss Academy</b><span>Upgrade your MoneyMomo</span></div><span class="ar" aria-hidden="true">&rarr;</span></a>
+    <a class="place" href="https://council.moneymomos.com"><span class="th" style="background-image:url(https://moneymomos.com/assets/img/council_room.jpg)"></span><div><b>The Council</b><span>Bring a proposal</span></div><span class="ar" aria-hidden="true">&rarr;</span></a>
+    <a class="place" href="https://pixelmomos.moneymomos.com"><span class="th px" style="background-image:url(https://pixelmomos.pages.dev/2993.png)"></span><div><b>Pixel Momos</b><span>10,000 pixel Thugs. They got a job coming.</span></div><span class="ar" aria-hidden="true">&rarr;</span></a>
+    <a class="place" href="https://jail.moneymomos.com/bigsteamers"><span class="th" style="background-image:url(https://moneymomos.com/assets/img/7e87e835a98f.jpg)"></span><div><b>The Big Steamers</b><span>Top 100 by $DOUGH</span></div><span class="ar" aria-hidden="true">&rarr;</span></a>
+    <div class="place soon" aria-disabled="true"><span class="th" style="background-image:url(https://newblood.pages.dev/img/newblood-card.jpg)"></span><div><b>New Blood</b><span>MoneyMomos: New Blood</span></div><span class="ar">Soon</span></div>
+  </div>
+</div></section>
+
+<section id="ranks"><div class="wrap">
+  <div class="shead"><div class="eyebrow">Ranks</div><h2>From Thug <span class="foil">to El Jefe.</span></h2><p>Higher ranks are rarer and steam up more $DOUGH a day in Jail.</p></div>
+  <div class="ranks">
+    <div class="rk"><img src="https://moneymomos.com/assets/img/2f9fb5c371fa.png" alt="" loading="lazy"><div class="nm">Thug</div><div class="ct">1,283 Momos</div><span class="dg">10 $DOUGH / day</span></div>
+    <div class="rk"><img src="https://moneymomos.com/assets/img/bf86dc1ce091.png" alt="" loading="lazy"><div class="nm">Gangster</div><div class="ct">883 Momos</div><span class="dg">20 $DOUGH / day</span></div>
+    <div class="rk"><img src="https://moneymomos.com/assets/img/211684da6aa8.png" alt="" loading="lazy"><div class="nm">Baller</div><div class="ct">552 Momos</div><span class="dg">30 $DOUGH / day</span></div>
+    <div class="rk"><img src="https://moneymomos.com/assets/img/ba465dc8b496.png" alt="" loading="lazy"><div class="nm">Capo</div><div class="ct">368 Momos</div><span class="dg">40 $DOUGH / day</span></div>
+    <div class="rk"><img src="https://moneymomos.com/assets/img/0b7c0e7a89b9.png" alt="" loading="lazy"><div class="nm">El Jefe</div><div class="ct">147 Momos</div><span class="dg">100 $DOUGH / day</span></div>
+    <div class="rk elite"><img src="https://moneymomos.com/assets/img/f8301882f9fc.png" alt="" loading="lazy"><div class="nm">Elite</div><div class="ct">100 hand-drawn</div><span class="dg">200 $DOUGH / day</span></div>
+  </div>
+  <p class="fine">$DOUGH is a point balance tracked by MoneyMomos, not a token. Elite holders receive artist-signed physical copies.</p>
+  <p class="fine">50% of trading fees are split with our homies at <a href="https://vamps.wtf" target="_blank" rel="noopener">Vamps.wtf</a> for the Bloodbath. The other 50% will be distributed to $DOUGH holders proportionally.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="fin">
+    <div><a href="https://moneymomos.com/"><img src="https://moneymomos.com/assets/img/820188fdcb34.png" alt="MoneyMomos"></a><div class="ca"><span id="ca">0x2cFc&hellip;1ef4</span><button id="copy" type="button">Copy</button></div></div>
+    <nav class="flinks" aria-label="Footer">
+      <a href="https://momowallet.moneymomos.com">MomoWallet</a><a href="https://jail.moneymomos.com">Jail</a><a href="https://elitecompound.moneymomos.com">Elites</a><a href="https://bossacademy.moneymomos.com">Boss Academy</a><a href="https://council.moneymomos.com">The Council</a><a href="https://opensea.io/collection/moneymomosreal" target="_blank" rel="noopener">Trade</a><a href="https://robinhoodchain.blockscout.com/token/0x2cFc8D1a8CDd573CF80B613275Efe4B19C091ef4" target="_blank" rel="noopener">Explorer &nearr;</a>
+    </nav>
+  </div>
+</div>
+<div class="legal">&copy; 2026 MoneyMomos. All rights reserved. MoneyMomos&trade;, MomoWallet&trade;, the MoneyMomos logo and all MoneyMomos characters and artwork are trademarks of MoneyMomos. Other collection names, logos and NFTs shown belong to their respective owners and are used for identification only. Nothing on this site is financial advice. NFTs and crypto tokens are risky and can lose all value.</div>
+</footer>
+
+<script>
+(function(){
+var CA="0x2cFc8D1a8CDd573CF80B613275Efe4B19C091ef4";
+var b=document.getElementById('menuB'),m=document.getElementById('menu');
+function set(o){m.hidden=!o;b.setAttribute('aria-expanded',o?'true':'false')}
+b.addEventListener('click',function(e){e.stopPropagation();set(m.hidden)});
+document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target))set(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
+document.getElementById('copy').onclick=function(e){var t=e.target;(navigator.clipboard?navigator.clipboard.writeText(CA):Promise.reject()).then(function(){t.textContent='Copied'},function(){t.textContent='Copy failed'});setTimeout(function(){t.textContent='Copy'},1600)};
+function jail(){fetch('https://moneymomos.com/api/jailcount',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)return;var n=Number(j.total).toLocaleString();document.getElementById('jailN').textContent=n;document.getElementById('jailBadge').textContent=n+' NFTs doing time right now'}).catch(function(){})}
+jail();setInterval(function(){if(!document.hidden)jail()},30000);
+var RPC="https://rpc.mainnet.chain.robinhood.com",pad=function(h){return h.replace(/^0x/,"").padStart(64,"0")};
+function call(d){return fetch(RPC,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_call",params:[{to:CA,data:d},"latest"]})}).then(function(r){return r.json()}).then(function(j){if(j.error||!j.result)throw 0;return parseInt(j.result,16)})}
+call("0x70a08231"+pad("000000000000000000000000000000000000dEaD")).then(function(dead){return call("0x18160ddd").then(function(ts){return dead+Math.max(0,3333-ts)},function(){return dead})}).then(function(n){document.getElementById('deadN').textContent=n.toLocaleString()}).catch(function(){});
+})();
+</script>
+</body>
+</html>
