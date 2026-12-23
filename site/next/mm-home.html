@@ -144,12 +144,14 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:32px 0 8px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.move,.move .go svg{transition:none}}
 /* v2: pixel bar, black hero, big wordmark, momo reel */
-.pxbar{display:block;background:#ccff00;color:#000;text-align:center;padding:11px 12px 8px;border-bottom:3px solid #000;font:400 9.5px/1.9 'Press Start 2P',ui-monospace,monospace;letter-spacing:0}
+.pxbar{display:block;background:#ccff00;color:#000;text-align:center;padding:11px 12px 8px;border-bottom:3px solid #000;font:400 clamp(7.5px,2.35vw,9.5px)/1.9 'Press Start 2P',ui-monospace,monospace;letter-spacing:0}
 .pxbar b{font-weight:400;background:#000;color:#fff;padding:4px 7px 3px;margin-right:4px;white-space:nowrap}
 .pxbar span{white-space:nowrap}
-.hero{background:#000;padding:40px 0 0;overflow:hidden}
-.hero h1{margin-top:24px;font-size:clamp(38px,11.6vw,128px);font-weight:900;letter-spacing:0;text-transform:uppercase;white-space:nowrap}
-.reel{position:relative;margin:18px 0 0}
+.chip.wide{display:flex;justify-content:center;width:100%;max-width:720px;margin:0 auto;padding:13px 12px;border-color:var(--g2);background:rgba(233,185,73,.1);font:700 clamp(13px,3.9vw,17px)/1.2 Inter,sans-serif;letter-spacing:.02em;color:var(--g1);text-align:center;white-space:nowrap}
+.chip.wide:hover{background:rgba(233,185,73,.18)}
+.hero{background:#000;padding:14px 0 0;overflow:hidden}
+.hero h1{margin-top:20px;font-size:min(10.5vw,120px);font-weight:900;letter-spacing:0;text-transform:uppercase;white-space:nowrap}
+.reel{position:relative;margin:-22px 0 0}
 .rvp{overflow:hidden;padding:48px 0;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;outline-offset:-2px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
 .rvp.drag{cursor:grabbing}
 .rt{position:relative}
@@ -157,6 +159,7 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:32px 0 8px}
 .rs img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:22px;background:#0f0c08;border:1px solid var(--line2);pointer-events:none;box-shadow:0 0 46px 4px rgba(233,185,73,.2)}
 .rs.el img{object-fit:contain;background:#000;border-color:var(--g2)}
 .rcap{position:relative;margin:-24px 0 0;display:flex;align-items:center;justify-content:center;gap:10px;font:600 14px/1.3 Inter,sans-serif;color:var(--m);min-height:19px}
+.rcap{padding-left:42px}
 .rcap #reelC{display:grid;min-width:128px;text-align:center}
 .rcap #reelC span{grid-area:1/1;white-space:nowrap;opacity:0;transition:opacity .6s ease}
 .rcap #reelC span.in{opacity:1}
@@ -167,7 +170,8 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:32px 0 8px}
 .rb.prev{left:max(12px,calc(50% - 548px))}.rb.next{right:max(12px,calc(50% - 548px))}
 .hero .stats{margin-top:36px}
 .hero .wrap:last-child{padding-bottom:8px}
-@media(min-width:720px){.pxbar{font-size:12px;padding:12px 16px 9px}.hero{padding-top:64px}.reel{margin-top:26px}.rb{display:inline-flex}}
+@media(max-width:350px){.brand img{height:14px}.top .in{gap:6px}.btn.sm{padding:0 13px;font-size:13px}}
+@media(min-width:720px){.pxbar{font-size:12px;padding:12px 16px 9px}.hero{padding-top:24px}.reel{margin-top:-14px}.rb{display:inline-flex}}
 </style>
 </head>
 <body>
@@ -199,7 +203,7 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:32px 0 8px}
 
 <main>
 <div class="hero"><div class="wrap">
-  <a class="chip" href="https://freepixel.moneymomos.com"><b>New</b>Make a Pack, get a free Pixel Momo <i aria-hidden="true">&rarr;</i></a>
+  <a class="chip wide" href="https://freepixel.moneymomos.com">GET FREE PIXEL MOMO: MAKE A PACK</a>
   <h1><span class="foil">Money</span><span class="w">Momos</span></h1>
   <p class="tag">Every momo starts at the bottom.</p>
 </div>
@@ -309,7 +313,7 @@ if(!V||!T)return;
 var S=P.map(function(a){return {id:a[0],nm:a[1]+' #'+a[0],src:'https://momothumbs.pages.dev/'+a[0]+'.webp?v=4',fb:'https://momowallet.moneymomos.com/mwapi/nftimg?a='+MM+'&id='+a[0]}});
 var k=Math.floor(Math.random()*EL.length);S.splice(15,0,{id:EL[k],el:1,nm:'Elite #'+EL[k],src:'https://moneymomos.com/elites/elite_'+('00'+(k+1)).slice(-3)+'.png?v=2'});
 var N=S.length,D=S.map(function(s){var d=document.createElement('div');d.className='rs'+(s.el?' el':'');var im=document.createElement('img');im.alt=s.nm;im.draggable=false;im.decoding='async';if(s.fb)im.onerror=function(){im.onerror=null;im.src=s.fb};d.appendChild(im);T.appendChild(d);return d});
-var pos=0,W=1,cur=-1,anim=null,last=0,hold=0,vis=true,stop=false,x0=null,y0=0,p0=0,drag=false,pid=null,hover=false,SPEED=1/5.5;
+var pos=0,W=1,cur=-1,anim=null,last=0,hold=0,vis=true,stop=false,x0=null,y0=0,p0=0,drag=false,pid=null,hover=false,SPEED=1/11;
 try{stop=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
 function mod(n){return ((n%N)+N)%N}
 function draw(){for(var i=0;i<N;i++){var d=mod(i-pos);if(d>N/2)d-=N;var a=Math.abs(d),e=D[i];if(a>3.2){if(e.style.visibility!=='hidden')e.style.visibility='hidden';continue}
