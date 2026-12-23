@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex">
+<meta name="description" content="3,333 MoneyMomos on Robinhood Chain. Every Momo starts in the Hood. Rise from Thug to El Jefe. All 3,333 are minted.">
+<link rel="canonical" href="https://moneymomos.com/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://moneymomos.com/"><meta property="og:site_name" content="MoneyMomos">
+<meta property="og:title" content="MoneyMomos · Welcome to SteamVille"><meta property="og:description" content="3,333 MoneyMomos on Robinhood Chain. Every Momo starts in the Hood. Rise from Thug to El Jefe. All 3,333 are minted.">
+<meta property="og:image" content="https://moneymomos.com/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="MoneyMomos · Welcome to SteamVille"><meta name="twitter:image" content="https://moneymomos.com/assets/og.jpg">
+<link rel="apple-touch-icon" href="https://moneymomos.com/assets/apple-touch-icon.png">
 <title>MoneyMomos · Welcome to SteamVille</title>
 <meta name="theme-color" content="#060504">
 <link rel="icon" type="image/png" sizes="32x32" href="https://moneymomos.com/assets/favicon-32.png">
@@ -143,22 +149,25 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:32px 0 8px}
 .pxbar span{white-space:nowrap}
 .hero{background:#000;padding:40px 0 0;overflow:hidden}
 .hero h1{margin-top:24px;font-size:clamp(38px,11.6vw,128px);font-weight:900;letter-spacing:0;text-transform:uppercase;white-space:nowrap}
-.reel{position:relative;margin:30px 0 0}
-.rvp{overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;outline-offset:-2px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+.reel{position:relative;margin:18px 0 0}
+.rvp{overflow:hidden;padding:48px 0;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;outline-offset:-2px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
 .rvp.drag{cursor:grabbing}
 .rt{position:relative}
 .rs{position:absolute;top:0;left:50%;width:min(66vw,346px);margin-left:calc(min(66vw,346px)/-2);padding:0 8px;will-change:transform,opacity;visibility:hidden}
-.rs img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:22px;background:#0f0c08;border:1px solid var(--line2);pointer-events:none}
-.rs.el img{object-fit:contain;background:#000;border-color:var(--g2);box-shadow:0 18px 60px rgba(233,185,73,.22)}
-.rcap{margin:14px 0 0;display:flex;align-items:center;justify-content:center;gap:10px;font:600 14px/1.3 Inter,sans-serif;color:var(--m);min-height:19px}
+.rs img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:22px;background:#0f0c08;border:1px solid var(--line2);pointer-events:none;box-shadow:0 0 46px 4px rgba(233,185,73,.2)}
+.rs.el img{object-fit:contain;background:#000;border-color:var(--g2)}
+.rcap{position:relative;margin:-24px 0 0;display:flex;align-items:center;justify-content:center;gap:10px;font:600 14px/1.3 Inter,sans-serif;color:var(--m);min-height:19px}
+.rcap #reelC{display:grid;min-width:128px;text-align:center}
+.rcap #reelC span{grid-area:1/1;white-space:nowrap;opacity:0;transition:opacity .6s ease}
+.rcap #reelC span.in{opacity:1}
 .rcap .el{color:var(--g1);font-weight:700}
 .rcap button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line2);background:none;color:var(--g1);display:inline-flex;align-items:center;justify-content:center;padding:0}
-.rb{position:absolute;top:calc(50% - 40px);z-index:2;width:46px;height:46px;border-radius:50%;border:1px solid var(--line2);background:rgba(6,5,4,.72);color:var(--g1);display:none;align-items:center;justify-content:center}
+.rb{position:absolute;top:calc(50% - 26px);z-index:2;width:46px;height:46px;border-radius:50%;border:1px solid var(--line2);background:rgba(6,5,4,.72);color:var(--g1);display:none;align-items:center;justify-content:center}
 .rb:hover{border-color:var(--g2);background:rgba(233,185,73,.1)}
 .rb.prev{left:max(12px,calc(50% - 548px))}.rb.next{right:max(12px,calc(50% - 548px))}
 .hero .stats{margin-top:36px}
 .hero .wrap:last-child{padding-bottom:8px}
-@media(min-width:720px){.pxbar{font-size:12px;padding:12px 16px 9px}.hero{padding-top:64px}.rb{display:inline-flex}}
+@media(min-width:720px){.pxbar{font-size:12px;padding:12px 16px 9px}.hero{padding-top:64px}.reel{margin-top:26px}.rb{display:inline-flex}}
 </style>
 </head>
 <body>
@@ -306,7 +315,8 @@ function mod(n){return ((n%N)+N)%N}
 function draw(){for(var i=0;i<N;i++){var d=mod(i-pos);if(d>N/2)d-=N;var a=Math.abs(d),e=D[i];if(a>3.2){if(e.style.visibility!=='hidden')e.style.visibility='hidden';continue}
  var t=Math.min(1,a);t=t*t*(3-2*t);e.style.visibility='visible';e.style.opacity=(1-.66*t).toFixed(3);e.style.zIndex=a<.5?2:1;e.style.transform='translate3d('+(d*W).toFixed(2)+'px,0,0) scale('+(1-.22*t).toFixed(4)+')';
  var im=e.firstChild;if(!im.getAttribute('src'))im.src=S[i].src}
- var c=mod(Math.round(pos));if(c!==cur){cur=c;var s=S[c];C.textContent=s.nm;C.className=s.el?'el':''}}
+ var c=mod(Math.round(pos));if(c!==cur){cur=c;var s=S[c];cap(s)}}
+function cap(s){var o=[].slice.call(C.children),n=document.createElement('span');n.textContent=s.nm;if(s.el)n.className='el';C.appendChild(n);if(o.length)void n.offsetWidth;n.classList.add('in');o.forEach(function(x){x.classList.remove('in');x.setAttribute('aria-hidden','true');setTimeout(function(){x.remove()},620)})}
 function size(){W=D[0].offsetWidth||1;T.style.height=W-16+'px';draw()}
 function to(n){anim={a:pos,b:n,t:performance.now()}}
 function step(d){to((anim?anim.b:Math.round(pos))+d);hold=performance.now()+2600}
