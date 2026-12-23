@@ -316,7 +316,7 @@ var PH='f471dfebb477c6f70aafe3e93ee8b2d0ecf7a2ec4492e18f45a168f02011e934ce8f2ced
 function big(h,i){h=h.substr(i*32,32);return 'https://i2c.seadn.io/robinhood/'+MM.toLowerCase()+'/'+h.slice(2)+'/'+h+'.png'}
 function mk(id,nm,url,el){return {id:id,el:el,nm:nm,src:url+'?w=1000&format=webp',fb:[url,'https://momowallet.moneymomos.com/mwapi/nftimg?a='+MM+'&id='+id]}}
 var S=P.map(function(a,i){return mk(a[0],a[1]+' #'+a[0],big(PH,i),0)});
-var k=Math.floor(Math.random()*EL.length);S.splice(15,0,mk(EL[k],'Elite #'+EL[k],big(EH,k),1));
+[[5,3097],[16,59],[27,17]].forEach(function(e){var k=EL.indexOf(e[1]);S.splice(e[0],0,mk(e[1],'Elite #'+e[1],big(EH,k),1))});
 var N=S.length,D=S.map(function(s){var d=document.createElement('div');d.className='rs'+(s.el?' el':'');var im=document.createElement('img');im.alt=s.nm;im.draggable=false;im.decoding='async';im.onload=function(){im.classList.add('ok')};im.onerror=function(){if(s.fb.length)im.src=s.fb.shift()};d.appendChild(im);T.appendChild(d);return d});
 var pos=0,W=1,cur=-1,anim=null,last=0,hold=0,vis=true,stop=false,x0=null,y0=0,p0=0,drag=false,pid=null,hover=false,SPEED=1/11;
 try{stop=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
