@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#060504">
 <link rel="icon" type="image/png" sizes="32x32" href="https://moneymomos.com/assets/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#060504;--card:#0f0c08;--card2:#15110b;--line:rgba(242,196,90,.14);--line2:rgba(242,196,90,.3);--g1:#f7dc8a;--g2:#e9b949;--g3:#b9862a;--t:#f4ecdc;--m:#a99b80;--d:#7d735f;--ok:#8be39b;--r:20px}
 *{box-sizing:border-box}
@@ -137,9 +137,34 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:32px 0 8px}
   .places{grid-template-columns:repeat(3,1fr)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.move,.move .go svg{transition:none}}
+/* v2: pixel bar, black hero, big wordmark, momo reel */
+.pxbar{display:block;background:#ccff00;color:#000;text-align:center;padding:11px 12px 8px;border-bottom:3px solid #000;font:400 9.5px/1.9 'Press Start 2P',ui-monospace,monospace;letter-spacing:0}
+.pxbar b{font-weight:400;background:#000;color:#fff;padding:4px 7px 3px;margin-right:4px;white-space:nowrap}
+.pxbar span{white-space:nowrap}
+.hero{background:#000;padding:40px 0 0;overflow:hidden}
+.hero h1{margin-top:24px;font-size:clamp(38px,11.6vw,128px);font-weight:900;letter-spacing:0;text-transform:uppercase;white-space:nowrap}
+.reel{position:relative;margin:30px 0 0}
+.rvp{overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;outline-offset:-2px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+.rvp.drag{cursor:grabbing}
+.rt{display:flex;will-change:transform;transition:transform .55s cubic-bezier(.22,.8,.24,1)}
+.rt.nt,.rt.nt .rs{transition:none}
+.rs{flex:none;width:min(62vw,330px);padding:0 8px;transform:scale(.76);opacity:.32;transition:transform .55s cubic-bezier(.22,.8,.24,1),opacity .55s}
+.rs.on{transform:scale(1);opacity:1}
+.rs img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:22px;background:#0f0c08;border:1px solid var(--line2);pointer-events:none}
+.rs.el img{object-fit:contain;background:#000;border-color:var(--g2);box-shadow:0 18px 60px rgba(233,185,73,.22)}
+.rcap{margin:14px 0 0;font:600 14px/1.3 Inter,sans-serif;color:var(--m);min-height:19px}
+.rcap b{color:var(--g1);font-weight:700}
+.rb{position:absolute;top:calc(50% - 40px);z-index:2;width:46px;height:46px;border-radius:50%;border:1px solid var(--line2);background:rgba(6,5,4,.72);color:var(--g1);display:none;align-items:center;justify-content:center}
+.rb:hover{border-color:var(--g2);background:rgba(233,185,73,.1)}
+.rb.prev{left:max(12px,calc(50% - 548px))}.rb.next{right:max(12px,calc(50% - 548px))}
+.hero .stats{margin-top:36px}
+.hero .wrap:last-child{padding-bottom:8px}
+@media(min-width:720px){.pxbar{font-size:12px;padding:12px 16px 9px}.hero{padding-top:64px}.rb{display:inline-flex}}
+@media(prefers-reduced-motion:reduce){.rt,.rs{transition:none}}
 </style>
 </head>
 <body>
+<a class="pxbar" href="https://pixelmomos.moneymomos.com"><b>PIXEL MOMOS</b> <span>Biggest holder airdrop</span> <span>on Robinhood Chain &gt;</span></a>
 
 <header class="top"><div class="wrap in">
   <a class="brand" href="https://moneymomos.com/" aria-label="MoneyMomos home"><img src="https://moneymomos.com/assets/img/820188fdcb34.png" alt="MoneyMomos"></a>
@@ -170,12 +195,19 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:32px 0 8px}
   <a class="chip" href="https://freepixel.moneymomos.com"><b>New</b>Make a Pack, get a free Pixel Momo <i aria-hidden="true">&rarr;</i></a>
   <h1><span class="foil">Money</span><span class="w">Momos</span></h1>
   <p class="tag">Every momo starts at the bottom.</p>
+</div>
+<div class="reel" id="reel" role="region" aria-roledescription="carousel" aria-label="30 random MoneyMomos">
+  <button class="rb prev" id="reelP" type="button" aria-label="Previous MoneyMomo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="rvp" id="reelV" tabindex="0"><div class="rt nt" id="reelT"></div></div>
+  <button class="rb next" id="reelN" type="button" aria-label="Next MoneyMomo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <p class="rcap" id="reelC" aria-live="polite"></p>
+</div>
+<div class="wrap">
   <p class="lede">First hybrid NFT collection on Robinhood Chain. 3,233 MoneyMomos in 5 ranks plus 100 hand-drawn Elites. Every one is a wallet.</p>
   <div class="ctas">
     <a class="btn gold" href="https://opensea.io/collection/moneymomosreal" target="_blank" rel="noopener">Get a MoneyMomo</a>
     <a class="btn ghost" href="#moves">I already hold one</a>
   </div>
-  <div class="lineup"><img src="https://moneymomos.com/assets/img/0f9375e3263f.jpg" alt="The MoneyMomos ranks, from Thug to Elite" width="1672" height="420"></div>
   <div class="stats">
     <div class="stat"><div class="v">3,333</div><div class="l">Minted out</div></div>
     <div class="stat"><div class="v">100</div><div class="l">Hand-drawn Elites</div></div>
@@ -241,7 +273,7 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:32px 0 8px}
     </nav>
   </div>
 </div>
-<div class="legal">&copy; 2026 MoneyMomos. All rights reserved. MoneyMomos&trade;, MomoWallet&trade;, the MoneyMomos logo and all MoneyMomos characters and artwork are trademarks of MoneyMomos. Other collection names, logos and NFTs shown belong to their respective owners and are used for identification only. Nothing on this site is financial advice. NFTs and crypto tokens are risky and can lose all value.</div>
+<div class="legal" id="mmLegal">&copy; 2026 MoneyMomos. All rights reserved. MoneyMomos&trade;, MomoWallet&trade;, the MoneyMomos logo and all MoneyMomos characters and artwork are trademarks of MoneyMomos. Other collection names, logos and NFTs shown belong to their respective owners and are used for identification only. Nothing on this site is financial advice. NFTs and crypto tokens are risky and can lose all value.</div>
 </footer>
 
 <script>
@@ -260,5 +292,35 @@ function call(d){return fetch(RPC,{method:"POST",headers:{"content-type":"applic
 call("0x70a08231"+pad("000000000000000000000000000000000000dEaD")).then(function(dead){return call("0x18160ddd").then(function(ts){return dead+Math.max(0,3333-ts)},function(){return dead})}).then(function(n){document.getElementById('deadN').textContent=n.toLocaleString()}).catch(function(){});
 })();
 </script>
+<script>
+/* momo reel v1: 30 random MoneyMomos, one Elite, one per swipe, loops */
+(function(){
+var EL=[3,4,6,7,8,9,10,11,12,13,15,16,17,18,19,22,23,25,31,33,34,36,38,47,49,50,53,54,55,59,60,62,65,66,69,71,72,73,74,79,82,83,84,87,88,91,95,96,97,99,100,102,106,107,109,116,122,124,127,128,130,132,133,136,137,142,143,270,545,630,645,680,841,852,871,947,1008,1447,1514,1556,1569,1691,1735,2011,2115,2172,2533,2628,2638,2671,2735,2836,2936,2968,2999,3097,3126,3250,3255,3320];
+var MM='0x2cFc8D1a8CDd573CF80B613275Efe4B19C091ef4',N=30,V=document.getElementById('reelV'),T=document.getElementById('reelT'),C=document.getElementById('reelC');
+if(!V||!T)return;
+var isEl={},i;for(i=0;i<EL.length;i++)isEl[EL[i]]=1;
+var S=[],seen={};while(S.length<N-1){var id=1+Math.floor(Math.random()*3333);if(isEl[id]||seen[id])continue;seen[id]=1;S.push({id:id,src:'https://momothumbs.pages.dev/'+id+'.webp?v=4',fb:'https://momowallet.moneymomos.com/mwapi/nftimg?a='+MM+'&id='+id})}
+var k=Math.floor(Math.random()*EL.length);S.splice(Math.floor(Math.random()*N),0,{id:EL[k],el:1,src:'https://moneymomos.com/elites/elite_'+('00'+(k+1)).slice(-3)+'.png?v=2'});
+function mk(j){var s=S[j],d=document.createElement('div');d.className='rs'+(s.el?' el':'');d.setAttribute('data-i',j);var im=document.createElement('img');im.alt=(s.el?'Elite #':'MoneyMomo #')+s.id;im.draggable=false;im.decoding='async';if(s.fb)im.onerror=function(){im.onerror=null;im.src=s.fb};d.appendChild(im);return d}
+T.appendChild(mk(N-1));for(i=0;i<N;i++)T.appendChild(mk(i));T.appendChild(mk(0));
+var cur=1,busy=false,W=0,base=0;
+function real(){return ((cur-1)%N+N)%N}
+function load(){var r=real(),a,j,q;for(a=-2;a<=2;a++){j=((r+a)%N+N)%N;q=T.querySelectorAll('[data-i="'+j+'"] img');for(var x=0;x<q.length;x++)if(!q[x].getAttribute('src'))q[x].src=S[j].src}}
+function mark(){var r=real(),q=T.children;for(var x=0;x<q.length;x++)q[x].classList.toggle('on',+q[x].getAttribute('data-i')===r);var s=S[r];C.innerHTML=(s.el?'<b>Elite #'+s.id+'</b>':'MoneyMomo #'+s.id)+' \u00b7 '+(r+1)+' / '+N}
+function place(dx){W=T.children[0].offsetWidth||1;base=(V.clientWidth-W)/2-cur*W;T.style.transform='translate3d('+(base+(dx||0))+'px,0,0)'}
+function jump(){T.classList.add('nt');place();void T.offsetWidth;T.classList.remove('nt')}
+function go(d){if(busy)return;busy=true;cur+=d;load();mark();place();var done=false;function fin(){if(done)return;done=true;T.removeEventListener('transitionend',te);if(cur===0){cur=N;jump()}else if(cur===N+1){cur=1;jump()}busy=false}function te(e){if(e.target===T&&e.propertyName==='transform')fin()}T.addEventListener('transitionend',te);setTimeout(fin,750)}
+load();mark();place();requestAnimationFrame(function(){T.classList.remove('nt')});
+addEventListener('resize',jump);
+document.getElementById('reelP').onclick=function(){go(-1)};document.getElementById('reelN').onclick=function(){go(1)};
+V.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
+var x0=null,y0=0,dx=0,drag=false,pid=null;
+V.addEventListener('pointerdown',function(e){if(busy||(e.pointerType==='mouse'&&e.button!==0))return;x0=e.clientX;y0=e.clientY;dx=0;drag=false;pid=e.pointerId});
+V.addEventListener('pointermove',function(e){if(x0===null||e.pointerId!==pid)return;dx=e.clientX-x0;if(!drag){if(Math.abs(dx)<8)return;if(Math.abs(e.clientY-y0)>Math.abs(dx)){x0=null;return}drag=true;T.classList.add('nt');V.classList.add('drag');try{V.setPointerCapture(pid)}catch(_){}}place(Math.max(-W,Math.min(W,dx)))});
+function up(e){if(x0===null||(e&&e.pointerId!==pid))return;x0=null;V.classList.remove('drag');if(!drag)return;drag=false;void T.offsetWidth;T.classList.remove('nt');if(dx<=-40)go(1);else if(dx>=40)go(-1);else place()}
+V.addEventListener('pointerup',up);V.addEventListener('pointercancel',up);
+})();
+</script>
+<script>(function(){function one(){var a=document.querySelectorAll("#mmLegal");for(var i=1;i<a.length;i++)a[i].remove()}one();addEventListener("DOMContentLoaded",one);addEventListener("load",one)})();</script>
 </body>
 </html>
