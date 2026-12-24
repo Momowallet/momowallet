@@ -1,0 +1,62 @@
+{
+ "id": "/",
+ "name": "MoneyMomos Chess",
+ "short_name": "Momo Chess",
+ "description": "3D chess with MoneyMomos. Sit down against a real player.",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#050505",
+ "theme_color": "#050505",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "/icon192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon192m.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/icon512m.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Open a table",
+   "url": "/#open",
+   "icons": [
+    {
+     "src": "/icon192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Practice",
+   "url": "/play",
+   "icons": [
+    {
+     "src": "/icon192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}

@@ -121,7 +121,7 @@ export class Hall extends DurableObject {
   async dropT(t) { this.tables.delete(t.id); await this.ctx.storage.delete('t:' + t.id) }
 }
 
-const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json', webp: 'image/webp' };
+const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json', webp: 'image/webp', png: 'image/png' };
 const PAGES = { '/': 'lobby.html', '/play': 'index.html' };
 export default {
   async fetch(req, env) {
@@ -129,7 +129,7 @@ export default {
     if (u.pathname === '/ws') { if (req.headers.get('Upgrade') !== 'websocket') return new Response('WebSocket only', { status: 426 }); const o = req.headers.get('Origin'); if (o && new URL(o).host !== u.host) return new Response('No', { status: 403 }); return hall().fetch(new Request('https://hall/ws', req)) }
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('No', { status: 405 });
     if (u.pathname === '/tables') return hall().fetch('https://hall/tables');
-    const name = PAGES[u.pathname] || u.pathname.slice(1); if (!/^[a-z0-9]+\.(html|js|json|webp)$/.test(name)) return Response.redirect(u.origin + '/', 302);
+    const name = PAGES[u.pathname] || u.pathname.slice(1); if (!/^[a-z0-9]+\.(html|js|json|webp|png)$/.test(name)) return Response.redirect(u.origin + '/', 302);
     const f = await env.KV.getWithMetadata('site:' + name, { type: 'arrayBuffer', cacheTtl: 60 }); if (!f.value) return new Response('Not found', { status: 404 });
     const tag = `"${f.metadata?.v || f.value.byteLength}"`, h = { 'content-type': TYPE[name.split('.')[1]], etag: tag, 'cache-control': 'public, max-age=0, must-revalidate', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin' };
     return req.headers.get('If-None-Match')?.includes(tag) ? new Response(null, { status: 304, headers: h }) : new Response(f.value, { headers: h });
