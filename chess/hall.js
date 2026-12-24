@@ -122,13 +122,14 @@ export class Hall extends DurableObject {
 }
 
 const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json', webp: 'image/webp', png: 'image/png' };
-const PAGES = { '/': 'lobby.html', '/play': 'index.html' };
+const PAGES = { '/': 'index.html', '/play': 'index.html', '/backroom': 'lobby.html' };
 export default {
   async fetch(req, env) {
-    const u = new URL(req.url); if (u.hostname.startsWith('pleat.')) return Response.redirect('https://moneymomos-chess.dakotajaxtr.workers.dev' + u.pathname + u.search, 301); const hall = () => env.HALL.get(env.HALL.idFromName('main'));
+    const u = new URL(req.url); if (u.hostname.endsWith('.workers.dev') && u.pathname !== '/ws') return Response.redirect('https://chess.moneymomos.com' + u.pathname + u.search, 302); const hall = () => env.HALL.get(env.HALL.idFromName('main'));
     if (u.pathname === '/ws') { if (req.headers.get('Upgrade') !== 'websocket') return new Response('WebSocket only', { status: 426 }); const o = req.headers.get('Origin'); if (o && new URL(o).host !== u.host) return new Response('No', { status: 403 }); return hall().fetch(new Request('https://hall/ws', req)) }
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('No', { status: 405 });
     if (u.pathname === '/tables') return hall().fetch('https://hall/tables');
+    if (u.pathname === '/' && u.searchParams.has('t')) return Response.redirect(u.origin + '/backroom' + u.search, 302);
     const name = PAGES[u.pathname] || u.pathname.slice(1); if (!/^[a-z0-9]+\.(html|js|json|webp|png)$/.test(name)) return Response.redirect(u.origin + '/', 302);
     const f = await env.KV.getWithMetadata('site:' + name, { type: 'arrayBuffer', cacheTtl: 60 }); if (!f.value) return new Response('Not found', { status: 404 });
     const tag = `"${f.metadata?.v || f.value.byteLength}"`, h = { 'content-type': TYPE[name.split('.')[1]], etag: tag, 'cache-control': 'public, max-age=0, must-revalidate', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin' };

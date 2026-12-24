@@ -40,7 +40,7 @@
  "shortcuts": [
   {
    "name": "Open a table",
-   "url": "/#open",
+   "url": "/backroom#open",
    "icons": [
     {
      "src": "/icon192.png",
@@ -49,8 +49,8 @@
    ]
   },
   {
-   "name": "Practice",
-   "url": "/play",
+   "name": "The Backroom",
+   "url": "/backroom",
    "icons": [
     {
      "src": "/icon192.png",
