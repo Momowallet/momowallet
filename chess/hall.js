@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { Chess } from './chess.mjs';
 
-/* Pleat: one hall that holds every waiting table and every live game.
+/* MoneyMomos Chess: one hall that holds every waiting table and every live game.
    The server owns the board, the clocks and the reconnect rule; phones only show them. */
 const BACK = 90e3, TOTAL = 180e3, NOSHOW = 60e3, AWAY = 180e3, KEEP = 3600e3, STALE = 80e3;
 const CLOCKS = [300, 600, 1800], MAX_TABLES = 300, LIVE = ['w', 'b'], other = s => s === 'w' ? 'b' : 'w', idx = s => s === 'w' ? 0 : 1;
@@ -125,7 +125,7 @@ const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=u
 const PAGES = { '/': 'lobby.html', '/play': 'index.html' };
 export default {
   async fetch(req, env) {
-    const u = new URL(req.url), hall = () => env.HALL.get(env.HALL.idFromName('main'));
+    const u = new URL(req.url); if (u.hostname.startsWith('pleat.')) return Response.redirect('https://moneymomos-chess.dakotajaxtr.workers.dev' + u.pathname + u.search, 301); const hall = () => env.HALL.get(env.HALL.idFromName('main'));
     if (u.pathname === '/ws') { if (req.headers.get('Upgrade') !== 'websocket') return new Response('WebSocket only', { status: 426 }); const o = req.headers.get('Origin'); if (o && new URL(o).host !== u.host) return new Response('No', { status: 403 }); return hall().fetch(new Request('https://hall/ws', req)) }
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('No', { status: 405 });
     if (u.pathname === '/tables') return hall().fetch('https://hall/tables');

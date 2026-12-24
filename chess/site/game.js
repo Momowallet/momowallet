@@ -8,7 +8,7 @@ const SIDE = { get w() { return TEAMS[S.momos][0] }, get b() { return TEAMS[S.mo
 const LEVEL = [['Easy', 'Thug', 'p', { ms: 400, depth: 1, noise: 140 }], ['Normal', 'Gangster', 'n', { ms: 700, depth: 2, noise: 50 }], ['Hard', 'Capo', 'r', { ms: 1300, depth: 4, noise: 12 }], ['Boss', 'El Jefe', 'k', { ms: 2600, depth: 14, noise: 0 }]];
 const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9 };
 /* online rules, in seconds. One place to change them. */
-const LIVE = !!window.PLEAT_LIVE; const NET = { back: 90, total: 180, noShow: 60, offer: 60 };
+const LIVE = !!window.MMC_LIVE; const NET = { back: 90, total: 180, noShow: 60, offer: 60 };
 const WALLETS = ['Rabby', 'MetaMask', 'Phantom', 'Coinbase Wallet', 'Trust Wallet', 'OKX Wallet', 'Robinhood Wallet'];
 const CHAINS = [{ id: 4663, name: 'Robinhood Chain' }]; // add a chain here and deploy the MomoPot contract on it
 
@@ -42,7 +42,7 @@ const AV = [...MOODS.map(m => ['w', m, 0]), ...MOODS.map(m => ['b', m, 0]), ['w'
 const COL = { mm: ['MoneyMomos', .72], vamp: ['VAMPS', 7.39], sq: ['CCFF00 square', 12.7], ci: ['CCFF00 circle', 3.01] };
 const MINE = [['mm', 214, .72], ['mm', 1872, 1.35], ['mm', 3051, 8.4], ['vamp', 88, 7.39], ['sq', 41, 12.7], ['ci', 507, 3.4]];
 const THEIRS = [['mm', 45, .72], ['mm', 1290, .9], ['mm', 2204, .72], ['mm', 310, .75], ['mm', 2877, 1.1], ['ci', 12, 3.01], ['vamp', 230, 7.6]];
-const ROOM = [{ id: 1, name: 'BaoBoss', face: 6, clock: 600, stake: [['mm', 902, .8], ['mm', 77, .72]] }, { id: 2, name: 'SteamQueen', face: 11, clock: 300, stake: [['vamp', 412, 7.6]] }, { id: 3, name: 'DoughDon', face: 3, clock: 600, stake: [] }, { id: 4, name: 'Lil Pleat', face: 8, clock: 1800, stake: [['ci', 88, 3.01], ['mm', 1503, .72], ['mm', 640, .95]] }];
+const ROOM = [{ id: 1, name: 'BaoBoss', face: 6, clock: 600, stake: [['mm', 902, .8], ['mm', 77, .72]] }, { id: 2, name: 'SteamQueen', face: 11, clock: 300, stake: [['vamp', 412, 7.6]] }, { id: 3, name: 'DoughDon', face: 3, clock: 600, stake: [] }, { id: 4, name: 'Lil Dumpling', face: 8, clock: 1800, stake: [['ci', 88, 3.01], ['mm', 1503, .72], ['mm', 640, .95]] }];
 const usd = n => '$' + n.toFixed(2), fl = l => l.reduce((a, n) => a + COL[n[0]][1], 0), own = l => l.reduce((a, n) => a + n[2], 0), count = l => `${l.length} NFT${l.length === 1 ? '' : 's'}`;
 const line = l => l.length ? `${count(l)} · floor ${usd(fl(l))}` : 'No stake';
 const thumb = n => n[0] === 'mm' ? `<span class="th"><img alt="" src="${tab.face2d({ side: 'w', mood: MOODS[n[1] % 5], set: 1 })}"></span>` : `<span class="th ${n[0]}"><i>${n[0] === 'vamp' ? 'V' : ''}</i></span>`;
@@ -93,7 +93,7 @@ function idle() { tab.duo = false; tab.home = 0; G = null; cur = -1; game = new 
 /* ---------- LIVE: a real person on the other side. The server owns the board and the clocks ---------- */
 const HOW = { mate: 'Checkmate', stalemate: 'Stalemate', few: 'Not enough Momos left to win', three: 'Same position three times', fifty: 'Fifty moves with nothing taken', agreed: 'Draw agreed', time: 'Out of time' };
 const L = { id: '', ws: null, tries: 0, pong: 0, chain: Promise.resolve(), over: false, up: false };
-const pid = (() => { let p = ''; try { p = localStorage.getItem('pleat-id') || '' } catch (e) { } return p })();
+const pid = (() => { let p = ''; try { p = localStorage.getItem('mmc-id') || '' } catch (e) { } return p })();
 const liveSay = m => { if (L.ws?.readyState === 1) L.ws.send(JSON.stringify(m)); else toast('No connection right now. Trying to get you back.') };
 function liveOpen() { if (L.over || L.ws && L.ws.readyState < 2) return; const w = L.ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/ws');
   w.onopen = () => { L.tries = 0; L.pong = Date.now(); L.up = true; w.send(JSON.stringify({ t: 'hi', pid, g: L.id })) };

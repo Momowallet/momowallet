@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pleat · MoneyMomos chess</title>
+<title>MoneyMomos Chess</title>
 <meta name="description" content="3D chess with MoneyMomos. Sit down against a real player.">
 <meta name="theme-color" content="#050505">
-<style>.alert.ask{background:#0b0b0bf7;border:1px solid var(--gold);color:var(--ink);pointer-events:auto!important}</style><script>window.PLEAT_LIVE=1</script>
+<style>.alert.ask{background:#0b0b0bf7;border:1px solid var(--gold);color:var(--ink);pointer-events:auto!important}</style><script>window.MMC_LIVE=1</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
 /* Black, white, one flat gold. Thin lines, cut corners, no glow. Cinzel only for the name; Barlow does the work. */
@@ -23,13 +23,13 @@ small{font-size:14px;color:var(--dim);font-weight:500}
 #ui{position:fixed;inset:0;pointer-events:none;background:linear-gradient(#050505d9,#05050500 110px)}#ui>*{pointer-events:auto}
 #load{position:fixed;inset:0;background:#050505;display:grid;place-content:center;justify-items:center;gap:20px;z-index:9;text-align:center;padding:20px}
 #load i{display:block;width:180px;height:2px;background:#ffffff1f}#load i::after{content:"";display:block;height:100%;width:var(--w,8%);background:var(--gold);transition:width .3s}
-.word{display:flex;align-items:center;gap:.4em;font:900 34px/1 Cinzel,Georgia,serif;white-space:nowrap}.word svg{height:.95em;fill:var(--gold);flex:none}.word b{color:var(--gold);font-weight:900}
-.word em{display:block;font:600 .34em/1 Barlow,sans-serif;letter-spacing:.42em;text-transform:uppercase;color:var(--ink);margin-top:.7em}
+/* the logo is exactly as tall as Cinzel's capitals and stands on the same baseline */
+.word{display:grid;justify-items:start;gap:.42em;font:900 34px/1 Cinzel,Georgia,serif;white-space:nowrap}.wm{display:flex;align-items:baseline;gap:.34em}.word svg{height:.7em;width:auto;fill:var(--gold);flex:none;display:block}.word b{color:var(--gold);font-weight:900}.word em{font-style:normal;font-size:1.3em;line-height:.8}#load .word{justify-items:center}
 #toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-90px);background:var(--ink);color:#0a0a0a;padding:10px 18px;font-weight:600;max-width:min(520px,92vw);text-align:center;transition:transform .25s;z-index:8;pointer-events:none}#toast.on{transform:translate(-50%,0)}
 </style>
 <div id="stage"><canvas id="gl" tabindex="0" aria-label="Chess board. Arrow keys move between squares, Enter picks a Momo or a square."></canvas></div>
 <div id="ui"></div><div id="toast" role="status"></div><div id="say" role="status" style="position:absolute;left:-999px"></div>
-<div id="load"><h1 class="word" id="logo"><svg aria-hidden="true" viewBox="-1 -1 102 70.7"><path fill-rule="evenodd" d="M0.8 43.1L0.2 46.7L0.0 49.0L0.2 51.3L0.7 54.2L1.0 55.1L1.9 57.4L2.8 59.0L3.8 60.2L4.6 61.1L6.5 62.8L8.1 63.9L9.5 64.7L11.5 65.6L14.1 66.5L18.2 67.5L26.3 68.4L32.4 68.7L68.5 68.7L74.6 68.4L82.4 67.3L85.6 66.5L86.8 66.1L88.3 65.6L90.3 64.8L92.0 63.8L93.4 62.9L94.6 61.9L96.4 60.1L97.2 59.0L98.2 57.3L99.1 55.0L99.7 52.4L99.9 50.7L99.8 47.8L99.0 43.5L98.1 40.9L97.1 38.6L95.3 35.5L94.4 34.1L92.7 31.7L90.8 29.6L88.3 27.1L87.1 26.0L84.9 24.3L82.1 22.4L80.3 21.5L78.4 20.6L74.7 19.3L71.9 16.9L69.2 15.1L67.3 14.0L63.8 12.6L62.6 11.9L61.5 10.7L60.0 8.8L58.9 7.6L56.8 6.0L55.9 5.1L54.4 2.2L53.6 1.2L53.2 0.9L52.1 0.2L51.3 0.0L50.0 0.0L49.5 0.1L47.7 1.0L46.6 2.1L45.6 3.6L45.1 4.5L44.8 4.9L44.0 4.9L43.1 4.6L42.4 4.6L41.8 4.7L41.1 5.1L40.2 5.7L39.4 6.5L37.7 8.8L36.5 9.9L34.9 10.8L31.7 12.2L28.8 13.9L27.4 14.9L26.2 15.9L23.2 19.0L22.7 19.3L21.6 19.6L20.7 20.1L19.7 20.5L17.8 21.5L15.0 23.3L12.4 25.3L10.4 27.2L8.5 29.2L6.5 31.7L5.5 33.0L3.8 35.9L2.8 37.7L1.8 40.0ZM79.7 33.9L79.6 34.5L79.2 34.9L78.7 35.1L77.3 35.3L77.1 35.4L76.8 35.7L75.9 40.7L75.1 42.6L74.1 44.0L72.6 45.3L70.6 46.3L68.8 46.6L67.3 46.7L64.4 46.4L63.6 46.2L61.4 45.3L59.6 44.4L56.9 42.5L54.9 40.6L52.9 38.0L51.7 36.2L51.2 35.7L50.5 35.2L49.7 35.1L48.8 35.3L48.3 35.6L47.5 36.5L46.0 38.6L44.3 40.6L43.4 41.6L41.2 43.4L39.8 44.3L38.2 45.2L35.7 46.2L33.3 46.6L31.8 46.7L29.8 46.5L28.4 46.2L26.6 45.2L25.1 43.8L24.0 42.3L23.2 40.2L22.8 37.4L22.7 36.2L22.6 35.7L22.3 35.5L22.0 35.3L20.8 35.2L20.3 35.0L19.9 34.5L19.7 33.9L20.0 33.4L20.6 32.8L22.6 32.5L23.3 32.3L23.6 32.0L24.6 30.7L26.1 29.6L27.7 28.8L30.7 28.1L33.7 27.9L49.5 27.9L50.4 27.8L51.3 27.8L52.6 27.8L65.5 27.9L67.6 28.0L71.1 28.7L71.9 29.0L73.7 29.9L74.9 30.8L75.7 32.0L76.3 32.4L76.8 32.6L78.4 32.8L79.1 33.0L79.5 33.4Z"/></svg><span><b>MONEY</b>MOMOS<em>Pleat</em></span></h1><i></i><span id="lt" style="color:var(--dim)">Setting the table</span></div>
+<div id="load"><h1 class="word" id="logo"><span class="wm"><svg aria-hidden="true" viewBox="0 0 100 68.7"><path fill-rule="evenodd" d="M0.8 43.1L0.2 46.7L0.0 49.0L0.2 51.3L0.7 54.2L1.0 55.1L1.9 57.4L2.8 59.0L3.8 60.2L4.6 61.1L6.5 62.8L8.1 63.9L9.5 64.7L11.5 65.6L14.1 66.5L18.2 67.5L26.3 68.4L32.4 68.7L68.5 68.7L74.6 68.4L82.4 67.3L85.6 66.5L86.8 66.1L88.3 65.6L90.3 64.8L92.0 63.8L93.4 62.9L94.6 61.9L96.4 60.1L97.2 59.0L98.2 57.3L99.1 55.0L99.7 52.4L99.9 50.7L99.8 47.8L99.0 43.5L98.1 40.9L97.1 38.6L95.3 35.5L94.4 34.1L92.7 31.7L90.8 29.6L88.3 27.1L87.1 26.0L84.9 24.3L82.1 22.4L80.3 21.5L78.4 20.6L74.7 19.3L71.9 16.9L69.2 15.1L67.3 14.0L63.8 12.6L62.6 11.9L61.5 10.7L60.0 8.8L58.9 7.6L56.8 6.0L55.9 5.1L54.4 2.2L53.6 1.2L53.2 0.9L52.1 0.2L51.3 0.0L50.0 0.0L49.5 0.1L47.7 1.0L46.6 2.1L45.6 3.6L45.1 4.5L44.8 4.9L44.0 4.9L43.1 4.6L42.4 4.6L41.8 4.7L41.1 5.1L40.2 5.7L39.4 6.5L37.7 8.8L36.5 9.9L34.9 10.8L31.7 12.2L28.8 13.9L27.4 14.9L26.2 15.9L23.2 19.0L22.7 19.3L21.6 19.6L20.7 20.1L19.7 20.5L17.8 21.5L15.0 23.3L12.4 25.3L10.4 27.2L8.5 29.2L6.5 31.7L5.5 33.0L3.8 35.9L2.8 37.7L1.8 40.0ZM79.7 33.9L79.6 34.5L79.2 34.9L78.7 35.1L77.3 35.3L77.1 35.4L76.8 35.7L75.9 40.7L75.1 42.6L74.1 44.0L72.6 45.3L70.6 46.3L68.8 46.6L67.3 46.7L64.4 46.4L63.6 46.2L61.4 45.3L59.6 44.4L56.9 42.5L54.9 40.6L52.9 38.0L51.7 36.2L51.2 35.7L50.5 35.2L49.7 35.1L48.8 35.3L48.3 35.6L47.5 36.5L46.0 38.6L44.3 40.6L43.4 41.6L41.2 43.4L39.8 44.3L38.2 45.2L35.7 46.2L33.3 46.6L31.8 46.7L29.8 46.5L28.4 46.2L26.6 45.2L25.1 43.8L24.0 42.3L23.2 40.2L22.8 37.4L22.7 36.2L22.6 35.7L22.3 35.5L22.0 35.3L20.8 35.2L20.3 35.0L19.9 34.5L19.7 33.9L20.0 33.4L20.6 32.8L22.6 32.5L23.3 32.3L23.6 32.0L24.6 30.7L26.1 29.6L27.7 28.8L30.7 28.1L33.7 27.9L49.5 27.9L50.4 27.8L51.3 27.8L52.6 27.8L65.5 27.9L67.6 28.0L71.1 28.7L71.9 29.0L73.7 29.9L74.9 30.8L75.7 32.0L76.3 32.4L76.8 32.6L78.4 32.8L79.1 33.0L79.5 33.4Z"/></svg><span><b>MONEY</b>MOMOS</span></span><em>Chess</em></h1><i></i><span id="lt" style="color:var(--dim)">Setting the table</span></div>
 
 <style>
 /* buttons: a cut corner top left and bottom right, one hairline */
@@ -97,9 +97,10 @@ dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:0 20px}dt,dd{margin:
 .cus{position:absolute;right:max(14px,2.4vw);bottom:max(20px,5vh);left:calc(max(20px,3vw) + 66px);display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tog{position:absolute;right:max(14px,2.4vw);top:max(12px,3vh);width:230px}
 
+@media(orientation:landscape) and (min-width:641px){.brand .word{display:flex;align-items:baseline;gap:.4em}.brand .word em{font-size:1em;line-height:1}}
 @media(orientation:portrait),(max-width:640px){
-.brand{left:0;right:0;top:max(64px,9vh);display:grid;justify-content:center}.brand .word{font-size:min(8.6vw,42px)}
-.chip{top:12px;right:12px}
+.brand{left:14px;top:calc(32px - min(2.95vw,19px))}.brand .word{font-size:min(6.55vw,42px)}
+.chip{top:12px;right:12px}.chip:not(.out){padding:2px}.chip:not(.out) span{display:none}
 .menu{left:14px;right:14px;width:auto;bottom:84px}.foot{left:8px;right:8px;bottom:10px;justify-content:space-around}.foot button{min-width:0;flex:1}
 .side{left:10px;right:10px;width:auto;bottom:10px}
 .pl{top:8px;min-width:0;width:calc(50vw - 12px);max-width:none;padding-right:8px}.pl.a{left:8px}.pl.z{right:8px}.pl time{font-size:19px}
