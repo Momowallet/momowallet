@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { Chess } from './chess.mjs';
+import { proofText, signer, checksum } from './wallet.mjs';
 
 /* MoneyMomos Chess: one hall that holds every waiting table and every live game.
    The server owns the board, the clocks and the reconnect rule; phones only show them. */
@@ -11,13 +12,14 @@ const cleanName = s => String(s || '').normalize('NFKC').replace(/[^\p{L}\p{N}_ 
 export class Hall extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.tables = new Map(); this.games = new Map(); this.boards = new Map(); this.rate = new Map();
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS wallets (pid TEXT PRIMARY KEY, addr TEXT NOT NULL, at INTEGER NOT NULL)');
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     ctx.blockConcurrencyWhile(async () => { for (const [k, v] of await ctx.storage.list()) (k[0] === 't' ? this.tables : this.games).set(v.id, v) });
   }
   async fetch(req) {
     const u = new URL(req.url);
     if (u.pathname === '/tables') return Response.json(this.hallView(''));
-    const pair = new WebSocketPair(); this.ctx.acceptWebSocket(pair[1]); pair[1].serializeAttachment({ at: Date.now() });
+    const pair = new WebSocketPair(); this.ctx.acceptWebSocket(pair[1]); let h = 'chess.moneymomos.com'; try { h = new URL(req.headers.get('Origin')).host } catch { } pair[1].serializeAttachment({ at: Date.now(), h });
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
   /* ---------- sockets ---------- */
@@ -26,6 +28,7 @@ export class Hall extends DurableObject {
   tell(ws, m) { try { ws.send(JSON.stringify(m)) } catch { } }
   playing(pid) { for (const g of this.games.values()) if (!g.over && (g.w.pid === pid || g.b.pid === pid)) return g }
   tableOf(pid) { for (const t of this.tables.values()) if (t.pid === pid) return t }
+  walletOf(pid) { return this.ctx.storage.sql.exec('SELECT addr FROM wallets WHERE pid = ?', pid).toArray()[0]?.addr || '' }
   hallView(pid) {
     const now = Date.now(), list = [...this.tables.values()].sort((a, b) => a.at - b.at).map(t => ({ id: t.id, name: t.name, face: t.face, clock: t.clock, waited: Math.round((now - t.at) / 1000), away: !!t.off, mine: !!pid && t.pid === pid }));
     const g = pid && this.playing(pid); let live = 0; for (const x of this.games.values()) if (!x.over) live++;
@@ -41,12 +44,18 @@ export class Hall extends DurableObject {
       if (!/^[a-z0-9]{32}$/.test(m.pid || '')) return ws.close(1008, 'no id');
       const g = m.g ? this.games.get(String(m.g)) : null, side = g && LIVE.find(s => g[s].pid === m.pid);
       if (m.g && !side) return this.tell(ws, { t: 'none' });
-      ws.serializeAttachment({ pid: m.pid, g: side ? g.id : '', at: now });
+      ws.serializeAttachment({ pid: m.pid, g: side ? g.id : '', at: now, h: a.h });
       if (side) { await this.arrive(g, side); return }
+      this.tell(ws, { t: 'wallet', addr: this.walletOf(m.pid) });
       const t = this.tableOf(m.pid); if (t?.off) { t.off = 0; await this.putT(t); this.sendHall(); await this.plan() } else this.tell(ws, this.hallView(m.pid)); return;
     }
     if (!a.pid) return;
     if (a.g) return this.play(ws, a, m);
+    /* a wallet counts only after its owner signed our one-time text; the browser's word is never enough */
+    if (m.t === 'prove') { const addr = checksum(m.addr); if (!addr) return this.tell(ws, { t: 'no', why: 'wallet' }); const p = { addr, n: uid(20), at: now }; ws.serializeAttachment({ ...a, p }); return this.tell(ws, { t: 'sign', addr, text: proofText(a.h, p) }) }
+    if (m.t === 'signed') { const p = a.p; ws.serializeAttachment({ ...a, p: undefined }); if (!p || now - p.at > 600e3 || signer(proofText(a.h, p), m.sig) !== p.addr) return this.tell(ws, { t: 'no', why: 'wallet' });
+      this.ctx.storage.sql.exec('INSERT OR REPLACE INTO wallets (pid, addr, at) VALUES (?, ?, ?)', a.pid, p.addr, now); for (const w of this.socks(x => x.pid === a.pid && !x.g)) this.tell(w, { t: 'wallet', addr: p.addr, fresh: true }); return }
+    if (m.t === 'unwallet') { this.ctx.storage.sql.exec('DELETE FROM wallets WHERE pid = ?', a.pid); for (const w of this.socks(x => x.pid === a.pid && !x.g)) this.tell(w, { t: 'wallet', addr: '' }); return }
     if (m.t === 'open') {
       const name = cleanName(m.name); if (!name) return this.tell(ws, { t: 'no', why: 'name' }); if (this.playing(a.pid)) return this.tell(ws, this.hallView(a.pid));
       const old = this.tableOf(a.pid); if (old) await this.dropT(old); if (this.tables.size >= MAX_TABLES) return this.tell(ws, { t: 'no', why: 'full' });
