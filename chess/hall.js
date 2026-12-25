@@ -1,11 +1,13 @@
 import { DurableObject } from 'cloudflare:workers';
 import { Chess } from './chess.mjs';
-import { proofText, signer, checksum } from './wallet.mjs';
+import { proofText, signer, checksum, newKey, keyAddress, signResult, potText } from './wallet.mjs';
 
 /* MoneyMomos Chess: one hall that holds every waiting table and every live game.
    The server owns the board, the clocks and the reconnect rule; phones only show them. */
 const BACK = 90e3, TOTAL = 180e3, NOSHOW = 60e3, AWAY = 180e3, KEEP = 3600e3, STALE = 80e3;
 const CLOCKS = [300, 600, 1800], MAX_TABLES = 300, LIVE = ['w', 'b'], other = s => s === 'w' ? 'b' : 'w', idx = s => s === 'w' ? 0 : 1;
+/* the only wallet that can switch betting on or off: Momo admin */
+const OWNER = '0xaDbc095C223c3FAEfCc46066A08976e9ABa87D8b', num = v => /^[1-9]\d{0,18}$/.test(String(v ?? '')) ? String(v) : '';
 const uid = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => (b % 36).toString(36)).join('');
 const cleanName = s => String(s || '').normalize('NFKC').replace(/[^\p{L}\p{N}_ .\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 18);
 
@@ -13,6 +15,9 @@ export class Hall extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.tables = new Map(); this.games = new Map(); this.boards = new Map(); this.rate = new Map();
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS wallets (pid TEXT PRIMARY KEY, addr TEXT NOT NULL, at INTEGER NOT NULL)');
+    /* cfg: the referee key (made here, never leaves) and the contract. results: every signed result, one per table and guest, for good */
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS cfg (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS results (pot TEXT NOT NULL, tbl TEXT NOT NULL, host TEXT NOT NULL, guest TEXT NOT NULL, result INTEGER NOT NULL, sig TEXT NOT NULL, how TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (pot, tbl, host, guest))');
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     ctx.blockConcurrencyWhile(async () => { for (const [k, v] of await ctx.storage.list()) (k[0] === 't' ? this.tables : this.games).set(v.id, v) });
   }
@@ -29,10 +34,25 @@ export class Hall extends DurableObject {
   playing(pid) { for (const g of this.games.values()) if (!g.over && (g.w.pid === pid || g.b.pid === pid)) return g }
   tableOf(pid) { for (const t of this.tables.values()) if (t.pid === pid) return t }
   walletOf(pid) { return this.ctx.storage.sql.exec('SELECT addr FROM wallets WHERE pid = ?', pid).toArray()[0]?.addr || '' }
+  cfg(k, v) { if (v === undefined) return this.ctx.storage.sql.exec('SELECT v FROM cfg WHERE k = ?', k).toArray()[0]?.v || ''; this.ctx.storage.sql.exec('INSERT OR REPLACE INTO cfg (k, v) VALUES (?, ?)', k, v); return v }
+  key() { return this.cfg('key') || this.cfg('key', newKey()) }
+  pot() { return this.cfg('pot') }
+  /* ---------- The Pot: the server never takes a browser's word for what is on the chain. Each player's own page reads the chain before it sits down,
+     and a signed result only works for the exact table and the exact two wallets that played ---------- */
+  resultOf(p) { return this.ctx.storage.sql.exec('SELECT * FROM results WHERE pot = ? AND tbl = ? AND host = ? AND guest = ?', p.c, p.t, p.host, p.guest).toArray()[0] }
+  signFor(p, result, how) { const old = this.resultOf(p); if (old) return old; const sig = signResult(this.key(), p.c, p.t, p.host, p.guest, result); this.ctx.storage.sql.exec('INSERT INTO results (pot, tbl, host, guest, result, sig, how, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', p.c, p.t, p.host, p.guest, result, sig, how, Date.now()); return this.resultOf(p) }
+  potGame(p) { for (const g of this.games.values()) if (g.pot && g.pot.c === p.c && g.pot.t === p.t && g.pot.host === p.host && g.pot.guest === p.guest) return g }
+  resultsFor(addr) { return addr ? this.ctx.storage.sql.exec('SELECT pot, tbl, host, guest, result, sig, how, at FROM results WHERE host = ? OR guest = ? ORDER BY at DESC LIMIT 60', addr, addr).toArray().map(r => ({ pot: r.pot, table: r.tbl, host: r.host, guest: r.guest, result: r.result, sig: r.sig, how: r.how, at: r.at })) : [] }
+  async startGame(t, host, guest, pot) {
+    const flip = crypto.getRandomValues(new Uint8Array(1))[0] & 1, now = Date.now();
+    const g = { id: uid(12), clock: t.clock, w: flip ? host : guest, b: flip ? guest : host, moves: [], used: [0, 0], at: now, turnAt: 0, on: { w: false, b: false }, came: { w: false, b: false }, off: { w: 0, b: 0 }, lost: { w: 0, b: 0 }, draw: '', over: '', how: '', end: 0 }; if (pot) { g.pot = pot; g.hostSide = flip ? 'w' : 'b' }
+    this.games.set(g.id, g); await this.putG(g);
+    for (const w of this.socks(x => !x.g && (x.pid === host.pid || x.pid === guest.pid))) this.tell(w, { t: 'start', id: g.id, opp: this.who(w).pid === host.pid ? guest.name : host.name }); this.sendHall(); await this.plan(); return g;
+  }
   hallView(pid) {
-    const now = Date.now(), list = [...this.tables.values()].sort((a, b) => a.at - b.at).map(t => ({ id: t.id, name: t.name, face: t.face, clock: t.clock, waited: Math.round((now - t.at) / 1000), away: !!t.off, mine: !!pid && t.pid === pid }));
+    const now = Date.now(), list = [...this.tables.values()].sort((a, b) => a.at - b.at).map(t => ({ id: t.id, name: t.name, face: t.face, clock: t.clock, waited: Math.round((now - t.at) / 1000), away: !!t.off, mine: !!pid && t.pid === pid, ...(t.pot ? { pot: { t: t.pot, host: t.addr }, offers: pid && t.pid === pid ? t.offers.map(o => ({ o: o.o, name: o.name, face: o.face, guest: o.addr, at: Math.round((now - o.at) / 1000), here: this.socks(a => a.pid === o.pid).length > 0 })) : undefined, asked: pid ? t.offers.find(o => o.pid === pid)?.o : undefined } : {}) }));
     const g = pid && this.playing(pid); let live = 0; for (const x of this.games.values()) if (!x.over) live++;
-    return { t: 'hall', tables: list, live, game: g ? g.id : '' };
+    return { t: 'hall', tables: list, live, game: g ? g.id : '', pot: this.pot() };
   }
   sendHall() { for (const w of this.socks(a => a.pid && !a.g)) this.tell(w, this.hallView(this.who(w).pid)) }
 
@@ -45,8 +65,8 @@ export class Hall extends DurableObject {
       const g = m.g ? this.games.get(String(m.g)) : null, side = g && LIVE.find(s => g[s].pid === m.pid);
       if (m.g && !side) return this.tell(ws, { t: 'none' });
       ws.serializeAttachment({ pid: m.pid, g: side ? g.id : '', at: now, h: a.h });
-      if (side) { await this.arrive(g, side); return }
-      this.tell(ws, { t: 'wallet', addr: this.walletOf(m.pid) });
+      if (side) { if (g.pot && !g.over && !g.came[side]) return this.tell(ws, { ...this.view(g, side), check: true }); await this.arrive(g, side); return }
+      this.tell(ws, { t: 'wallet', addr: this.walletOf(m.pid), results: this.resultsFor(this.walletOf(m.pid)) });
       const t = this.tableOf(m.pid); if (t?.off) { t.off = 0; await this.putT(t); this.sendHall(); await this.plan() } else this.tell(ws, this.hallView(m.pid)); return;
     }
     if (!a.pid) return;
@@ -54,21 +74,33 @@ export class Hall extends DurableObject {
     /* a wallet counts only after its owner signed our one-time text; the browser's word is never enough */
     if (m.t === 'prove') { const addr = checksum(m.addr); if (!addr) return this.tell(ws, { t: 'no', why: 'wallet' }); const p = { addr, n: uid(20), at: now }; ws.serializeAttachment({ ...a, p }); return this.tell(ws, { t: 'sign', addr, text: proofText(a.h, p) }) }
     if (m.t === 'signed') { const p = a.p; ws.serializeAttachment({ ...a, p: undefined }); if (!p || now - p.at > 600e3 || signer(proofText(a.h, p), m.sig) !== p.addr) return this.tell(ws, { t: 'no', why: 'wallet' });
-      this.ctx.storage.sql.exec('INSERT OR REPLACE INTO wallets (pid, addr, at) VALUES (?, ?, ?)', a.pid, p.addr, now); for (const w of this.socks(x => x.pid === a.pid && !x.g)) this.tell(w, { t: 'wallet', addr: p.addr, fresh: true }); return }
+      this.ctx.storage.sql.exec('INSERT OR REPLACE INTO wallets (pid, addr, at) VALUES (?, ?, ?)', a.pid, p.addr, now); for (const w of this.socks(x => x.pid === a.pid && !x.g)) this.tell(w, { t: 'wallet', addr: p.addr, fresh: true, results: this.resultsFor(p.addr) }); return }
     if (m.t === 'unwallet') { this.ctx.storage.sql.exec('DELETE FROM wallets WHERE pid = ?', a.pid); for (const w of this.socks(x => x.pid === a.pid && !x.g)) this.tell(w, { t: 'wallet', addr: '' }); return }
+    /* ---- owner: switch betting on or off ---- */
+    if (m.t === 'setup') { const n = uid(20); ws.serializeAttachment({ ...a, s: { n, at: now } }); return this.tell(ws, { t: 'setup', owner: OWNER, referee: keyAddress(this.key()), pot: this.pot(), n, text: potText(a.h, m.pot ? checksum(m.pot) : '', n) }) }
+    if (m.t === 'setpot') { const s = a.s, pot = m.pot ? checksum(m.pot) : ''; ws.serializeAttachment({ ...a, s: undefined }); if (!s || now - s.at > 900e3 || m.pot && !pot || signer(potText(a.h, pot, s.n), m.sig) !== OWNER) return this.tell(ws, { t: 'no', why: 'owner' }); this.cfg('pot', pot); this.tell(ws, { t: 'potset', pot }); this.sendHall(); return }
+    /* ---- stakes ---- */
+    if (m.t === 'offer') { const t = this.tables.get(String(m.id)), name = cleanName(m.name), addr = this.walletOf(a.pid), o = num(m.o); if (!name) return this.tell(ws, { t: 'no', why: 'name' }); if (!t || !t.pot) return this.tell(ws, { t: 'no', why: 'gone' }); if (!addr || !o) return this.tell(ws, { t: 'no', why: 'needwallet' }); if (t.pid === a.pid || t.addr === addr) return this.tell(ws, { t: 'no', why: 'own' }); if (this.playing(a.pid)) return this.tell(ws, this.hallView(a.pid));
+      t.offers = t.offers.filter(x => x.pid !== a.pid && x.addr !== addr); if (t.offers.length >= 20) t.offers.shift(); t.offers.push({ o, pid: a.pid, addr, name, face: this.face(m.face), at: now }); await this.putT(t); this.sendHall(); return }
+    if (m.t === 'unoffer') { for (const t of this.tables.values()) if (t.offers?.some(x => x.pid === a.pid)) { t.offers = t.offers.filter(x => x.pid !== a.pid); await this.putT(t) } this.sendHall(); return }
+    /* the host accepted on the chain. If the host vanished right after, the guest may say so instead */
+    if (m.t === 'accepted') { const t = this.tables.get(String(m.id)), o = t?.offers?.find(x => x.o === num(m.o)); if (!t || !o || t.pid !== a.pid && !(o.pid === a.pid && t.off)) return this.tell(ws, { t: 'no', why: 'gone' });
+      const p = { c: t.c, t: t.pot, host: t.addr, guest: o.addr }, done = this.resultOf(p); if (done || this.playing(o.pid) || this.playing(t.pid)) { if (!done) this.signFor(p, 3, 'busy'); await this.dropT(t); this.sendHall(); this.tellResults([p.host, p.guest]); return }
+      const own = this.tableOf(o.pid); if (own) await this.dropT(own); await this.dropT(t); await this.startGame(t, { pid: t.pid, name: t.name, face: t.face }, { pid: o.pid, name: o.name, face: o.face }, p); return }
+    /* stakes are locked but no game ever came of it here: hand both players their own back. Final, so it can never undo a game that was played */
+    if (m.t === 'void') { const me = this.walletOf(a.pid), p = { c: checksum(m.pot), t: num(m.table), host: checksum(m.host), guest: checksum(m.guest) }; if (!me || !p.c || !p.t || !p.host || !p.guest || me !== p.host && me !== p.guest) return this.tell(ws, { t: 'no', why: 'needwallet' }); const g = this.potGame(p); if (g && !g.over) return this.tell(ws, this.hallView(a.pid));
+      for (const t of this.tables.values()) if (t.pot === p.t && t.c === p.c && t.addr === p.host && !t.off) return this.tell(ws, { t: 'no', why: 'wait' }); this.signFor(p, 3, 'void'); this.tellResults([p.host, p.guest]); return }
     if (m.t === 'open') {
       const name = cleanName(m.name); if (!name) return this.tell(ws, { t: 'no', why: 'name' }); if (this.playing(a.pid)) return this.tell(ws, this.hallView(a.pid));
       const old = this.tableOf(a.pid); if (old) await this.dropT(old); if (this.tables.size >= MAX_TABLES) return this.tell(ws, { t: 'no', why: 'full' });
-      const t = { id: uid(8), pid: a.pid, name, face: this.face(m.face), clock: CLOCKS.includes(m.clock) ? m.clock : 600, at: now, off: 0 }; this.tables.set(t.id, t); await this.putT(t); this.sendHall(); return;
+      const t = { id: uid(8), pid: a.pid, name, face: this.face(m.face), clock: CLOCKS.includes(m.clock) ? m.clock : 600, at: now, off: 0 };
+      if (m.pot) { const addr = this.walletOf(a.pid), c = this.pot(), p = num(m.pot); if (!addr || !c || !p) return this.tell(ws, { t: 'no', why: 'needwallet' }); Object.assign(t, { pot: p, c, addr, offers: [] }) } this.tables.set(t.id, t); await this.putT(t); this.sendHall(); return;
     }
     if (m.t === 'close') { const t = this.tableOf(a.pid); if (t) { await this.dropT(t); this.sendHall() } return }
     if (m.t === 'sit') {
-      const t = this.tables.get(String(m.id)), name = cleanName(m.name); if (!name) return this.tell(ws, { t: 'no', why: 'name' }); if (!t) return this.tell(ws, { t: 'no', why: 'gone' }); if (t.pid === a.pid) return this.tell(ws, { t: 'no', why: 'own' }); if (this.playing(a.pid)) return this.tell(ws, this.hallView(a.pid));
+      const t = this.tables.get(String(m.id)), name = cleanName(m.name); if (!name) return this.tell(ws, { t: 'no', why: 'name' }); if (!t) return this.tell(ws, { t: 'no', why: 'gone' }); if (t.pid === a.pid) return this.tell(ws, { t: 'no', why: 'own' }); if (t.pot) return this.tell(ws, { t: 'no', why: 'stake' }); if (this.playing(a.pid)) return this.tell(ws, this.hallView(a.pid));
       const mine = this.tableOf(a.pid); if (mine) await this.dropT(mine); await this.dropT(t);
-      const host = { pid: t.pid, name: t.name, face: t.face }, guest = { pid: a.pid, name, face: this.face(m.face) }, flip = crypto.getRandomValues(new Uint8Array(1))[0] & 1;
-      const g = { id: uid(12), clock: t.clock, w: flip ? host : guest, b: flip ? guest : host, moves: [], used: [0, 0], at: now, turnAt: 0, on: { w: false, b: false }, came: { w: false, b: false }, off: { w: 0, b: 0 }, lost: { w: 0, b: 0 }, draw: '', over: '', how: '', end: 0 };
-      this.games.set(g.id, g); await this.putG(g);
-      for (const w of this.socks(x => !x.g && (x.pid === host.pid || x.pid === guest.pid))) this.tell(w, { t: 'start', id: g.id, opp: this.who(w).pid === host.pid ? guest.name : host.name }); this.sendHall(); await this.plan();
+      await this.startGame(t, { pid: t.pid, name: t.name, face: t.face }, { pid: a.pid, name, face: this.face(m.face) });
     }
   }
   face(f) { return Number.isInteger(f) && f >= 0 && f < 12 ? f : 1 }
@@ -85,15 +117,18 @@ export class Hall extends DurableObject {
   async arrive(g, s) {
     const now = Date.now(); if (!g.over) { if (g.off[s]) { g.lost[s] += now - g.off[s]; g.off[s] = 0 } g.on[s] = g.came[s] = true; if (!g.turnAt && g.came.w && g.came.b) g.turnAt = now; await this.putG(g); await this.plan() } this.sendG(g);
   }
+  tellResults(addrs) { for (const w of this.socks(x => x.pid && !x.g)) { const ad = this.walletOf(this.who(w).pid); if (addrs.includes(ad)) this.tell(w, { t: 'results', results: this.resultsFor(ad) }) } }
+  potView(g, s) { if (!g.pot) return {}; const r = g.over ? this.resultOf(g.pot) : null; return { pot: { ...g.pot, me: g.hostSide === s ? 'host' : 'guest', result: r?.result || 0, sig: r?.sig || '' } } }
   view(g, s) {
     const now = Date.now(), o = other(s), turn = g.moves.length % 2 ? 'b' : 'w', used = g.used.map(x => x / 1000); if (!g.over && g.turnAt) used[idx(turn)] += (now - g.turnAt) / 1000;
     const wait = !g.over && !g.on[o] ? (g.came[o] ? Math.max(1, Math.min(BACK, TOTAL - g.lost[o]) - (now - g.off[o])) : Math.max(1, NOSHOW - (now - g.at))) / 1000 : 0;
-    return { t: 'g', id: g.id, me: s, name: g[s].name, face: g[s].face, opp: { name: g[o].name, face: g[o].face }, clock: g.clock, moves: g.moves, used, run: !!g.turnAt, gone: wait, came: g.came[o], left: Math.max(0, TOTAL - g.lost[s]) / 1000, draw: g.draw ? (g.draw === s ? 'me' : 'opp') : '', over: g.over, how: g.how };
+    return { t: 'g', id: g.id, me: s, name: g[s].name, face: g[s].face, opp: { name: g[o].name, face: g[o].face }, clock: g.clock, moves: g.moves, used, run: !!g.turnAt, gone: wait, came: g.came[o], left: Math.max(0, TOTAL - g.lost[s]) / 1000, draw: g.draw ? (g.draw === s ? 'me' : 'opp') : '', over: g.over, how: g.how, ...this.potView(g, s) };
   }
   sendG(g) { for (const w of this.socks(a => a.g === g.id)) { const s = LIVE.find(s => g[s].pid === this.who(w).pid); if (s) this.tell(w, this.view(g, s)) } }
-  async finish(g, over, how) { const now = Date.now(); if (g.turnAt) { const i = g.moves.length % 2; g.used[i] = Math.min(g.clock * 1000, g.used[i] + now - g.turnAt) } g.over = over; g.how = how; g.end = now; g.draw = ''; this.boards.delete(g.id); await this.putG(g); this.sendG(g); this.sendHall(); await this.plan() }
+  async finish(g, over, how) { const now = Date.now(); if (g.turnAt) { const i = g.moves.length % 2; g.used[i] = Math.min(g.clock * 1000, g.used[i] + now - g.turnAt) } g.over = over; g.how = how; g.end = now; g.draw = ''; if (g.pot) { this.signFor(g.pot, LIVE.includes(over) ? (over === g.hostSide ? 1 : 2) : 3, how); this.tellResults([g.pot.host, g.pot.guest]) } this.boards.delete(g.id); await this.putG(g); this.sendG(g); this.sendHall(); await this.plan() }
   async play(ws, a, m) {
     const g = this.games.get(a.g); if (!g) return this.tell(ws, { t: 'none' }); const s = LIVE.find(s => g[s].pid === a.pid), now = Date.now(); if (!s || g.over) return this.sendG(g);
+    if (g.pot && !g.came[s]) { if (m.t === 'ready') return this.arrive(g, s); if (m.t === 'bad') return this.finish(g, 'void', 'notlocked'); return }
     if (m.t === 'move') {
       const c = this.board(g), i = idx(s), bad = () => this.tell(ws, { ...this.view(g, s), force: true });
       if (!g.turnAt || c.turn() !== s || m.n !== g.moves.length || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(m.m || '')) return bad();
@@ -131,12 +166,13 @@ export class Hall extends DurableObject {
 }
 
 const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json', webp: 'image/webp', png: 'image/png' };
-const PAGES = { '/': 'index.html', '/play': 'index.html', '/backroom': 'lobby.html' };
+const PAGES = { '/': 'index.html', '/play': 'index.html', '/backroom': 'lobby.html', '/turn-on': 'turnon.html' };
 export default {
   async fetch(req, env) {
     const u = new URL(req.url); if (u.hostname.endsWith('.workers.dev') && u.pathname !== '/ws') return Response.redirect('https://chess.moneymomos.com' + u.pathname + u.search, 302); const hall = () => env.HALL.get(env.HALL.idFromName('main'));
     if (u.pathname === '/ws') { if (req.headers.get('Upgrade') !== 'websocket') return new Response('WebSocket only', { status: 426 }); const o = req.headers.get('Origin'); if (o && new URL(o).host !== u.host) return new Response('No', { status: 403 }); return hall().fetch(new Request('https://hall/ws', req)) }
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('No', { status: 405 });
+    if (u.pathname === '/floors') { const c = 'https://momowallet.app/mwapi/floors?c=0x2cfc8d1a8cdd573cf80b613275efe4b19c091ef4,0x505a22ffed8d37ebe580ffd98d2cdb0021189146,0xbb3a3750b272799913dd07505864d14ea7b80581'; try { const r = await fetch(c, { cf: { cacheTtl: 300, cacheEverything: true } }), j = r.ok ? await r.json() : {}; return Response.json({ floors: j.floors || {}, ethUsd: j.ethUsd || 0 }, { headers: { 'cache-control': 'public, max-age=120' } }) } catch { return Response.json({ floors: {}, ethUsd: 0 }) } }
     if (u.pathname === '/tables') return hall().fetch('https://hall/tables');
     if (u.pathname === '/' && u.searchParams.has('t')) return Response.redirect(u.origin + '/backroom' + u.search, 302);
     const name = PAGES[u.pathname] || u.pathname.slice(1); if (!/^[a-z0-9]+\.(html|js|json|webp|png)$/.test(name)) return Response.redirect(u.origin + '/', 302);

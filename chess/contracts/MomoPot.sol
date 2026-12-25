@@ -25,6 +25,7 @@ import {Ownable, Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step
 ///   3. The host picks one offer. Both stakes are now locked.         acceptOffer
 ///   4. The game server (the referee) signs the result and anybody
 ///      hands that signature in. Or the loser concedes.               settle / concede
+///      The signature names the table and both players' wallets.
 ///   5. Each player takes what is theirs.                             claim / withdraw
 ///
 /// What nobody can do:
@@ -92,7 +93,7 @@ contract MomoPot is ReentrancyGuard, EIP712, Ownable2Step, IERC1155Receiver {
     uint256 public constant SEND_GAS = 300_000;
     bytes4 public constant DROP_TAG = "MOMO";
 
-    bytes32 private constant RESULT_TYPEHASH = keccak256("Result(uint256 table,uint8 result)");
+    bytes32 private constant RESULT_TYPEHASH = keccak256("Result(uint256 table,address host,address guest,uint8 result)");
 
     address public referee;
     bool public paused;
@@ -316,9 +317,79 @@ contract MomoPot is ReentrancyGuard, EIP712, Ownable2Step, IERC1155Receiver {
         return _offers[id];
     }
 
-    /// @notice What the referee signs (EIP-712).
-    function resultDigest(uint256 table, Result result) public view returns (bytes32) {
-        return _hashTypedDataV4(keccak256(abi.encode(RESULT_TYPEHASH, table, uint8(result))));
+    /// @notice What the referee signs (EIP-712). Both players are part of it, so a result for one pair of
+    /// players can never be used on a table that belongs to anybody else.
+    function resultDigest(uint256 table, address host, address guest, Result result) public view returns (bytes32) {
+        return _hashTypedDataV4(keccak256(abi.encode(RESULT_TYPEHASH, table, host, guest, uint8(result))));
+    }
+
+    struct TableView {
+        address host;
+        address guest;
+        uint256 opened;
+        uint256 started;
+        State state;
+        Result result;
+        uint256[] hostIds;
+        uint256[] guestIds;
+        Lot[] hostStake;
+        Lot[] guestStake;
+    }
+
+    struct OfferView {
+        uint256 table;
+        address from;
+        uint256 expires;
+        bool live;
+        uint256[] ids;
+        Lot[] stake;
+    }
+
+    /// @notice One table with both stakes spelled out. A stake that has left shows as empty.
+    function look(uint256 id) external view returns (TableView memory v) {
+        Table storage t = _tables[id];
+        v = TableView(t.host, t.guest, t.opened, t.started, t.state, t.result, t.hostLots, t.guestLots, _spell(t.hostLots), _spell(t.guestLots));
+    }
+
+    /// @notice One offer with its stake spelled out.
+    function lookOffer(uint256 id) external view returns (OfferView memory v) {
+        Offer storage o = _offers[id];
+        v = OfferView(o.table, o.from, o.expires, o.live, o.lots, _spell(o.lots));
+    }
+
+    /// @notice Everything `who` still has in here among lots `from` to `to`, so nothing can be forgotten.
+    function lotsOf(address who, uint256 from, uint256 to) external view returns (uint256[] memory ids) {
+        if (to > lotCount) to = lotCount;
+        ids = new uint256[](to >= from ? to - from + 1 : 0);
+        uint256 n;
+        for (uint256 i = from; i <= to; ++i) if (who != address(0) && lots[i].owner == who) ids[n++] = i;
+        assembly ("memory-safe") { mstore(ids, n) }
+    }
+
+    /// @notice Open or live tables of `who` among tables `from` to `to`.
+    function tablesOf(address who, uint256 from, uint256 to) external view returns (uint256[] memory ids) {
+        if (to > tableCount) to = tableCount;
+        ids = new uint256[](to >= from ? to - from + 1 : 0);
+        uint256 n;
+        for (uint256 i = from; i <= to; ++i) {
+            Table storage t = _tables[i];
+            if ((t.state == State.Open || t.state == State.Live) && (t.host == who || t.guest == who)) ids[n++] = i;
+        }
+        assembly ("memory-safe") { mstore(ids, n) }
+    }
+
+    /// @notice Offers of `who` that still hold a stake among offers `from` to `to`.
+    function offersOf(address who, uint256 from, uint256 to) external view returns (uint256[] memory ids) {
+        if (to > offerCount) to = offerCount;
+        ids = new uint256[](to >= from ? to - from + 1 : 0);
+        uint256 n;
+        for (uint256 i = from; i <= to; ++i) if (_offers[i].live && _offers[i].from == who) ids[n++] = i;
+        assembly ("memory-safe") { mstore(ids, n) }
+    }
+
+    function _spell(uint256[] storage ids) private view returns (Lot[] memory out) {
+        out = new Lot[](ids.length);
+        for (uint256 i; i < ids.length; ++i) out[i] = lots[ids[i]];
     }
 
     function supportsInterface(bytes4 id) external pure returns (bool) {
@@ -376,7 +447,8 @@ contract MomoPot is ReentrancyGuard, EIP712, Ownable2Step, IERC1155Receiver {
 
     function _checkSigned(uint256 table, Result result, bytes calldata signature) private view {
         if (result == Result.None) revert BadResult();
-        if (!SignatureChecker.isValidSignatureNow(referee, resultDigest(table, result), signature)) {
+        Table storage t = _tables[table];
+        if (!SignatureChecker.isValidSignatureNow(referee, resultDigest(table, t.host, t.guest, result), signature)) {
             revert BadSignature();
         }
     }
