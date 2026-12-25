@@ -404,14 +404,16 @@ async function makeTable(canvas, stage, { S, onTap, still, progress }) {
 
   const fingers = new Map(); let moved = 0, gap = 0, free = false, lock = false;
   canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 1) moved = 0; gap = 0 });
-  canvas.addEventListener('pointermove', e => { const p = fingers.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; if (fingers.size === 1 && moved < 9 && Math.hypot(dx, dy) < 9) return; p[0] = e.clientX; p[1] = e.clientY; moved += Math.hypot(dx, dy); if (lock || !free) return;
+  canvas.addEventListener('pointermove', e => { const p = fingers.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; const slop = e.pointerType === 'mouse' ? 6 : 14; if (fingers.size === 1 && moved < slop && Math.hypot(dx, dy) < slop) return; p[0] = e.clientX; p[1] = e.clientY; moved += Math.hypot(dx, dy); if (lock || !free) return;
     if (fingers.size === 1) { eye.az = goal.az = eye.az - dx * .0075; if (!S.flat) eye.tilt = goal.tilt = Math.min(PI / 2 - .001, Math.max(.16, eye.tilt + dy * .006)) } else { const [a, b] = [...fingers.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap / g); gap = g } need = true });
-  const lift = e => { const one = fingers.size === 1; fingers.delete(e.pointerId); gap = 0; if (one && moved < 9 && e.type === 'pointerup' && free) { const q = pickAt(e.clientX, e.clientY); if (q) onTap(q) } if (one) moved = 0; else moved = 99 }; canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
+  const lift = e => { const one = fingers.size === 1; fingers.delete(e.pointerId); gap = 0; if (one && moved < 6 && e.type === 'pointerup' && free) { const q = pickAt(e.clientX, e.clientY); if (q) onTap(q) } if (one) moved = 0; else moved = 99 }; canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
   function zoom(k) { eye.dist = goal.dist = Math.min(60, Math.max(7, eye.dist * k)); need = true }
   canvas.addEventListener('wheel', e => { if (!free) return; e.preventDefault(); if (!lock) zoom(1 + Math.max(-.2, Math.min(.2, e.deltaY * .0012))) }, { passive: false });
   const ray = new T.Raycaster(); let legal = () => false;
-  function pickAt(X, Y) { const b = canvas.getBoundingClientRect(); ray.setFromCamera({ x: (X - b.left) / b.width * 2 - 1, y: 1 - (Y - b.top) / b.height * 2 }, cam); const p = ray.ray.intersectPlane(new T.Plane(V(0, 1, 0), 0), V(0, 0, 0)); let fq = null, hq = null; if (p && Math.abs(p.x) < 4 && Math.abs(p.z) < 4) fq = 'abcdefgh'[Math.floor(p.x + 4)] + (8 - Math.floor(p.z + 4)); if (S.flat) return fq; const h = ray.intersectObject(men, true).find(h => h.object.parent); if (h) { let o = h.object; while (o && !('t' in o.userData)) o = o.parent; hq = o?.userData.q }
-    return legal(hq) ? hq : legal(fq) ? fq : hq || fq } // a square you can move to wins over a tall Momo in front of it
+  function pickAt(X, Y) { const b = canvas.getBoundingClientRect(); ray.setFromCamera({ x: (X - b.left) / b.width * 2 - 1, y: 1 - (Y - b.top) / b.height * 2 }, cam); const p = ray.ray.intersectPlane(new T.Plane(V(0, 1, 0), 0), V(0, 0, 0)); let fq = null, hq = null; if (p && Math.abs(p.x) < 4 && Math.abs(p.z) < 4) fq = 'abcdefgh'[Math.floor(p.x + 4)] + (8 - Math.floor(p.z + 4)); if (S.flat) return fq;
+    /* only solid parts count: smoke and sparkles are see-through and must never catch a finger */
+    const h = ray.intersectObject(men, true).find(h => h.object.isMesh); if (!h) return fq; let o = h.object; while (o && !('t' in o.userData)) o = o.parent; hq = o?.userData.q;
+    return hq || null } // what you touch is what you get: a Momo in front never passes the tap on to the square behind it
 
   let t0 = 0, slow = 0, last = 0; function tick(t) { requestAnimationFrame(tick); const dt = Math.min(.05, (t - t0) / 1000); t0 = t; if (!awake) return; if (drift && !still) { goal.az += dt * drift; eye.az += dt * drift; need = true }
     if (!S.flat && !still && smoke(t)) need = true;
