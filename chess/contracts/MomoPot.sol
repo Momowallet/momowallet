@@ -40,6 +40,7 @@ contract MomoPot is ReentrancyGuard, EIP712, Ownable2Step, IERC1155Receiver {
     /// amount 0: an ERC-721.
     /// token 0 and amount above 0: ETH, in wei. Send exactly that much with the call.
     /// token on the coin list and amount above 0: that coin, in its smallest unit. id must be 0.
+    /// token = this contract, amount 0, id = a lot you sent in yourself (see onERC721Received).
     /// anything else with amount above 0: that many of an ERC-1155 id.
     struct Item {
         address token;
@@ -89,6 +90,7 @@ contract MomoPot is ReentrancyGuard, EIP712, Ownable2Step, IERC1155Receiver {
     uint256 public constant RESCUE_AFTER = 3 days;
     /// Gas given to each automatic send, so one broken token cannot block the others.
     uint256 public constant SEND_GAS = 300_000;
+    bytes4 public constant DROP_TAG = "MOMO";
 
     bytes32 private constant RESULT_TYPEHASH = keccak256("Result(uint256 table,uint8 result)");
 
@@ -114,6 +116,8 @@ contract MomoPot is ReentrancyGuard, EIP712, Ownable2Step, IERC1155Receiver {
     event LotSent(uint256 indexed lot, address indexed to);
     event LotHeld(uint256 indexed lot, address indexed owner);
     event RefereeChanged(address referee);
+    /// An NFT its owner sent in directly. It is theirs, unlocked, until they put it on a table.
+    event LotReceived(uint256 indexed lot, address indexed owner, address indexed token, uint256 id);
     event PausedChanged(bool paused);
     event CoinChanged(address indexed coin, bool allowed);
 
@@ -128,6 +132,8 @@ contract MomoPot is ReentrancyGuard, EIP712, Ownable2Step, IERC1155Receiver {
     error NotReceived();
     error Unsolicited();
     error MoreGas();
+    error CannotComeBack();
+    error ProbeOk();
 
     constructor(address referee_, address[] memory coins) EIP712("MomoPot", "1") Ownable(msg.sender) {
         referee = referee_;
@@ -319,8 +325,34 @@ contract MomoPot is ReentrancyGuard, EIP712, Ownable2Step, IERC1155Receiver {
         return id == type(IERC1155Receiver).interfaceId || id == type(IERC165).interfaceId;
     }
 
-    /// ERC-1155 can only arrive while this contract is pulling a stake. There is no ERC-721 receive hook
-    /// at all, so a safeTransferFrom straight to this address fails and nothing can be left here by mistake.
+    /// @notice The way in for collections whose transfer rules refuse an approved contract but let an owner
+    /// send: call safeTransferFrom(you, this, id, DROP_TAG) on the collection. No approval is needed.
+    /// The NFT is only accepted if this contract can prove, right now, that it can send it back.
+    /// It waits here as yours until you put it on a table, and `withdraw` returns it any time before that.
+    /// Without the tag the transfer fails, so nothing can be left here by mistake.
+    function onERC721Received(address, address from, uint256 id, bytes calldata data) external open returns (bytes4) {
+        if (data.length != 4 || bytes4(data) != DROP_TAG) revert Unsolicited();
+        if (from == address(0) || IERC721(msg.sender).ownerOf(id) != address(this)) revert NotReceived();
+        // send it back for real inside a call that always undoes itself
+        try this.probe(msg.sender, from, id) {}
+        catch (bytes memory why) {
+            if (why.length != 4 || bytes4(why) != ProbeOk.selector) revert CannotComeBack();
+        }
+        uint256 lot = ++lotCount;
+        lots[lot] = Lot(msg.sender, id, 0, from, false, Kind.Nft);
+        emit LotReceived(lot, from, msg.sender, id);
+        return this.onERC721Received.selector;
+    }
+
+    /// Only this contract can call it, and it always reverts, so it never moves anything.
+    function probe(address token, address to, uint256 id) external {
+        if (msg.sender != address(this)) revert NotYours();
+        IERC721(token).transferFrom(address(this), to, id);
+        if (IERC721(token).ownerOf(id) != to) revert CannotComeBack();
+        revert ProbeOk();
+    }
+
+    /// ERC-1155 can only arrive while this contract is pulling a stake.
     function onERC1155Received(address, address, uint256, uint256, bytes calldata) external view returns (bytes4) {
         if (!_pulling) revert Unsolicited();
         return IERC1155Receiver.onERC1155Received.selector;
@@ -378,6 +410,14 @@ contract MomoPot is ReentrancyGuard, EIP712, Ownable2Step, IERC1155Receiver {
 
     /// In, out, in. The trip out proves this contract is allowed to send the NFT back.
     function _take(Item calldata it, address from) private returns (uint256 lotId) {
+        if (it.token == address(this)) {
+            // already here, sent in by its owner
+            Lot storage mine = lots[it.id];
+            if (mine.owner != from) revert NotYours();
+            if (mine.locked || it.amount != 0) revert BadStake();
+            mine.locked = true;
+            return it.id;
+        }
         Kind kind;
         if (it.token == address(0)) {
             // the caller already sent it; _takeAll checks the total
