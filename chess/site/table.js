@@ -219,10 +219,10 @@ async function makeTable(canvas, stage, { S, onTap, still, progress }) {
   /* the dough itself is lifted from real tokens: matte from #1289, metal from Gold #1677 and Silver #2595. Four stacked tones: shape, ink line, matte, metal */
   const DW = 498, DH = 387, dough = await new Promise((ok, no) => { const i = new Image(); i.onload = () => { const [c, x] = cv(DW, DH * 4); x.drawImage(i, 0, 0); ok(x.getImageData(0, 0, DW, DH * 4).data) }; i.onerror = no; i.src = faces.dough });
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), tinted = {};
-  function tint(set, side, dia) { const key = [set, side, dia].join(); if (tinted[key]) return tinted[key]; const [c, x] = cv(DW, DH), im = x.createImageData(DW, DH), o = im.data, n = DW * DH, gem = dia || set === 3, metal = set === 0 || set === 2, [base, shade, lite] = SKIN2[set][side].map(rgb), stops = [[0, shade.map(v => v * .32)], [.38, shade], [.62, base], [1, lite]], lut = [];
+  function tint(set, side, dia, plain) { const key = [set, side, dia, plain].join(); if (tinted[key]) return tinted[key]; const [c, x] = cv(DW, DH), im = x.createImageData(DW, DH), o = im.data, n = DW * DH, gem = dia || set === 3, metal = set === 0 || set === 2, [base, shade, lite] = SKIN2[set][side].map(rgb), stops = [[0, shade.map(v => v * .32)], [.38, shade], [.62, base], [1, lite]], lut = [];
     for (let i = 0; i < 256; i++) { const t = i / 255, k = Math.max(1, stops.findIndex(s => s[0] >= t)), [a, A] = stops[k - 1], [b, B] = stops[k], u = (t - a) / (b - a); lut.push(A.map((v, q) => v + (B[q] - v) * u)) }
     let cells = null, pal; if (gem) { let z = side === 'w' ? 7 : 19; const rn = () => (z = z * 16807 % 2147483647) / 2147483647; pal = (dia ? PALE : side === 'w' ? ICE : NIGHT).map(p => rgb('#' + new T.Color(p).getHexString())); cells = []; for (let j = 0; j < 7; j++) for (let i = 0; i < 9; i++) cells.push([(i + .5 + (rn() - .5) * .9) * DW / 9, (j + .5 + (rn() - .5) * .9) * DH / 7, pal[Math.floor(rn() * pal.length)], rn() * 6.3]) }
-    for (let i = 0; i < n; i++) { const al = dough[i * 4]; if (!al) continue; const ink = dough[(n + i) * 4] / 255, tone = dough[((metal && !dia ? 3 : 2) * n + i) * 4]; let p;
+    for (let i = 0; i < n; i++) { const al = dough[i * 4]; if (!al) continue; const ink = plain ? 0 : dough[(n + i) * 4] / 255, tone = dough[((metal && !dia ? 3 : 2) * n + i) * 4]; let p;
       if (gem) { const px = i % DW, py = i / DW | 0; let a = 1e9, b = 1e9, w; for (const q of cells) { const d = (q[0] - px) ** 2 + (q[1] - py) ** 2; if (d < a) { b = a; a = d; w = q } else if (d < b) b = d } const e = Math.sqrt(b) - Math.sqrt(a), f = 1 + .13 * ((px - w[0]) * Math.cos(w[3]) + (py - w[1]) * Math.sin(w[3])) / 30, m = Math.min(1.12, .5 + tone / 255 * .84) * f, h = Math.max(0, 1 - e / 3.2) * .7 + Math.max(0, tone - 175) / 80 * .9; p = w[2].map(v => { v = Math.min(255, v * m); return v + (255 - v) * Math.min(1, h) }) }
       else p = lut[tone]; o[i * 4] = p[0] + (10 - p[0]) * ink; o[i * 4 + 1] = p[1] + (7 - p[1]) * ink; o[i * 4 + 2] = p[2] + (6 - p[2]) * ink; o[i * 4 + 3] = al }
     x.putImageData(im, 0, 0); return tinted[key] = c }
@@ -230,42 +230,42 @@ async function makeTable(canvas, stage, { S, onTap, still, progress }) {
   const GOLDT = { hi: '#fff0b0', a: '#f8c944', b: '#e0a02a', c: '#9c6410', m: '#8a5510' }, TEAM2 = [{ w: { hi: '#ffffff', a: '#eef2f6', b: '#c3ccd6', c: '#8593a2', m: '#5b6672' }, b: GOLDT }, { w: { hi: '#ffffff', a: '#fbf0d6', b: '#e2c997', c: '#a98a52', m: '#8a6c38' }, b: { hi: '#d8aa84', a: '#a87350', b: '#7a4c2f', c: '#472816', m: '#33190b' } }, { w: GOLDT, b: { hi: '#dfe3e8', a: '#9ea4ae', b: '#6a717b', c: '#3b4048', m: '#24272c' } }, { w: { hi: '#ffffff', a: '#e2f5ff', b: '#9bd3ee', c: '#4f93b8', m: '#2f7ba8' }, b: { hi: '#cfe2fb', a: '#6f9fe8', b: '#3f6fc6', c: '#264a8c', m: '#1b3768' } }];
   const P = d => new Path2D(d), INK2 = '#0b0807', HORSE = P('M17 99C19 84 27 75 38 66 41 63 41 60 38 59 30 58 25 61 20 65 16 69 9 67 6 62 2 56 4 50 8 45 15 37 23 29 29 20 31 14 35 11 39 9L42 -5 52 8C72 8 90 25 94 50 97 68 95 84 91 99Q54 107 17 99Z'),
     MANE = P('M52 8C72 8 90 25 94 50 97 68 95 84 91 99L75 101Q85 90 76 83 87 74 75 66 85 56 71 50 78 39 64 35 68 24 52 24 47 17 52 8Z');
-  /* a chess piece: the Momo in his rank's hat, on a plain polished stand */
+  /* the outline of the token dough as one path, traced from the art, in art pixels */
+  const doughLine = (() => { const L = [], Q = []; for (let y = 0; y < DH; y += 3) { let a = -1, b = -1; for (let i = 0; i < DW; i++) if (dough[(y * DW + i) * 4] > 128) { if (a < 0) a = i; b = i } if (a >= 0) { L.push([a, y]); Q.unshift([b, y]) } }
+    const soft = p => p.map((v, i) => { const c = p.slice(Math.max(0, i - 3), i + 4); return [c.reduce((s, q) => s + q[0], 0) / c.length, v[1]] }), all = [...soft(Q), ...soft(L)], p = new Path2D(); all.forEach((v, i) => i ? p.lineTo(...v) : p.moveTo(...v)); p.closePath(); return p })();
+  /* a chess piece: the Momo in his rank's hat, on a plain polished stand.
+     RULE: one pen. Every outline and every line on every figure has the same width and the same ink, whatever the size of the part */
+  const PEN = 7.5;
   function piece2d(x, n, { set, side, r }) {
-    const T = TEAM2[set][side], INK = INK2, dia = set === 0 && r === 'q';
-    x.save(); x.scale(n / 256, n / 256); x.lineJoin = x.lineCap = 'round'; x.imageSmoothingQuality = 'high';
+    const T = TEAM2[set][side], INK = INK2, dia = set === 0 && r === 'q', U = n / 256;
+    x.save(); x.scale(U, U); x.lineJoin = x.lineCap = 'round'; x.imageSmoothingQuality = 'high';
+    const pen = (k = 1) => { const m = x.getTransform(); x.strokeStyle = INK; x.lineWidth = PEN * k * U / Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) };
     const lin = (a, b, c, d, s) => { const g = x.createLinearGradient(a, b, c, d); s.forEach(([t, v]) => g.addColorStop(t, v)); return g };
-    const metal = (x0, x1, t = T) => lin(x0, 0, x1, 0, [[0, t.c], [.14, t.b], [.32, t.hi], [.5, t.a], [.78, t.b], [1, t.c]]);
-    const ink = (p, f, w = 8, c = INK) => { x.fillStyle = f; x.fill(p); x.strokeStyle = c; x.lineWidth = w; x.stroke(p) };
-    const line = (d, w = 6, c = INK) => { x.strokeStyle = c; x.lineWidth = w; x.stroke(P(d)) };
-    const box = (x0, y0, x1, y1, q = 5) => { return P(`M${x0 + q} ${y0}H${x1 - q}Q${x1} ${y0} ${x1} ${y0 + q}V${y1 - q}Q${x1} ${y1} ${x1 - q} ${y1}H${x0 + q}Q${x0} ${y1} ${x0} ${y1 - q}V${y0 + q}Q${x0} ${y0} ${x0 + q} ${y0}Z`) };
-    const dot = (a, b, q, f, w = 6) => { const p = new Path2D(); p.arc(a, b, q, 0, 7); ink(p, f, w) };
-    const gem = (a, b, q, f, w = 3) => ink(P(`M${a} ${b - q}L${a + q * .82} ${b}L${a} ${b + q}L${a - q * .82} ${b}Z`), f, w);
-    /* a real token dough, bottom centre at (cx, y), k wide; heavier ink so it holds at 45 px */
-    const dough = (cx, y, k, ky = k) => x.drawImage(tint(set, side, dia), cx - 331.6 / 642 * k, y - 504.6 / 642 * ky, k * 664 / 642, ky * 516 / 642);
-    /* the resting face: half closed eyes, flat brows, flat mouth. Drawn bolder than the token so it survives small sizes */
-    const face = (cx, cy, s = 1, c = INK) => { x.save(); x.translate(cx, cy); x.scale(s, s); for (const q of [-1, 1]) { x.fillStyle = c; x.beginPath(); x.moveTo(q * 27 - 13, -3); x.lineTo(q * 27 + 13, -3); x.bezierCurveTo(q * 27 + 13, 17, q * 27 - 13, 17, q * 27 - 13, -3); x.fill(); x.strokeStyle = c; x.lineWidth = 6; x.beginPath(); x.moveTo(q * 27 - 17, -4); x.lineTo(q * 27 + 17, -4); x.stroke(); x.fillStyle = '#fff'; x.beginPath(); x.arc(q * 27 - 4, 3, 3, 0, 7); x.fill() } x.lineWidth = 5; x.beginPath(); x.moveTo(-10, 27); x.lineTo(10, 26); x.stroke(); x.restore() };
-    const shades = (cx, cy, s = 1) => { x.save(); x.translate(cx, cy); x.scale(s, s); x.strokeStyle = INK; x.lineWidth = 6; x.beginPath(); x.moveTo(-10, -9); x.lineTo(10, -9); x.stroke(); for (const q of [-1, 1]) { const l = P(`M${q * 6} -12C${q * 20} -18 ${q * 48} -17 ${q * 58} -11C${q * 60} 12 ${q * 48} 26 ${q * 32} 25C${q * 14} 24 ${q * 5} 8 ${q * 6} -12Z`); ink(l, lin(0, -14, 0, 26, [[0, '#050506'], [.6, '#17181c'], [1, '#444b56']]), 5); x.save(); x.clip(l); x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.moveTo(q * 32 - 6, -20); x.lineTo(q * 32 + 6, -20); x.lineTo(q * 32 - 12, 30); x.lineTo(q * 32 - 24, 30); x.fill(); x.restore() } x.restore() };
-    const cigar = (cx, cy, s = 1) => { x.save(); x.translate(cx, cy); x.scale(s, s); const p = P('M0 0L54 -9L56 7L2 12Z'); ink(p, '#8a5228', 5); x.fillStyle = '#e9b445'; x.fillRect(16, -2, 9, 11); const e = new Path2D(); e.ellipse(56, -1, 5, 9, .1, 0, 7); ink(e, '#ff4a1c', 3); x.restore() };
-    /* plain polished foot, the same for every piece; royals a bit wider */
-    const foot = (w, y = 248, h = 24, t = T) => { ink(box(128 - w, y - h, 128 + w, y, 7), metal(128 - w, 128 + w, t), 7) };
-
-    /* BIG HATS: a real hat per rank, in the team's own metal. The rim follows the head: high over the brow, down past the sides */
-      const royal = r === 'k' || r === 'q';
-      if (r === 'p') { dough(128, 230, 168); face(128, 178, .92); foot(74) }
-      else { foot(royal ? 98 : 88); dough(128, 230, 176, 150);
-        x.save(); x.translate(128 * .08, 12 - 12 * .9 - 3); x.scale(.92, .9); /* the hat rides high: forehead showing, a small overhang at the sides */
-        const f = lin(34, 20, 214, 176, [[0, T.a], [.16, T.hi], [.3, T.a], [.66, T.b], [1, T.c]]), CAP = P('M32 188C31 160 54 133 100 122H156C202 133 225 160 224 188Q222 196 212 190C192 172 162 164 128 164C94 164 64 172 44 190Q34 196 32 188Z');
-        /* hat top and rim are inked as one shape, so there is no seam between them */
-        const wear = (tops, w = 14) => { x.strokeStyle = INK; x.lineWidth = w; for (const q of [CAP, ...tops]) x.stroke(q); x.fillStyle = f; for (const q of [CAP, ...tops]) x.fill(q) };
-        const band = (w = 6) => line('M39 168C60 153 92 146 128 146C164 146 196 153 217 168', w);
-        if (r === 'r') { wear([P('M56 22H86V42H112V22H144V42H170V22H200V74L184 88V140H72V88L56 74Z')]); line('M74 86H182', 6); band() }
-        if (r === 'b') { const k = new Path2D(); k.arc(128, 22, 12, 0, 7); wear([k, P('M62 146C48 104 82 62 128 34C174 62 208 104 194 146Z')]); line('M134 112L172 74', 13); band() }
-        if (r === 'n') { const m = new DOMMatrix([1.34, 0, 0, 1.3, 54, 15]), h = new Path2D(), mn = new Path2D(); h.addPath(HORSE, m); mn.addPath(MANE, m); wear([h]); x.save(); x.clip(h); x.fillStyle = T.m; x.fill(mn); x.restore(); x.fillStyle = f; x.save(); x.clip(P('M0 256V190L39 168C60 153 92 146 128 146C164 146 196 153 217 168L256 190V256Z')); x.fill(CAP); x.restore();
-          x.save(); x.translate(54, 15); x.scale(1.34, 1.3); x.strokeStyle = x.fillStyle = INK; x.lineWidth = 5; x.beginPath(); x.moveTo(38, 59); x.bezierCurveTo(50, 60, 60, 52, 58, 41); x.stroke(); x.lineWidth = 3.8; x.beginPath(); x.moveTo(8, 57); x.lineTo(18, 56); x.stroke(); x.beginPath(); x.ellipse(40, 28, 6.2, 4.4, -.45, 0, 7); x.fill(); x.lineWidth = 4.5; x.beginPath(); x.moveTo(32, 26); x.lineTo(48, 21); x.stroke(); x.beginPath(); x.ellipse(13, 48, 3, 2.4, -.6, 0, 7); x.fill(); x.restore(); band() }
-        if (r === 'q') { wear([P('M42 156L26 58L68 100L78 34L108 92L128 24L148 92L178 34L188 100L230 58L214 156Z')]); band(); for (const [a, b] of [[26, 54], [78, 32], [128, 20], [178, 32], [230, 54]]) dot(a, b, 11, dia ? '#bfe9ff' : T.a, 6); for (const [a, b] of [[84, 128], [128, 122], [172, 128]]) gem(a, b, 11, dia ? '#bfe9ff' : '#ffffff', 3) }
-        if (r === 'k') { wear([P('M40 160L26 88Q42 46 84 60Q112 68 128 92Q144 68 172 60Q214 46 230 88L216 160Z'), P('M118 14H138V34H158V54H138V100H118V54H98V34H118Z')]); line('M128 100V140', 6); band() }
-        x.restore(); if (r === 'k') { shades(128, 186, .96); cigar(138, 209, .74) } else face(128, 188, .95) }
+    const metal = (x0, x1) => lin(x0, 0, x1, 0, [[0, T.c], [.14, T.b], [.32, T.hi], [.5, T.a], [.78, T.b], [1, T.c]]);
+    const ink = (p, f) => { x.fillStyle = f; x.fill(p); pen(); x.stroke(p) }, line = d => { pen(); x.stroke(P(d)) }, blot = d => { x.fillStyle = INK; x.fill(P(d)) };
+    const box = (x0, y0, x1, y1, q) => P(`M${x0 + q} ${y0}H${x1 - q}Q${x1} ${y0} ${x1} ${y0 + q}V${y1 - q}Q${x1} ${y1} ${x1 - q} ${y1}H${x0 + q}Q${x0} ${y1} ${x0} ${y1 - q}V${y0 + q}Q${x0} ${y0} ${x0 + q} ${y0}Z`);
+    const dot = (a, b, q, f) => { const p = new Path2D(); p.arc(a, b, q, 0, 7); ink(p, f) }, gem = (a, b, q, f) => ink(P(`M${a} ${b - q}L${a + q * .86} ${b}L${a} ${b + q}L${a - q * .86} ${b}Z`), f);
+    const at = (a, b, s, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore() };
+    /* a real token dough, bottom centre at (cx, y), k wide and ky tall, inked with the one pen */
+    const body = (cx, y, k, ky = k) => { const X = cx - 331.6 / 642 * k, Y = y - 504.6 / 642 * ky, w = k * 664 / 642, h = ky * 516 / 642, p = new Path2D(); x.drawImage(tint(set, side, dia, true), X, Y, w, h); p.addPath(doughLine, new DOMMatrix([w / DW, 0, 0, h / DH, X, Y])); pen(); x.stroke(p) };
+    /* the resting face: half closed eyes, flat lids, flat mouth */
+    const face = (cx, cy) => at(cx, cy, .95, () => { for (const q of [-28, 28]) { blot(`M${q - 14} -4H${q + 14}C${q + 14} 18 ${q - 14} 18 ${q - 14} -4Z`); line(`M${q - 17} -4H${q + 17}`); x.fillStyle = '#fff'; x.beginPath(); x.arc(q - 4, 5, 3.2, 0, 7); x.fill() } line('M-10 28H10') });
+    const shades = (cx, cy) => at(cx, cy, .96, () => { line('M-10 -9H10'); for (const q of [-1, 1]) { const l = P(`M${q * 6} -12C${q * 20} -17 ${q * 46} -16 ${q * 56} -11C${q * 58} 11 ${q * 47} 24 ${q * 32} 23C${q * 14} 22 ${q * 5} 8 ${q * 6} -12Z`); x.fillStyle = lin(0, -14, 0, 26, [[0, '#050506'], [.6, '#17181c'], [1, '#444b56']]); x.fill(l); x.save(); x.clip(l); x.fillStyle = 'rgba(255,255,255,.55)'; x.fill(P(`M${q * 32 - 5} -20H${q * 32 + 7}L${q * 32 - 11} 30H${q * 32 - 23}Z`)); x.restore(); pen(); x.stroke(l) } });
+    const cigar = (cx, cy) => at(cx, cy, 1, () => { x.save(); const p = P('M0 0L48 -8L50 8L2 16Z'); x.fillStyle = '#9a5f30'; x.fill(p); x.clip(p); x.fillStyle = '#ff4a1c'; x.fillRect(36, -14, 20, 40); x.restore(); pen(); x.stroke(p) });
+    const royal = r === 'k' || r === 'q', fw = r === 'p' ? 74 : royal ? 98 : 88, foot = () => ink(box(128 - fw, 224, 128 + fw, 248, 7), metal(128 - fw, 128 + fw));
+    if (r === 'p') { body(128, 228, 168); foot(); line('M128 116V138M118 114Q114 130 100 140M138 114Q142 130 156 140'); face(128, 180) }
+    else { body(128, 228, 176, 150); foot();
+      /* the hat rides high: forehead showing, a small overhang at the sides. Hat top and rim are inked as one shape, so there is no seam between them */
+      at(128 * .09, -1.5, .91, () => { const f = lin(34, 20, 214, 176, [[0, T.a], [.16, T.hi], [.3, T.a], [.66, T.b], [1, T.c]]), CAP = P('M32 186C31 158 54 131 100 120H156C202 131 225 158 224 186Q222 194 212 188C192 170 162 162 128 162C94 162 64 170 44 188Q34 194 32 186Z'), BAND = 'M36 168C58 152 92 143 128 143C164 143 198 152 220 168';
+        const wear = tops => { pen(2); for (const q of [CAP, ...tops]) x.stroke(q); x.fillStyle = f; for (const q of [CAP, ...tops]) x.fill(q) }, ball = (a, b, q) => { const p = new Path2D(); p.arc(a, b, q, 0, 7); return p }, ICE = dia ? '#bfe9ff' : '#ffffff';
+        if (r === 'r') { wear([P('M56 22H86V42H112V22H144V42H170V22H200V74L184 88V140H72V88L56 74Z')]); line('M74 88H182') }
+        if (r === 'b') { wear([ball(128, 22, 12), P('M62 146C48 104 82 62 128 34C174 62 208 104 194 146Z')]); line('M136 112L176 72') }
+        if (r === 'n') { const m = new DOMMatrix([1.28, 0, 0, 1.28, 57, 18]), h = new Path2D(), mn = new Path2D(); h.addPath(HORSE, m); mn.addPath(MANE, m); wear([h]); x.save(); x.clip(h); x.fillStyle = T.m; x.fill(mn); x.restore(); x.save(); x.clip(P('M0 256V190L36 168C58 152 92 143 128 143C164 143 198 152 220 168L256 190V256Z')); x.fillStyle = f; x.fill(CAP); x.restore();
+          at(57, 18, 1.28, () => { line('M39 59C50 60 60 52 58 41M9 57L18 56M31 27L49 21'); blot('M33 27L47 23Q49 33 41 34Q35 34 33 27Z') }) }
+        if (r === 'q') { wear([P('M42 156L26 58L68 100L78 34L108 92L128 24L148 92L178 34L188 100L230 58L214 156Z')]); for (const [a, b] of [[26, 54], [78, 32], [128, 20], [178, 32], [230, 54]]) dot(a, b, 12, dia ? ICE : T.a); for (const [a, b] of [[80, 122], [128, 116], [176, 122]]) gem(a, b, 17, ICE) }
+        if (r === 'k') { wear([P('M40 160L26 88Q42 46 84 60Q112 68 128 92Q144 68 172 60Q214 46 230 88L216 160Z'), P('M117 14H139V34H160V55H139V100H117V55H96V34H117Z')]); line('M128 102V140') }
+        line(BAND) });
+      if (r === 'k') { shades(128, 179); cigar(140, 203) } else face(128, 185) }
     x.restore() }
   function momo2d(x, n, { set = S.momos, side = 'w', mood = 'neutral', rank = null }) {
     if (rank) return piece2d(x, n, { set, side, r: rank });
