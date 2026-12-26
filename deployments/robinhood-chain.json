@@ -1,0 +1,26 @@
+{
+  "chainId": 4663,
+  "rpc": "https://rpc.mainnet.chain.robinhood.com",
+  "explorer": "https://robinhoodchain.blockscout.com",
+  "compiler": {
+    "solc": "0.8.24",
+    "optimizer": 200,
+    "evmVersion": "paris",
+    "openzeppelin": "5.0.2"
+  },
+  "contracts": [
+    { "address": "0x5c67F4F6Eb7eB2346346A76A91e31FAAeca8fc2c", "suite": "momopacks", "contract": "BinderV5", "label": "Momo Packs", "status": "current" },
+    { "address": "0x6a4c66a383ab4Cf8a56208DB7BDca793Dc50d9Da", "suite": "loader", "contract": "MomoLoader", "label": "MomoLoader (Momo Packs)", "status": "current" },
+    { "address": "0x6a67f519a241D818C7Ca88C018E1bBCEfE3De65a", "suite": "pixelmomos", "contract": "PixelMomos", "label": "Pixel Momos", "status": "current" },
+    { "address": "0xD21534Ec431DCcaBBEAD5D34684b4d417307A452", "suite": "momopot", "contract": "MomoPot", "label": "MomoPot", "status": "current" },
+    { "address": "0x6c3360556013B6550f255a1F5FA6Cc048b123B07", "suite": "collections", "contract": "BinderFactory", "label": "BinderFactory", "status": "current" },
+    { "address": "0xc212930A6987efb5969bfb0d8d1E78dc0b44137c", "suite": "collections", "contract": "BinderCollection", "label": "BinderCollection template", "status": "current" },
+    { "address": "0xA8aC6Aaa1cDee4D094DAf2d8c7289c9652D3A3A1", "suite": "bindersbymomo", "contract": "BinderV31", "label": "Binders by Momo", "status": "superseded" },
+    { "address": "0x2427bAE5CE4e964a5435E4D968661f1775983294", "suite": "binderv31", "contract": "BinderV31", "label": "BinderV31", "status": "superseded" },
+    { "address": "0x3f2C7763b2A0390A08fA399028f7Bbb205E615b2", "suite": "binderv3", "contract": "BinderV3", "label": "BinderV3", "status": "superseded" },
+    { "address": "0x69ca0F1AF0958Eb2126Ce43d42DA2C6FC1dB7577", "suite": "binderv2", "contract": "BinderV2", "label": "BinderV2", "status": "superseded" },
+    { "address": "0x3D20Ad73480aBc66C72152491CD961DB3222dF76", "suite": "loader", "contract": "MomoLoader", "label": "MomoLoader (BinderV31)", "status": "superseded" },
+    { "address": "0x27204E1A0FE2B4F9ff21EA319DDB8B63A2599fD0", "suite": "pixelmomos", "contract": "PixelMomos", "label": "Pixel Momos (duplicate)", "status": "unused" },
+    { "address": "0x54767A96b22e4beeDa30826Cd62D46E410800e58", "suite": "binderv31", "contract": "BinderV31", "label": "BinderV31 (duplicate)", "status": "unused" }
+  ]
+}
