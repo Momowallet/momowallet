@@ -272,8 +272,10 @@ async function makeTable(canvas, stage, { S, onTap, still, progress }) {
     const k = 236, bot = 219, X = v => 128 + v * k, Y = v => bot - v * k; x.save(); x.scale(n / 256, n / 256); x.imageSmoothingQuality = 'high';
     x.drawImage(tint(set, side, false), X(-331.6 / 642), Y(504.6 / 642), k * 664 / 642, k * 516 / 642); drawFace(x, mood, k / 2, v => X(v / 2), v => Y(v / 2)); x.restore() }
   const url = {}, face2d = o => { const k = [o.set ?? S.momos, o.side, o.mood, o.rank].join(); if (!url[k]) { const [c, x] = cv(300); momo2d(x, 300, o); url[k] = c.toDataURL() } return url[k] };
-  const flatM = {}, flatG = new T.PlaneGeometry(.98, .98); flatG.rotateX(-PI / 2);
-  const flatMat = (t, s) => { const k = S.momos + t + s; if (!flatM[k]) { const [c, x] = cv(224); momo2d(x, 224, { side: s, mood: RANK[t].mood, rank: t }); const map = tex(c); map.generateMipmaps = false; map.minFilter = T.LinearFilter; flatM[k] = new T.MeshBasicMaterial({ map, transparent: true, toneMapped: false, depthWrite: false }) } return flatM[k] };
+  const flatM = {}, flatG = new T.PlaneGeometry(1, 1); flatG.rotateX(-PI / 2);
+  /* 2D pieces are drawn at the exact pixel size of a square on this screen, so nothing is ever stretched. sqPx is set once the board is at rest */
+  let sqPx = 160; const paint2 = m => { const { t, s, set } = m.userData, [c, x] = cv(sqPx); momo2d(x, sqPx, { set, side: s, mood: RANK[t].mood, rank: t }); const map = tex(c); map.generateMipmaps = false; map.minFilter = map.magFilter = T.LinearFilter; map.wrapS = map.wrapT = T.ClampToEdgeWrapping; m.map?.dispose(); m.map = map; m.userData.px = sqPx };
+  const flatMat = (t, s) => { const k = S.momos + t + s; let m = flatM[k]; if (!m) { m = flatM[k] = new T.MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false }); m.userData = { t, s, set: S.momos } } if (m.userData.px !== sqPx) paint2(m); return m };
 
   /* ---------- one Momo ---------- */
   const BIG = { p: .8, n: 1, b: 1, r: 1, q: .9, k: 1 }, trimK = std({ envMap: cool, color: C('#0b0a0b'), metalness: .3, roughness: .22, envMapIntensity: .8, side: T.DoubleSide });
@@ -427,7 +429,8 @@ async function makeTable(canvas, stage, { S, onTap, still, progress }) {
   const VIEWS = [['Your seat', 0, .87], ['Overhead', 0, 1.5], ['Corner', .72, .62], ['Table level', .16, .3]]; let vi = 0;
   function go(i, snap) { reEdge(); vi = i; const [n, a, t] = is2d() ? ['Overhead', 0, PI / 2 - .0005] : VIEWS[i]; Object.assign(goal, frameUp(near(home + a), t, is2d() ? .868 : i === 2 ? .92 : 1)); if (snap || still) Object.assign(eye, goal); need = true; return n }
   function showcase(az, tilt, room, snap) { Object.assign(goal, frameUp(near(az), tilt, room)); if (snap || still) Object.assign(eye, goal); need = true }
-  function size() { const b = stage.getBoundingClientRect(); W = Math.max(1, b.width); H = Math.max(1, b.height); ren.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); need = true }
+  /* the canvas covers a whole number of real screen pixels, never a fraction */
+  function size() { const b = stage.getBoundingClientRect(), R = ren.getPixelRatio(); W = Math.max(1, Math.floor(b.width * R + .01) / R); H = Math.max(1, Math.floor(b.height * R + .01) / R); ren.setSize(W + 1e-4, H + 1e-4, false); canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; cam.aspect = W / H; cam.updateProjectionMatrix(); need = true }
 
   const fingers = new Map(); let moved = 0, gap = 0, free = false, lock = false;
   canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 1) moved = 0; gap = 0 });
@@ -442,11 +445,16 @@ async function makeTable(canvas, stage, { S, onTap, still, progress }) {
     const h = ray.intersectObject(men, true).find(h => h.object.isMesh); if (!h) return fq; let o = h.object; while (o && !('t' in o.userData)) o = o.parent; hq = o?.userData.q;
     return hq || null } // what you touch is what you get: a Momo in front never passes the tap on to the square behind it
 
+  /* sharpness. 3D: up to 2x, less on a slow phone. 2D: once nothing moves, the screen's own full resolution, with every square and piece on whole pixels */
+  let gov = 9, rested = false; const full = () => Math.max(1, Math.min(devicePixelRatio || 1, is2d() ? 4 : 2)), pace = rest => { const want = rest ? full() : Math.max(1, Math.min(full(), gov)); if (Math.abs(ren.getPixelRatio() - want) > .001) { ren.setPixelRatio(want); size() } };
+  function settle() { pace(true); const R = ren.getPixelRatio(), k = H * R / 2 / Math.tan(cam.fov * PI / 360), n = Math.max(8, Math.floor(k / (goal.dist - .03) + .02)); goal.dist = k / n + .03; goal.ox = W / 2 - Math.round((W / 2 - goal.ox) * R) / R; goal.oy = H / 2 - Math.round((H / 2 - goal.oy) * R) / R; Object.assign(eye, goal);
+    if (n !== sqPx) { sqPx = Math.min(n, 640); for (const g of men.children) flatMat(g.userData.t, g.userData.s) } need = false; rested = true; draw() }
   let t0 = 0, slow = 0, last = 0; function tick(t) { requestAnimationFrame(tick); const dt = Math.min(.05, (t - t0) / 1000); t0 = t; if (!awake) return; if (potOn && !still) { if (swayT < 0) swayT = 0; swayT += dt; goal.az = near(.42) + .15 * Math.sin(swayT * .32); need = true } else if (drift && !still) { goal.az += dt * drift; eye.az += dt * drift; need = true }
     if (!is2d() && !still && smoke(t)) need = true;
     if (anims.length) { need = true; for (const a of [...anims]) { a.t += dt; const k = Math.min(1, a.t / a.d); a.f(k); if (k === 1) { anims.splice(anims.indexOf(a), 1); a.e() } } }
     let d = 0; for (const k in eye) { const e = goal[k] - eye[k]; d = Math.max(d, Math.abs(e)); eye[k] += e * (1 - Math.exp(-dt * 7)) } if (d > .002) need = true;
-    if (!need) { last = 0; return } need = false; draw(); if (last) { slow = t - last > 45 ? slow + 1 : Math.max(0, slow - 1); if (slow > 24 && ren.getPixelRatio() > 1) { ren.setPixelRatio(Math.max(1, ren.getPixelRatio() - .5)); size(); slow = 0 } } last = t }
+    const calm2 = is2d() && !anims.length && d <= .002 && !drift && !fingers.size; if (calm2 && (need || !rested)) { last = 0; return settle() }
+    if (!need) { last = 0; return } rested = false; pace(false); need = false; draw(); if (last) { slow = t - last > 45 ? slow + 1 : Math.max(0, slow - 1); if (slow > 24 && ren.getPixelRatio() > 1) { gov = Math.max(1, ren.getPixelRatio() - .5); slow = 0 } } last = t }
   /* every piece is fixed to the board and never follows the camera. Against the computer all of them face your seat; with two players each side faces the other */
   function stand() { for (const g of men.children) { const seat = is2d() || S.facing === 'you' && !duo; g.rotation.y = seat ? home : g.userData.s === 'w' ? PI : 0 } }
   function draw() { aim(eye); stand(); if (pot) { pot.visible = potOn && !is2d(); const d = eye.az - .42, turn = d - Math.round(d / (2 * PI)) * 2 * PI; pot.rotation.y = .42 + Math.max(-.3, Math.min(.3, turn * .6)) } scene.fog.near = eye.dist + 9; scene.fog.far = eye.dist + 62; spec.value = is2d() ? .04 : 1; ren.render(scene, cam) }
@@ -456,5 +464,5 @@ async function makeTable(canvas, stage, { S, onTap, still, progress }) {
   function restyle() { for (const k of 'wb') sq[k].material = SQ[S.squares][k]; if (S.table === 2 && !TM[2].map) { TM[2].map = wood(); TM[2].color.set(0x8d8f8c); TM[2].needsUpdate = true } top.material = TM[S.table]; things.visible = S.objects; drawBorder(); need = true }
   try { await Promise.race([Promise.all([document.fonts.load('900 50px Cinzel'), document.fonts.load('600 50px Barlow')]), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
   size(); restyle(); requestAnimationFrame(tick);
-  return { get menu() { return menu }, set menu(v) { if (menu !== v) { menu = v; reEdge() } }, get flat() { return is2d() }, things, stakes, lay, mark, play, go, showcase, size, restyle, face2d, zoom, frame: draw, clock: (...a) => { clockDraw(...a); need = true }, views: VIEWS, pad: p => Object.assign(pad, { l: 0, r: 0, t: 0, b: 0 }, p), set legal(f) { legal = f }, set free(v) { free = v; if (!v) fingers.clear() }, set lock(v) { lock = v }, get lock() { return lock }, set drift(v) { drift = v }, set home(v) { home = v; need = true }, set duo(v) { duo = v; need = true }, get home() { return home }, get view() { return vi }, set awake(v) { awake = v; need = true }, redraw() { need = true }, eye, info: () => ren.info.render };
+  return { get menu() { return menu }, set menu(v) { if (menu !== v) { menu = v; reEdge() } }, get flat() { return is2d() }, get crisp() { return { sq: sqPx, ratio: ren.getPixelRatio(), rested, W, H } }, things, stakes, lay, mark, play, go, showcase, size, restyle, face2d, zoom, frame: draw, clock: (...a) => { clockDraw(...a); need = true }, views: VIEWS, pad: p => Object.assign(pad, { l: 0, r: 0, t: 0, b: 0 }, p), set legal(f) { legal = f }, set free(v) { free = v; if (!v) fingers.clear() }, set lock(v) { lock = v }, get lock() { return lock }, set drift(v) { drift = v }, set home(v) { home = v; need = true }, set duo(v) { duo = v; need = true }, get home() { return home }, get view() { return vi }, set awake(v) { awake = v; need = true }, redraw() { need = true }, eye, info: () => ren.info.render };
 }
