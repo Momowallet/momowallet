@@ -10,7 +10,7 @@ Each outline lists what the contract does, the functions people use, what its ow
 
 Each pack is an NFT with its own ERC-6551 wallet (`BinderAccount`). The code calls a pack a Binder, its earlier name.
 
-**The wallet can only send its own things out.** It can't approve anyone, can't sign messages, and can't call other functions, so no third party can pull anything from it. While the pack is sealed, nothing leaves at all.
+**The wallet can only send its own things out.** It can't approve anyone, can't sign messages, and can't call other functions, so no third party can pull anything from it. The holder unseals a pack before taking things out.
 
 | Function | Who | What it does |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ Each pack is an NFT with its own ERC-6551 wallet (`BinderAccount`). The code cal
 **Protection for buyers**
 
 - Marketplaces can move a pack only while it is sealed.
-- Sealing gives the pack a new token number, so listings and offers made before it was sealed can't fill. Nobody can list, empty the pack, then sell it.
+- Sealing gives the pack a new token number, so listings and offers made before it was sealed can't fill. Buyers should still check the wallet's contents right before they pay.
 - A seal lasts 364 days at most.
 - A pack can't be placed inside itself, directly or through other NFT wallets.
 
