@@ -15,8 +15,8 @@ Your wallet ── holds ──▶ Momo Pack #12 ── controls ──▶ the p
 
 1. **Mint.** You get an NFT, and its wallet is created in the same transaction.
 2. **Fill.** Send things to the pack's wallet, or use MomoLoader to move many at once.
-3. **Seal.** Nothing can leave until the date you pick, and it stays sealed until the holder opens it.
-4. **Sell.** Marketplaces can move the pack only while it is sealed, so the buyer gets what was inside when it was listed.
+3. **Seal.** The holder can't unseal it before the date they pick. After that it stays sealed until they open it.
+4. **Sell.** Marketplaces can move the pack only while it is sealed. Buyers should check what's in its wallet right before they pay.
 5. **Open.** After the date, the holder unseals it and takes things out.
 
 ## Pictures and details
