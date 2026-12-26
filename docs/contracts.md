@@ -52,7 +52,9 @@ There is no owner, no upgrade and no fee. Each loader works with one pack contra
 
 `BinderFactory.launch(params, rules)` creates a `BinderCollection` owned by the person who calls it. Creators choose the price, royalty (10% at most), supply, limit per wallet, who can mint (anyone, holders of an NFT, or an allowlist), and up to 5 content rules such as "at least 3 NFTs from this collection inside". Rules are checked on chain and fixed at launch.
 
-**The factory owner can** set a platform share of mint fees (5% at most) and change the metadata address used by the factory. Collections belong to their creators.
+**The creator can** change the price, royalty, minting access, limit per wallet and description later, and can close minting.
+
+**The factory owner can** set a platform share of mint fees (5% at most) and change the metadata address. Both apply to existing collections too. The factory owner can't mint from, own or empty a creator's collection.
 
 **Limits:** these collections use the Tokenbound v3 wallet, not the restricted wallet that Momo Packs use. They don't have the newer sealing rules.
 

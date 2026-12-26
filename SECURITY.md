@@ -6,9 +6,9 @@ These contracts have automated tests and internal reviews. **No independent firm
 
 ## Reporting a problem
 
-Please don't post vulnerabilities in a public issue. Message [@momowallet on GitHub](https://github.com/Momowallet) or open an issue that says only "security contact needed", with no details, and we'll arrange a private channel.
+Please don't post vulnerabilities in a public issue. Open an issue that says only "security contact needed", with no details, and we'll arrange a private channel.
 
-Include the contract, the steps to reproduce it, and what an attacker could do.
+There, include the contract, the steps to reproduce it, and what an attacker could do.
 
 ## Scope
 
