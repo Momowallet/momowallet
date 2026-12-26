@@ -1,6 +1,6 @@
 import { Miniflare } from 'miniflare'; import { readFileSync, writeFileSync } from 'fs'; import WebSocket from 'ws'; import { execSync } from 'child_process'; import { sitdown } from './sit.mjs';
 const { Wallet } = await import('../escrow/node_modules/ethers/lib.esm/index.js'); const BOSS = Wallet.createRandom(), TWIN = Wallet.createRandom();
-let src = readFileSync('hall.js', 'utf8'); const sw = (a, b) => { if (!src.includes(a)) throw Error(a); src = src.replace(a, b) }; sw('NEED = 2, MINMOVES = 16', 'NEED = 2, MINMOVES = 4');
+let src = readFileSync('hall.js', 'utf8'); const sw = (a, b) => { if (!src.includes(a)) throw Error(a); src = src.replace(a, b) }; sw('NEED = 3, MINMOVES = 16', 'NEED = 3, MINMOVES = 4');
 writeFileSync('hall.crown.js', src); execSync('npx --prefix .. esbuild hall.crown.js --bundle --format=esm --external:cloudflare:workers --outfile=worker.crown.js', { stdio: 'pipe' });
 const make = (port, bindings) => new Miniflare({ port, modules: [{ type: 'ESModule', path: 'worker.crown.js' }], compatibilityDate: '2025-01-01', durableObjects: { HALL: { className: 'Hall', useSQLite: true } }, kvNamespaces: ['KV'], bindings });
 let pass = 0, fail = 0; const ok = (n, c) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + n) }, sleep = ms => new Promise(r => setTimeout(r, ms)), P = c => c.repeat(32);
@@ -20,7 +20,7 @@ let mf = make(8793, { SIT_ALWAYS: '1', BOSS: BOSS.address }); await mf.ready;
 let h = await hall('a'); ok('the hour is open and has times', h.sit.on === true && h.sit.end - h.sit.start === 3600e3); ok('empty board before any game', h.crown.top.length === 0 && h.crown.took === null);
 let r = await game('a', 'b', 'mate', 'a'); ok('a wins by mate', r.won === 'a'); h = await hall('a'); ok('one win on the board', h.crown.top.length === 1 && h.crown.top[0].name === 'Na' && h.crown.top[0].wins === 1 && h.crown.top[0].me === true); ok('others see it too, not as theirs', (await hall('c')).crown.top[0].me === false);
 r = await game('b', 'a', 'mate', 'a'); h = await hall('a'); ok('beating the same player twice counts once', r.won === 'a' && h.crown.top[0].wins === 1);
-r = await game('a', 'c', 'mate', 'a'); h = await hall('a'); ok('a second player beaten: two wins', h.crown.top[0].wins === 2 && h.crown.need === 2);
+r = await game('a', 'c', 'mate', 'a'); h = await hall('a'); ok('a second player beaten: two wins', h.crown.top[0].wins === 2 && h.crown.need === 3);
 r = await game('d', 'c', 'short', 'd'); h = await hall('a'); ok('a two-move resignation does not count', r.won === 'd' && !h.crown.top.some(x => x.name === 'Nd'));
 r = await game('d', 'e', 'draw'); h = await hall('a'); ok('a draw does not count', r.over === 'draw' && !h.crown.top.some(x => x.name === 'Nd' || x.name === 'Ne'));
 r = await game('c', 'b', 'mate', 'c'); h = await hall('a'); ok('second place is listed under first', h.crown.top.length === 2 && h.crown.top[0].name === 'Na' && h.crown.top[1].name === 'Nc' && h.crown.top[1].wins === 1);
@@ -32,7 +32,7 @@ r = await game('z', 'e', 'mate', 'e'); h = await hall('e'); ok('first to beat th
 r = await game('z', 'f', 'mate', 'f'); h = await hall('a'); ok('a later one does not replace the first', r.won === 'f' && h.crown.took.name === 'Ne'); ok('a normal table is not marked', (await game('g', 'h', 'short', 'g')).boss === undefined);
 /* one person with the same wallet on two phones cannot feed himself wins */
 { const p = await C(P('p')), q = await C(P('q')); await prove(p, TWIN); await prove(q, TWIN); p.w.close(); q.w.close(); r = await game('p', 'q', 'mate', 'p'); h = await hall('a'); ok('same wallet on both sides does not count', r.won === 'p' && !h.crown.top.some(x => x.name === 'Np')) }
-{ const pg = await (await fetch('http://127.0.0.1:8793/crown')).text(); ok('results page lists the winner, wallet line and boss line', pg.includes('<b>Na</b>, 2 wins') && pg.includes('takes the crown') && pg.includes('Beat the boss first: <b>Ne</b>') && pg.includes('no wallet connected yet')) }
+{ const pg = await (await fetch('http://127.0.0.1:8793/crown')).text(); ok('results page lists the winner, wallet line and boss line', pg.includes('<b>Na</b>, 2 wins') && pg.includes('not enough wins') && pg.includes('Beat the boss first: <b>Ne</b>') && pg.includes('no wallet connected yet')) }
 { const j = await (await fetch('http://127.0.0.1:8793/tables')).json(); ok('/tables carries the hour and the board', j.sit.on && j.crown.top.length >= 2 && j.crown.top.every(x => x.me === false)) }
 await mf.dispose();
 /* real clock: nothing is counted outside the hour, and the times match the schedule */

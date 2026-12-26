@@ -10,7 +10,7 @@ const CLOCKS = [300, 600, 1800], MAX_TABLES = 300, LIVE = ['w', 'b'], other = s 
 /* the only wallet that can switch betting on or off: Momo admin */
 const OWNER = '0xaDbc095C223c3FAEfCc46066A08976e9ABa87D8b', num = v => /^[1-9]\d{0,18}$/.test(String(v ?? '')) ? String(v) : '';
 /* Take the Crown: the top player of each Sitdown hour, and the first one to beat the boss. A win counts once per opponent, and only for a real game */
-const NEED = 2, MINMOVES = 16, esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const NEED = 3, MINMOVES = 16, esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const uid = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => (b % 36).toString(36)).join('');
 const cleanName = s => String(s || '').normalize('NFKC').replace(/[^\p{L}\p{N}_ .\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 18);
 
