@@ -1,8 +1,8 @@
-const ganache=require('ganache');const {ethers}=require('ethers');const O=require('./out.json');
+const ganache=require('ganache');const {ethers}=require('ethers');const O=require('../out/binderv3.json');
 const REG='0x000000006551c19487814612e58FE06813775758';
 (async()=>{
 const g=ganache.provider({logging:{quiet:true},chain:{chainId:4663},wallet:{totalAccounts:5,defaultBalance:100}});
-const p=new ethers.BrowserProvider(g);const [A,B,C,D]=await Promise.all([0,1,2,3].map(i=>p.getSigner(i)));
+const p=new ethers.BrowserProvider(g);p.pollingInterval=20;const [A,B,C,D]=await Promise.all([0,1,2,3].map(i=>p.getSigner(i)));
 let pass=0,fail=0;const ok=(c,m)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m)}};
 const why=e=>{const seen=new Set(),out=[];const walk=o=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'&&/^0x08c379a0/.test(v)){try{out.push(ethers.AbiCoder.defaultAbiCoder().decode(['string'],'0x'+v.slice(10))[0])}catch(_){}}else walk(v)}};walk(e);if(e.reason)out.push(e.reason);return out.join(' / ')};
 const rv=async(pr,msg,m)=>{try{const t=await pr;if(t&&t.wait)await t.wait();fail++;console.log('FAIL (no revert)',m)}catch(e){const r=why(e);if(!msg||r.includes(msg)){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL wrong revert',m,'=>',r)}}};
