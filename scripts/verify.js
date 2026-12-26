@@ -5,7 +5,7 @@
 // Constructor-set immutables are blanked on both sides before comparing.
 const fs = require('fs'), path = require('path'), { suites, compile } = require('./build');
 const d = JSON.parse(fs.readFileSync(path.join(__dirname, '../deployments/robinhood-chain.json')));
-const ci = !!process.env.GITHUB_ACTIONS;
+const lines = [], say = l => { console.log(l); lines.push(l) };
 const rpc = async (method, params) => {
   const r = await fetch(d.rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
   const j = await r.json(); if (j.error) throw new Error(j.error.message); return j.result;
@@ -24,13 +24,13 @@ function same(chain, art) {
     const code = await rpc('eth_getCode', [c.address, 'latest']);
     const r = same(code, get(c.suite)[c.contract]);
     if (r === 'DIFFERS') bad++;
-    const line = `${r.padEnd(8)}${c.label.padEnd(28)}${c.address}`;
-    console.log(line); if (ci) console.log(`::${r === 'DIFFERS' ? 'error' : 'notice'} title=${c.label}::${line}`);
+    say(`${r.padEnd(8)}${c.label.padEnd(28)}${c.address}`);
   }
   for (const address of process.argv.slice(2)) { // name an unknown address
     const code = await rpc('eth_getCode', [address, 'latest']); let hit = 'no match, ' + (code.length / 2 - 1) + ' bytes';
     for (const s of Object.keys(suites)) for (const [n, a] of Object.entries(get(s))) { const r = same(code, a); if (r !== 'DIFFERS') hit = `${r} ${s}/${n}` }
-    console.log(address, hit); if (ci) console.log(`::notice title=identify::${address} ${hit}`);
+    say(`${address} ${hit}`);
   }
+  if (process.env.GITHUB_ACTIONS) console.log(`::${bad ? 'error' : 'notice'} title=On-chain check::${lines.join('%0A')}`);
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2) });

@@ -1,69 +1,59 @@
-# MomoWallet
+<img src="assets/og.png" alt="MomoWallet" width="100%">
 
-**Every NFT is a wallet. Bundle NFTs into one and sell the set as a single item.**
+# Momo contracts
 
-[momowallet.app](https://momowallet.app) · Live on Robinhood Chain (4663)
+The open source smart contracts behind [momowallet.app](https://momowallet.app) and MoneyMomos, live on Robinhood Chain (chain ID 4663).
 
-MomoWallet is a consumer app built on [ERC-6551](https://eips.ethereum.org/EIPS/eip-6551) token bound accounts. Open any NFT and use the wallet that belongs to it. Pack NFTs into a **Binder**, and the whole bundle trades on OpenSea as one NFT. No coding, and no permission needed from the NFT's creator.
+A Momo Pack is an NFT that owns its own wallet. Put NFTs, tokens and ETH inside, seal it, and the whole bundle sells as one item. Whoever holds the NFT controls everything in it.
 
-## What it does
+[![Contracts](https://github.com/Momowallet/momowallet/actions/workflows/contracts.yml/badge.svg)](https://github.com/Momowallet/momowallet/actions/workflows/contracts.yml)
 
-| Feature | What you get |
-| --- | --- |
-| **Activate** | Any ERC-721's wallet works instantly, before, during or after its mint. Nothing to set up on the collection. |
-| **View** | See exactly what an NFT's wallet holds. Contents are read from the chain, never from user claims. |
-| **Move** | Drag and drop NFTs and tokens in, out, or to another address. |
-| **Binder** | Bundle up to 25 NFTs into one NFT. Choose how long it stays bound (or not at all). It is sellable the moment it is made, and the buyer gets everything inside. |
-| **Binder picture** | Auto tiles of the contents (1 to 25), or a custom JPG, PNG, GIF, WebP or MP4 pinned to IPFS. |
-| **Collection maker** | Anyone launches a branded Binder collection: price, royalty, supply, who can mint, and on-chain content rules. |
+**Not independently audited.** The contracts have automated tests and internal reviews only. Read [Security](SECURITY.md) and each contract's limits before you rely on them.
 
-## How it works
+## Contracts in use
 
-```
- Your wallet ──owns──▶ Binder NFT #12 ──controls──▶ Binder's wallet (ERC-6551 account)
-                                                        ├─ MoneyMomo #143
-                                                        ├─ NFT #22
-                                                        └─ tokens …
- Sell Binder #12 on OpenSea  ──▶  the buyer now controls the wallet and everything in it
-```
-
-1. Each Binder is an ERC-721 minted with its own ERC-6551 account (Tokenbound v3, salt 0).
-2. The holder moves NFTs into that account and can lock it until a time they choose.
-3. Metadata is served by `momowallet.app/m/<contract>/<id>`, which reads the account's real holdings and draws the picture.
-4. Marketplaces show the Binder as one item. Whoever holds it controls the account.
-
-More detail: [docs/how-it-works.md](docs/how-it-works.md)
-
-## Contracts
-
-| Contract | Purpose | Address (Robinhood Chain) |
+| Contract | What it does | Address |
 | --- | --- | --- |
-| [`BinderV2`](contracts/BinderV2.sol) | The shared Binder collection | [`0x69ca0f1af0958eb2126ce43d42da2c6fc1db7577`](https://robinhoodchain.blockscout.com/address/0x69ca0f1af0958eb2126ce43d42da2c6fc1db7577) (verified) |
-| [`BinderFactory`](contracts/BinderCollections.sol) | Launches creator Binder collections | [`0x6c3360556013b6550f255a1f5fa6cc048b123b07`](https://robinhoodchain.blockscout.com/address/0x6c3360556013b6550f255a1f5fa6cc048b123b07) |
-| ERC-6551 Registry | Canonical registry | `0x000000006551c19487814612e58FE06813775758` |
-| Tokenbound v3 account | Account implementation | `0x41c8f39463a868d3a88af00cd0fe7102f30e44ec` |
+| [Momo Packs](contracts/binders/MomoPacks.sol) | NFTs with a sealable wallet inside. The current version | [`0x5c67…fc2c`](https://robinhoodchain.blockscout.com/address/0x5c67F4F6Eb7eB2346346A76A91e31FAAeca8fc2c) |
+| [MomoLoader](contracts/tools/MomoLoader.sol) | Moves many NFTs and tokens into your own pack in one transaction | [`0x6a4c…d9Da`](https://robinhoodchain.blockscout.com/address/0x6a4c66a383ab4Cf8a56208DB7BDca793Dc50d9Da) |
+| [BinderFactory](contracts/collections/BinderCollections.sol) | Lets anyone launch their own Binder collection | [`0x6c33…3B07`](https://robinhoodchain.blockscout.com/address/0x6c3360556013B6550f255a1F5FA6Cc048b123B07) |
+| [Pixel Momos](contracts/nfts/PixelMomos.sol) | 10,000-piece NFT collection, given out by airdrop and claim | [`0x6a67…e65a`](https://robinhoodchain.blockscout.com/address/0x6a67f519a241D818C7Ca88C018E1bBCEfE3De65a) |
+| [MomoPot](contracts/games/MomoPot.sol) | Holds both players' stakes in a two-player game and pays the winner | [`0xD215…A452`](https://robinhoodchain.blockscout.com/address/0xD21534Ec431DCcaBBEAD5D34684b4d417307A452) |
 
-Full list: [docs/deployments.md](docs/deployments.md)
+Source is also here for [MomoPackVault2](contracts/packs/MomoPackVault2.sol) (mystery packs), [MomoDrandVerifier](contracts/packs/MomoDrandVerifier.sol) (public randomness) and [MomoFaucet](contracts/tools/MomoFaucet.sol) (free NFT giveaways). Older versions and every address are in [Deployments](docs/deployments.md).
 
-## Trust and safety
+## Documentation
 
-- **Verified contents.** Pictures, traits and descriptions list only NFTs the Binder's account actually holds on-chain.
-- **No custody.** MomoWallet never holds your NFTs. Everything stays in wallets you or your Binder control.
-- **Free signatures.** Changing a Binder's picture is a free signed message, not a transaction.
-- **Moderation.** Custom pictures can be reported; reviewed pictures can be taken down without touching the NFTs.
+- [Contract outlines](docs/contracts.md): what each contract does, its main functions, what the owner can change, and its limits
+- [How it works](docs/how-it-works.md): wallets, packs, sealing and selling
+- [Deployments](docs/deployments.md): every address, and how the source is matched to it
+- [Security](SECURITY.md): how to report a problem
 
-Found a vulnerability? See [SECURITY.md](SECURITY.md).
+## Check that this is the real code
 
-## Roadmap
+`npm run verify` compiles this source and compares it with the bytecode on Robinhood Chain. GitHub runs the same check on every change.
 
-- [x] Wallet activation and viewing
-- [x] Binders: create, lock, unbind, sell on OpenSea
-- [x] Drag-and-drop moves
-- [x] Custom Binder pictures on IPFS
-- [ ] Collection maker launch page
-- [ ] Base, Ethereum and Arbitrum
-- [ ] "List your collection" for creators
+```bash
+git clone https://github.com/Momowallet/momowallet
+cd momowallet
+npm ci
+npm test         # compile and run every test
+npm run verify   # compare with the live contracts
+```
+
+You need Node.js 20 or newer. The contracts use Solidity 0.8.24 and OpenZeppelin 5.0.2.
+
+## Layout
+
+| Folder | Contents |
+| --- | --- |
+| `contracts/binders` | Every generation of the pack contract, newest is `MomoPacks.sol` |
+| `contracts/collections` | Factory and template for creator collections |
+| `contracts/packs` | Mystery packs and the randomness check |
+| `contracts/games`, `nfts`, `tools` | MomoPot, Pixel Momos, loader and faucet |
+| `contracts/mocks` | Test helpers. Never deploy these |
+| `test`, `scripts`, `deployments` | Tests, build and on-chain check, address list |
 
 ## License
 
-Contracts are [MIT](LICENSE). The app and server code are private.
+The contracts, tests and scripts are open source under the [MIT License](LICENSE). The app, website and server are private and not part of this repository. The license doesn't cover the Momo, MomoWallet and MoneyMomos names, logos and artwork.
