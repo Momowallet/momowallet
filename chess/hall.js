@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { Chess } from './chess.mjs';
+import { sitdown, HOUR } from './sit.mjs';
 import { proofText, signer, checksum, newKey, keyAddress, signResult, potText } from './wallet.mjs';
 
 /* MoneyMomos Chess: one hall that holds every waiting table and every live game.
@@ -8,6 +9,8 @@ const BACK = 90e3, TOTAL = 180e3, NOSHOW = 60e3, AWAY = 180e3, KEEP = 3600e3, ST
 const CLOCKS = [300, 600, 1800], MAX_TABLES = 300, LIVE = ['w', 'b'], other = s => s === 'w' ? 'b' : 'w', idx = s => s === 'w' ? 0 : 1;
 /* the only wallet that can switch betting on or off: Momo admin */
 const OWNER = '0xaDbc095C223c3FAEfCc46066A08976e9ABa87D8b', num = v => /^[1-9]\d{0,18}$/.test(String(v ?? '')) ? String(v) : '';
+/* Take the Crown: the top player of each Sitdown hour, and the first one to beat the boss. A win counts once per opponent, and only for a real game */
+const NEED = 2, MINMOVES = 16, esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const uid = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => (b % 36).toString(36)).join('');
 const cleanName = s => String(s || '').normalize('NFKC').replace(/[^\p{L}\p{N}_ .\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 18);
 
@@ -18,12 +21,14 @@ export class Hall extends DurableObject {
     /* cfg: the referee key (made here, never leaves) and the contract. results: every signed result, one per table and guest, for good */
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS cfg (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS results (pot TEXT NOT NULL, tbl TEXT NOT NULL, host TEXT NOT NULL, guest TEXT NOT NULL, result INTEGER NOT NULL, sig TEXT NOT NULL, how TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (pot, tbl, host, guest))');
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS wins (win INTEGER NOT NULL, pid TEXT NOT NULL, opp TEXT NOT NULL, name TEXT NOT NULL, boss INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (win, pid, opp))');
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     ctx.blockConcurrencyWhile(async () => { for (const [k, v] of await ctx.storage.list()) (k[0] === 't' ? this.tables : this.games).set(v.id, v) });
   }
   async fetch(req) {
     const u = new URL(req.url);
     if (u.pathname === '/tables') return Response.json(this.hallView(''));
+    if (u.pathname === '/crown') return new Response(this.crownPage(), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
     const pair = new WebSocketPair(); this.ctx.acceptWebSocket(pair[1]); let h = 'chess.moneymomos.com'; try { h = new URL(req.headers.get('Origin')).host } catch { } pair[1].serializeAttachment({ at: Date.now(), h });
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
@@ -35,6 +40,20 @@ export class Hall extends DurableObject {
   tableOf(pid) { for (const t of this.tables.values()) if (t.pid === pid) return t }
   walletOf(pid) { return this.ctx.storage.sql.exec('SELECT addr FROM wallets WHERE pid = ?', pid).toArray()[0]?.addr || '' }
   cfg(k, v) { if (v === undefined) return this.ctx.storage.sql.exec('SELECT v FROM cfg WHERE k = ?', k).toArray()[0]?.v || ''; this.ctx.storage.sql.exec('INSERT OR REPLACE INTO cfg (k, v) VALUES (?, ?)', k, v); return v }
+  /* ---------- The Sitdown and Take the Crown ---------- */
+  sit(now = Date.now()) { if (!this.env.SIT_ALWAYS) return sitdown(now); const start = Math.floor(now / HOUR) * HOUR; return { on: true, start, end: start + HOUR, last: start - HOUR } }
+  isBoss(pid) { const a = this.walletOf(pid).toLowerCase(); return !!a && String(this.env.BOSS || OWNER).toLowerCase().split(',').includes(a) }
+  score(g) { if (!LIVE.includes(g.over) || g.moves.length < MINMOVES) return; const s = this.sit(g.end); if (!s.on) return; const w = g[g.over], l = g[other(g.over)]; if (w.pid === l.pid) return; const a = this.walletOf(w.pid), b = this.walletOf(l.pid); if (a && a === b) return;
+    this.ctx.storage.sql.exec('INSERT OR IGNORE INTO wins (win, pid, opp, name, boss, at) VALUES (?, ?, ?, ?, ?, ?)', s.start, w.pid, l.pid, w.name, this.isBoss(l.pid) ? 1 : 0, g.end) }
+  /* one hour's board: most different players beaten, earliest to get there on a tie. The boss is never on his own board */
+  tally(win, pid) { const rows = this.ctx.storage.sql.exec('SELECT pid, name, boss, at FROM wins WHERE win = ? ORDER BY at', win).toArray(), m = new Map(); let took = null;
+    for (const r of rows) { const x = m.get(r.pid) || { pid: r.pid, wins: 0 }; x.wins++; x.name = r.name; x.last = r.at; m.set(r.pid, x); if (r.boss && !took) took = r }
+    const who = x => ({ name: x.name, addr: this.walletOf(x.pid), me: !!pid && x.pid === pid });
+    return { win, need: NEED, top: [...m.values()].filter(x => !this.isBoss(x.pid)).sort((a, b) => b.wins - a.wins || a.last - b.last).slice(0, 5).map(x => ({ ...who(x), wins: x.wins })), took: took ? who(took) : null } }
+  crown(pid, now) { const s = this.sit(now), win = s.on ? s.start : this.ctx.storage.sql.exec('SELECT MAX(win) w FROM wins').toArray()[0]?.w || 0; return win ? this.tally(win, pid) : null }
+  /* for Momo admin: who to send a MoneyMomo to, newest hour first */
+  crownPage() { const wins = this.ctx.storage.sql.exec('SELECT DISTINCT win FROM wins ORDER BY win DESC LIMIT 40').toArray().map(r => this.tally(r.win, '')), day = t => new Date(t).toLocaleString('en-CA', { timeZone: 'America/Toronto', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), ad = a => a ? `<code>${esc(a)}</code>` : 'no wallet connected yet';
+    return `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Take the Crown results</title><style>body{background:#050505;color:#f7f4ee;font:500 17px/1.45 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:24px 16px}h1{font-size:26px}h2{font-size:18px;color:#e8b54b;margin:28px 0 6px}p{margin:4px 0}code{font-size:14px;word-break:break-all;color:#cfc8ba}small{color:#aaa498}a{color:#e8b54b}</style><h1>Take the Crown results</h1><p><small>Toronto time. Top player needs ${NEED} wins against different players. You send each MoneyMomo by hand.</small></p>${wins.map(b => `<h2>${esc(day(b.win))}</h2>${b.top.length ? b.top.map((x, i) => `<p>${i + 1}. <b>${esc(x.name)}</b>, ${x.wins} ${x.wins === 1 ? 'win' : 'wins'}${i ? '' : x.wins >= NEED ? ' · <b>takes the crown</b>' : ' · not enough wins'}<br>${ad(x.addr)}</p>`).join('') : '<p>No wins counted.</p>'}${b.took ? `<p>Beat the boss first: <b>${esc(b.took.name)}</b><br>${ad(b.took.addr)}</p>` : ''}`).join('') || '<p>No Sitdown games yet.</p>'}<p style="margin-top:32px"><a href="/">MoneyMomos Chess</a></p></html>` }
   key() { return this.cfg('key') || this.cfg('key', newKey()) }
   pot() { return this.cfg('pot') }
   /* ---------- The Pot: the server never takes a browser's word for what is on the chain. Each player's own page reads the chain before it sits down,
@@ -50,9 +69,9 @@ export class Hall extends DurableObject {
     for (const w of this.socks(x => !x.g && (x.pid === host.pid || x.pid === guest.pid))) this.tell(w, { t: 'start', id: g.id, opp: this.who(w).pid === host.pid ? guest.name : host.name }); this.sendHall(); await this.plan(); return g;
   }
   hallView(pid) {
-    const now = Date.now(), list = [...this.tables.values()].sort((a, b) => a.at - b.at).map(t => ({ id: t.id, name: t.name, face: t.face, clock: t.clock, waited: Math.round((now - t.at) / 1000), away: !!t.off, mine: !!pid && t.pid === pid, ...(t.pot ? { pot: { t: t.pot, host: t.addr }, offers: pid && t.pid === pid ? t.offers.map(o => ({ o: o.o, name: o.name, face: o.face, guest: o.addr, at: Math.round((now - o.at) / 1000), here: this.socks(a => a.pid === o.pid).length > 0 })) : undefined, asked: pid ? t.offers.find(o => o.pid === pid)?.o : undefined } : {}) }));
+    const now = Date.now(), sit = this.sit(now), list = [...this.tables.values()].sort((a, b) => a.at - b.at).map(t => ({ id: t.id, name: t.name, face: t.face, clock: t.clock, waited: Math.round((now - t.at) / 1000), away: !!t.off, mine: !!pid && t.pid === pid, ...(sit.on && this.isBoss(t.pid) ? { boss: true } : {}), ...(t.pot ? { pot: { t: t.pot, host: t.addr }, offers: pid && t.pid === pid ? t.offers.map(o => ({ o: o.o, name: o.name, face: o.face, guest: o.addr, at: Math.round((now - o.at) / 1000), here: this.socks(a => a.pid === o.pid).length > 0 })) : undefined, asked: pid ? t.offers.find(o => o.pid === pid)?.o : undefined } : {}) }));
     const g = pid && this.playing(pid); let live = 0; for (const x of this.games.values()) if (!x.over) live++;
-    return { t: 'hall', tables: list, live, game: g ? g.id : '', pot: this.pot() };
+    return { t: 'hall', tables: list, live, game: g ? g.id : '', pot: this.pot(), sit: { on: sit.on, start: sit.start, end: sit.end, now }, crown: this.crown(pid, now) };
   }
   sendHall() { for (const w of this.socks(a => a.pid && !a.g)) this.tell(w, this.hallView(this.who(w).pid)) }
 
@@ -125,7 +144,7 @@ export class Hall extends DurableObject {
     return { t: 'g', id: g.id, me: s, name: g[s].name, face: g[s].face, opp: { name: g[o].name, face: g[o].face }, clock: g.clock, moves: g.moves, used, run: !!g.turnAt, gone: wait, came: g.came[o], left: Math.max(0, TOTAL - g.lost[s]) / 1000, draw: g.draw ? (g.draw === s ? 'me' : 'opp') : '', over: g.over, how: g.how, ...this.potView(g, s) };
   }
   sendG(g) { for (const w of this.socks(a => a.g === g.id)) { const s = LIVE.find(s => g[s].pid === this.who(w).pid); if (s) this.tell(w, this.view(g, s)) } }
-  async finish(g, over, how) { const now = Date.now(); if (g.turnAt) { const i = g.moves.length % 2; g.used[i] = Math.min(g.clock * 1000, g.used[i] + now - g.turnAt) } g.over = over; g.how = how; g.end = now; g.draw = ''; if (g.pot) { this.signFor(g.pot, LIVE.includes(over) ? (over === g.hostSide ? 1 : 2) : 3, how); this.tellResults([g.pot.host, g.pot.guest]) } this.boards.delete(g.id); await this.putG(g); this.sendG(g); this.sendHall(); await this.plan() }
+  async finish(g, over, how) { const now = Date.now(); if (g.turnAt) { const i = g.moves.length % 2; g.used[i] = Math.min(g.clock * 1000, g.used[i] + now - g.turnAt) } g.over = over; g.how = how; g.end = now; g.draw = ''; if (g.pot) { this.signFor(g.pot, LIVE.includes(over) ? (over === g.hostSide ? 1 : 2) : 3, how); this.tellResults([g.pot.host, g.pot.guest]) } this.score(g); this.boards.delete(g.id); await this.putG(g); this.sendG(g); this.sendHall(); await this.plan() }
   async play(ws, a, m) {
     const g = this.games.get(a.g); if (!g) return this.tell(ws, { t: 'none' }); const s = LIVE.find(s => g[s].pid === a.pid), now = Date.now(); if (!s || g.over) return this.sendG(g);
     if (g.pot && !g.came[s]) { if (m.t === 'ready') return this.arrive(g, s); if (m.t === 'bad') return this.finish(g, 'void', 'notlocked'); return }
@@ -174,6 +193,7 @@ export default {
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('No', { status: 405 });
     if (u.pathname === '/floors') { const c = 'https://momowallet.app/mwapi/floors?c=0x2cfc8d1a8cdd573cf80b613275efe4b19c091ef4,0x505a22ffed8d37ebe580ffd98d2cdb0021189146,0xbb3a3750b272799913dd07505864d14ea7b80581'; try { const r = await fetch(c, { cf: { cacheTtl: 300, cacheEverything: true } }), j = r.ok ? await r.json() : {}; return Response.json({ floors: j.floors || {}, ethUsd: j.ethUsd || 0 }, { headers: { 'cache-control': 'public, max-age=120' } }) } catch { return Response.json({ floors: {}, ethUsd: 0 }) } }
     if (u.pathname === '/tables') return hall().fetch('https://hall/tables');
+    if (u.pathname === '/crown') return hall().fetch('https://hall/crown');
     if (u.pathname === '/' && u.searchParams.has('t')) return Response.redirect(u.origin + '/backroom' + u.search, 302);
     const name = PAGES[u.pathname] || u.pathname.slice(1); if (!/^[a-z0-9]+\.(html|js|json|webp|png)$/.test(name)) return Response.redirect(u.origin + '/', 302);
     const f = await env.KV.getWithMetadata('site:' + name, { type: 'arrayBuffer', cacheTtl: 60 }); if (!f.value) return new Response('Not found', { status: 404 });

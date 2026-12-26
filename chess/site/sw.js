@@ -1,5 +1,5 @@
 /* Keeps a copy of the game on the phone. The network always wins; the copy is only for no signal. */
-const BOX = 'mmc-15', CORE = ['/', '/play', '/backroom', '/app.js', '/wallet.js', '/pot.js', '/game.js', '/table.js', '/engine.js', '/marble.json', '/faces.json', '/wood.webp', '/f.webp', '/icon192.png'];
+const BOX = 'mmc-16', CORE = ['/', '/play', '/backroom', '/app.js', '/wallet.js', '/pot.js', '/game.js', '/table.js', '/engine.js', '/marble.json', '/faces.json', '/wood.webp', '/f.webp', '/icon192.png'];
 const FAR = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 const LIBS = ['https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js'];
 addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(BOX).then(c => Promise.allSettled([...CORE.map(u => c.add(u)), ...LIBS.map(u => fetch(u, { mode: 'cors' }).then(r => r.ok && c.put(u, r)))]))) });
