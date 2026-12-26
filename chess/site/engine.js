@@ -1,5 +1,5 @@
 /* The computer player. Runs in its own thread so the table never freezes.
-   In: {id, fen, ms, depth, noise}. Out: {id, from, to, promotion}.
+   In: {id, fen, ms, depth, noise, past}. Out: {id, from, to, promotion}. past = the FEN of every earlier position in this game.
    Board is 0x88: square = rank*16 + file, a8 = 0. White pieces 1-6, black 9-14 (pawn, knight, bishop, rook, queen, king). */
 const VAL = [0, 100, 320, 335, 500, 950, 0];
 const N = [-33, -31, -18, -14, 14, 18, 31, 33], D = [-17, -15, 15, 17], O = [-16, -1, 1, 16], A = [...D, ...O];
@@ -78,12 +78,19 @@ function search(d, a, z, ply) {
   return any ? a : chk ? ply - 1e5 : 0;
 }
 const name = q => 'abcdefgh'[q & 7] + (8 - (q >> 4));
+/* So that no two games go the same way: a few sound first moves to pick from, and a little doubt in the opening even at the top level */
+const BOOK = { 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w': ['e2e4', 'e2e4', 'e2e4', 'd2d4', 'd2d4', 'd2d4', 'c2c4', 'g1f3', 'g1f3'], 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b': ['e7e5', 'e7e5', 'e7e5', 'c7c5', 'c7c5', 'e7e6', 'c7c6'], 'rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b': ['d7d5', 'd7d5', 'g8f6', 'g8f6'], 'rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b': ['e7e5', 'g8f6', 'c7c5'], 'rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b': ['d7d5', 'g8f6', 'c7c5'] };
+const key = () => { let s = ''; for (let q = 0; q < 120; q++) if (!(q & 136)) s += String.fromCharCode(65 + b[q]); return s + side + castle };
 /* noise makes the easy levels miss things: each move is misjudged by up to that much */
-function best({ fen, ms, depth, noise }) {
+function best({ fen, ms, depth, noise, past }) {
+  const f = fen.split(' '), turn = +f[5] || 99, open = BOOK[f[0] + ' ' + f[1]]; if (open && noise <= 60) { const m = open[Math.floor(Math.random() * open.length)]; return { from: m.slice(0, 2), to: m.slice(2, 4) } }
+  /* positions this game has already been in: walking back into one is a step toward a draw, so it is only worth it when losing */
+  const seen = new Map(); for (const p of Array.isArray(past) ? past.slice(-120) : []) { try { load(p); const k = key(); seen.set(k, (seen.get(k) || 0) + 1) } catch (e) { } }
+  noise = Math.max(noise, turn <= 6 ? 18 : turn <= 12 ? 8 : 3);
   load(fen); hist = []; killers = []; nodes = 0; stop = Date.now() + ms;
   let l = gen(false).filter(m => { const u = make(m); if (u) undo(u); return !!u }), pick = l[0]; const off = new Map(l.map(m => [m, (Math.random() - .5) * 2 * noise]));
   if (!l.length) return null; order(l, 0, 0); const keep = [b.slice(), side, castle, ep, [...king]];
-  for (let d = 1; d <= depth; d++) { let a = -1e6, top = l[0]; try { for (const m of l) { const u = make(m); const v = -search(d - 1, -1e6, -(a - off.get(m)), 1) + off.get(m); undo(u); if (v > a) { a = v; top = m } } } catch (e) { b.set(keep[0]); [, side, castle, ep] = keep; king = [...keep[4]]; break }
+  for (let d = 1; d <= depth; d++) { let a = -1e6, top = l[0]; try { for (const m of l) { const u = make(m), rep = seen.get(key()) || 0; let v = -search(d - 1, -1e6, -(a - off.get(m)), 1) + off.get(m); undo(u); if (rep >= 2) v = off.get(m); else if (rep && v > -50 && v < 9e4) v -= 30; if (v > a) { a = v; top = m } } } catch (e) { b.set(keep[0]); [, side, castle, ep] = keep; king = [...keep[4]]; break }
     pick = top; l = [top, ...l.filter(m => m !== top)]; if (Math.abs(a) > 9e4) break }
   return { from: name(pick & 127), to: name(pick >> 7 & 127), promotion: 'pnbrq'[(pick >> 14 & 7) - 1] };
 }

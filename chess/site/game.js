@@ -71,7 +71,9 @@ function marks() { const l = [], h = hist().at(-1); if (IN_GAME.includes(screen)
 function store() { if (G && cur >= 0) { G.pgn = game.pgn(); G.when = Date.now(); G.over = over; B.slots[cur] = over ? null : G; save() } }
 
 /* the computer thinks in its own thread; if threads are blocked it thinks here, faster */
-let worker = null, job = 0, thought = null; const waiting = new Map(); function think(level) { const id = ++job, d = { id, fen: game.fen(), ...LEVEL[level][3] }; if (worker === null) try { worker = new Worker('engine.js'); worker.onmessage = e => { waiting.get(e.data.id)?.(e.data.move); waiting.delete(e.data.id) }; worker.onerror = () => { worker = false; for (const f of waiting.values()) f(null); waiting.clear() } } catch (e) { worker = false }
+let worker = null, job = 0, thought = null; const waiting = new Map(); /* every position this game has been in, so the computer does not walk in circles */
+function pastFens() { try { const t = new Chess(), l = [t.fen()]; for (const m of game.history()) { if (!t.move(m)) return []; l.push(t.fen()) } return l.slice(0, -1) } catch (e) { return [] } }
+function think(level) { const id = ++job, d = { id, fen: game.fen(), past: pastFens(), ...LEVEL[level][3] }; if (worker === null) try { worker = new Worker('engine.js'); worker.onmessage = e => { waiting.get(e.data.id)?.(e.data.move); waiting.delete(e.data.id) }; worker.onerror = () => { worker = false; for (const f of waiting.values()) f(null); waiting.clear() } } catch (e) { worker = false }
   return Promise.race([new Promise(ok => { if (!worker) return ok(null); waiting.set(id, ok); worker.postMessage(d) }), new Promise(ok => setTimeout(() => ok(null), d.ms + 6000))]).then(m => { thought = !!m; return m || spare() }) }
 function spare() { let best = null, a = -1e9; for (const m of game.moves({ verbose: true })) { game.move(m); let v = (VAL[m.captured] || 0) + (game.in_checkmate() ? 1e6 : 0) + Math.random() * .4; if (v < 1e5) v -= Math.max(0, ...game.moves({ verbose: true }).map(r => VAL[r.captured] || 0)); game.undo(); if (v > a) { a = v; best = m } } return best }
 
