@@ -254,6 +254,7 @@ async function makeTable(canvas, stage, { S, onTap, still, progress }) {
       const royal = r === 'k' || r === 'q';
       if (r === 'p') { dough(128, 230, 168); face(128, 178, .92); foot(74) }
       else { foot(royal ? 98 : 88); dough(128, 230, 176, 150);
+        x.save(); x.translate(128 * .08, 12 - 12 * .9 - 3); x.scale(.92, .9); /* the hat rides high: forehead showing, a small overhang at the sides */
         const f = lin(34, 20, 214, 176, [[0, T.a], [.16, T.hi], [.3, T.a], [.66, T.b], [1, T.c]]), CAP = P('M32 188C31 160 54 133 100 122H156C202 133 225 160 224 188Q222 196 212 190C192 172 162 164 128 164C94 164 64 172 44 190Q34 196 32 188Z');
         /* hat top and rim are inked as one shape, so there is no seam between them */
         const wear = (tops, w = 14) => { x.strokeStyle = INK; x.lineWidth = w; for (const q of [CAP, ...tops]) x.stroke(q); x.fillStyle = f; for (const q of [CAP, ...tops]) x.fill(q) };
@@ -264,7 +265,7 @@ async function makeTable(canvas, stage, { S, onTap, still, progress }) {
           x.save(); x.translate(54, 15); x.scale(1.34, 1.3); x.strokeStyle = x.fillStyle = INK; x.lineWidth = 5; x.beginPath(); x.moveTo(38, 59); x.bezierCurveTo(50, 60, 60, 52, 58, 41); x.stroke(); x.lineWidth = 3.8; x.beginPath(); x.moveTo(8, 57); x.lineTo(18, 56); x.stroke(); x.beginPath(); x.ellipse(40, 28, 6.2, 4.4, -.45, 0, 7); x.fill(); x.lineWidth = 4.5; x.beginPath(); x.moveTo(32, 26); x.lineTo(48, 21); x.stroke(); x.beginPath(); x.ellipse(13, 48, 3, 2.4, -.6, 0, 7); x.fill(); x.restore(); band() }
         if (r === 'q') { wear([P('M42 156L26 58L68 100L78 34L108 92L128 24L148 92L178 34L188 100L230 58L214 156Z')]); band(); for (const [a, b] of [[26, 54], [78, 32], [128, 20], [178, 32], [230, 54]]) dot(a, b, 11, dia ? '#bfe9ff' : T.a, 6); for (const [a, b] of [[84, 128], [128, 122], [172, 128]]) gem(a, b, 11, dia ? '#bfe9ff' : '#ffffff', 3) }
         if (r === 'k') { wear([P('M40 160L26 88Q42 46 84 60Q112 68 128 92Q144 68 172 60Q214 46 230 88L216 160Z'), P('M118 14H138V34H158V54H138V100H118V54H98V34H118Z')]); line('M128 100V140', 6); band() }
-        if (r === 'k') { shades(128, 188, .92); cigar(138, 210, .72) } else face(128, 191, .9) }
+        x.restore(); if (r === 'k') { shades(128, 186, .96); cigar(138, 209, .74) } else face(128, 188, .95) }
     x.restore() }
   function momo2d(x, n, { set = S.momos, side = 'w', mood = 'neutral', rank = null }) {
     if (rank) return piece2d(x, n, { set, side, r: rank });
