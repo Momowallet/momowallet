@@ -5,7 +5,7 @@
 const $ = i => document.getElementById(i), ui = $('ui'), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, sleep = ms => new Promise(r => setTimeout(r, ms));
 const SIDE = { get w() { return TEAMS[S.momos][0] }, get b() { return TEAMS[S.momos][1] } };
-const LEVEL = [['Easy', 'Thug', 'p', { ms: 400, depth: 1, noise: 140 }], ['Normal', 'Gangster', 'n', { ms: 700, depth: 2, noise: 50 }], ['Hard', 'Capo', 'r', { ms: 1300, depth: 4, noise: 12 }], ['Boss', 'El Jefe', 'k', { ms: 2600, depth: 14, noise: 0 }]];
+const LEVEL = [['Easy', 'Thug', 'p', { ms: 400, depth: 1, noise: 300 }], ['Normal', 'Gangster', 'n', { ms: 700, depth: 2, noise: 130 }], ['Hard', 'Capo', 'r', { ms: 1300, depth: 4, noise: 12 }], ['Boss', 'El Jefe', 'k', { ms: 2600, depth: 14, noise: 0 }]];
 const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9 };
 /* online rules, in seconds. One place to change them. */
 const LIVE = !!window.MMC_LIVE; const NET = { back: 90, total: 180, noShow: 60, offer: 60 };

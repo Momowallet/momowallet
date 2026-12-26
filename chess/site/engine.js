@@ -83,14 +83,14 @@ const BOOK = { 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w': ['e2e4', 'e2e4',
 const key = () => { let s = ''; for (let q = 0; q < 120; q++) if (!(q & 136)) s += String.fromCharCode(65 + b[q]); return s + side + castle };
 /* noise makes the easy levels miss things: each move is misjudged by up to that much */
 function best({ fen, ms, depth, noise, past }) {
-  const f = fen.split(' '), turn = +f[5] || 99, open = BOOK[f[0] + ' ' + f[1]]; if (open && noise <= 60) { const m = open[Math.floor(Math.random() * open.length)]; return { from: m.slice(0, 2), to: m.slice(2, 4) } }
+  const f = fen.split(' '), turn = +f[5] || 99, open = BOOK[f[0] + ' ' + f[1]]; if (open && noise <= 150) { const m = open[Math.floor(Math.random() * open.length)]; return { from: m.slice(0, 2), to: m.slice(2, 4) } }
   /* positions this game has already been in: walking back into one is a step toward a draw, so it is only worth it when losing */
   const seen = new Map(); for (const p of Array.isArray(past) ? past.slice(-120) : []) { try { load(p); const k = key(); seen.set(k, (seen.get(k) || 0) + 1) } catch (e) { } }
   noise = Math.max(noise, turn <= 6 ? 18 : turn <= 12 ? 8 : 3);
   load(fen); hist = []; killers = []; nodes = 0; stop = Date.now() + ms;
-  let l = gen(false).filter(m => { const u = make(m); if (u) undo(u); return !!u }), pick = l[0]; const off = new Map(l.map(m => [m, (Math.random() - .5) * 2 * noise]));
+  let l = gen(false).filter(m => { const u = make(m); if (u) undo(u); return !!u }), pick = l[0]; const off = new Map(l.map(m => [m, Math.round((Math.random() - .5) * 2 * noise)])); /* whole numbers only: with fractions, a move that was cut off as worse could come back a hair above the best one and get played */
   if (!l.length) return null; order(l, 0, 0); const keep = [b.slice(), side, castle, ep, [...king]];
-  for (let d = 1; d <= depth; d++) { let a = -1e6, top = l[0]; try { for (const m of l) { const u = make(m), rep = seen.get(key()) || 0; let v = -search(d - 1, -1e6, -(a - off.get(m)), 1) + off.get(m); undo(u); if (rep >= 2) v = off.get(m); else if (rep && v > -50 && v < 9e4) v -= 30; if (v > a) { a = v; top = m } } } catch (e) { b.set(keep[0]); [, side, castle, ep] = keep; king = [...keep[4]]; break }
+  for (let d = 1; d <= depth; d++) { let a = -1e6, top = l[0]; try { for (const m of l) { const u = make(m), rep = seen.get(key()) || 0, o = off.get(m), z = o - a, r = search(d - 1, -1e6, z, 1); const cut = r >= z; let v = cut ? -1e7 : o - r; undo(u); /* a third visit ends the game as a draw: a gift when clearly losing, otherwise something to stay away from */ if (rep >= 2) { if (a < -150 || (!cut && v < -150)) v = o; else if (!cut) v = Math.min(v, o) - 60 } else if (rep === 1 && !cut && v > -50 && v < 9e4) v -= 30; if (v === -1e7) continue; if (v > a) { a = v; top = m } } } catch (e) { b.set(keep[0]); [, side, castle, ep] = keep; king = [...keep[4]]; break }
     pick = top; l = [top, ...l.filter(m => m !== top)]; if (Math.abs(a) > 9e4) break }
   return { from: name(pick & 127), to: name(pick >> 7 & 127), promotion: 'pnbrq'[(pick >> 14 & 7) - 1] };
 }
