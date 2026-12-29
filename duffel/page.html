@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duffel by MoneyMomos: load every Stash at once</title>
+<meta name="description" content="Run a collection on Robinhood Chain? Load tokens, NFTs or ETH into every NFT, minted or not.">
+<meta property="og:title" content="Duffel by MoneyMomos"><meta property="og:description" content="Load tokens, NFTs or ETH into every NFT in your collection, minted or not."><meta name="theme-color" content="#0B0907">
+<link rel="icon" href="@@LOGO@@">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+@@CSS@@
+header button{margin-left:auto;font-weight:700;font-size:14px;border:1px solid var(--g);color:var(--g);background:none;border-radius:99px;min-height:44px;padding:0 16px;white-space:nowrap}
+textarea{width:100%;background:#0E0C09;border:1px solid var(--l);border-radius:11px;padding:10px 11px;font:16px/1.4 ui-monospace,Menlo,monospace;margin-top:3px;color:var(--ink);resize:vertical}
+a{color:var(--g)}.badt{color:var(--bad);font-weight:600}.lnk.in{display:inline;min-height:0;padding:0}
+button.tile{padding:0;color:inherit}.two{display:flex;gap:18px}#hold .tiles{margin-top:4px}
+#bar{height:8px;border-radius:9px;background:var(--t);overflow:hidden;margin-bottom:10px}#fill{height:100%;width:0;background:var(--g);transition:width .3s}
+.ok1{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;font-size:14px;color:var(--ink);padding:11px;border:1px solid var(--l);border-radius:11px;margin-top:11px;cursor:pointer}.ok1 input{width:22px;height:22px;margin:0;accent-color:var(--g)}
+.go.b2{background:none;border:1px solid var(--g);color:var(--g);font-size:15px;margin-top:8px}.bt .bad{color:var(--bad)}.bt b{text-align:right}
+#msg:empty{display:none}#msg{color:var(--bad);font-weight:600;font-size:14px;margin:10px 0 0}
+body.off #s2,body.off #s3{opacity:.45;pointer-events:none}body.job #s1,body.job #s2,body.job #s3{display:none}
+.wide{grid-column:1/-1}footer{max-width:1080px;margin:auto;padding:0 16px 40px;font-size:13.5px;color:var(--m)}footer p{margin:0 0 8px;max-width:70ch}
+#sum .row:last-child{border:0}
+#whos{grid-template-columns:repeat(6,minmax(0,1fr))}#whos button{grid-column:span 2}#whos button:nth-child(4):last-child{grid-column:1/-1}#whos button:nth-child(4):nth-last-child(2),#whos button:nth-child(5){grid-column:span 3}
+@media(max-width:819px){.wide{order:-1}#s4{order:5}body.job .pic{order:0}body:not(.job) .pic{order:4}}
+</style></head><body>
+<header><img src="@@LOGO@@" alt=""><b>Duffel</b><button id="conn" type="button">Connect wallet</button><button id="who" type="button" title="Switch wallet" hidden></button></header>
+<main>
+<div class="hd"><h1>Load every Stash at once.</h1><p>Run a collection? Drop tokens, NFTs or ETH into all of it, minted or not. Whoever holds the NFT holds the bag.</p></div>
+<section class="box wide" id="setup" hidden><h2>Switch Duffel on</h2><p class="n">One signature puts the Duffel contract on Robinhood Chain. Nobody owns it, it takes no fee and it holds nothing. You only do this once.</p><button class="go" id="on" type="button"></button><p class="n bad" id="onMsg"></p></section>
+<section class="box wide" id="soon" hidden><p class="n" style="margin:0"><b>Opening soon.</b> You can look around and check your collection now. Loading isn’t switched on yet.</p></section>
+<div class="steps">
+<section class="box" id="s1"><h2><i>1</i>Your collection<small id="colNote"></small></h2>
+<div class="f" style="margin-top:0"><label class="w">Contract address on Robinhood Chain<input id="addr" placeholder="0x…" autocomplete="off" spellcheck="false"></label><label class="w" id="maxF" hidden>Highest NFT number<input id="max" inputmode="numeric" autocomplete="off"></label></div><p class="n" id="n1"></p></section>
+<section class="box" id="s2"><h2><i>2</i>What goes in</h2><div class="seg" id="kinds"></div><div class="f" id="kindF"></div><p class="n" id="n2"></p></section>
+<section class="box" id="s3"><h2><i>3</i>Who gets it</h2><div class="seg" id="whos"></div><div class="f" id="whoF"></div><div class="seg" id="spr" style="margin-top:9px"></div><div class="f" id="sprF"></div><p class="n" id="n3"></p></section>
+</div>
+<div class="side">
+<section class="box pic"><h2 style="margin-bottom:9px"><span id="picT"></span><small id="picS"></small></h2><div id="bar" hidden><div id="fill"></div></div><div class="tiles" id="tiles"></div></section>
+<section class="box" id="s4"><h2><i>4</i>Check it and load</h2><div id="sum"></div><div id="warn"></div><label class="ok1" id="okB" hidden><input type="checkbox" id="okC"><span id="okT"></span></label><div class="bt" id="bt" aria-live="polite"></div><p id="msg" role="alert"></p><button class="go" id="go" type="button"></button><button class="go b2" id="one" type="button" hidden>Try just one first</button><button class="lnk" id="rev" type="button" hidden>Take back Duffel’s permission</button><button class="lnk" id="again" type="button" hidden>Stop here and start over</button>
+<details id="det"><summary>See every Stash address</summary><div id="ads"></div><button class="lnk" id="more" type="button">Show more</button></details></section>
+</div>
+</main>
+<footer><p>Free to use, you only pay gas. Duffel moves your stuff straight from your wallet into the Stashes and never holds it. Once it’s in, only the NFT’s holder can take it out, so check twice.</p><p>No outside audit yet, so start small. <a id="ctr" target="_blank" rel="noopener">See the contract</a>. Made by <a href="https://moneymomos.com">MoneyMomos</a>.</p></footer>
+<script src="https://jail.moneymomos.com/wallets.js?v=6"></script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js" integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM" crossorigin="anonymous"></script>
+<script>
+@@APP@@
+</script></body></html>
